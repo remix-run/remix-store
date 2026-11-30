@@ -1,6 +1,4 @@
-import * as http from "node:http";
-
-import { createRequestListener } from "remix/node-fetch-server";
+import { serve } from "remix/node-fetch-server";
 import type { FetchHandler } from "remix/node-fetch-server";
 
 import {
@@ -24,21 +22,20 @@ const handler: FetchHandler = (request, client) => {
   return app.fetch(request, { buyerIp, env: process.env });
 };
 
-const server = http.createServer(
-  createRequestListener(handler, {
-    trustProxy: isHmr || process.env.TRUST_PROXY === "true",
-  }),
-);
-
-server.listen(port, () => {
-  if (isHmr) {
-    import("remix/node-hmr/runtime").then((nodeHmr) =>
-      nodeHmr.emitServerReady(),
-    );
-  }
-
-  console.log(`Server listening on http://localhost:${hmrProxyPort ?? port}`);
+const server = await serve({
+  port,
+  trustProxy: isHmr || process.env.TRUST_PROXY === "true",
+  fetch: handler,
 });
+
+if (isHmr) {
+  let nodeHmr = await import("remix/node-hmr/runtime");
+  nodeHmr.emitServerReady();
+}
+
+console.log(
+  `Server listening on http://localhost:${hmrProxyPort ?? server.port}`,
+);
 
 function parsePort(name: string, value: string): number {
   let port = Number(value);
@@ -52,16 +49,37 @@ function parsePort(name: string, value: string): number {
 
 let shuttingDown = false;
 
-function shutdown() {
-  if (shuttingDown) return;
+async function shutdown() {
+  if (shuttingDown) {
+    await server.stop(true);
+    return;
+  }
   shuttingDown = true;
 
-  server.close(async (error) => {
+  if (process.env.NODE_ENV === "development") {
+    await server.stop(true);
+  } else {
+    let timeout = setTimeout(() => {
+      console.warn("Closing remaining server connections after 30 seconds");
+      void server.stop(true);
+    }, 30_000);
+    timeout.unref();
+
+    await server.stop();
+    clearTimeout(timeout);
+  }
+
+  try {
     await closeNodeApp();
-    process.exit(error ? 1 : 0);
-  });
-  server.closeAllConnections();
+  } catch (error) {
+    console.error("Failed to close asset server:", error);
+    process.exitCode = 1;
+  }
 }
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", () => {
+  void shutdown();
+});
+process.on("SIGTERM", () => {
+  void shutdown();
+});
