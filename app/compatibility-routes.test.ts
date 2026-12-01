@@ -30,7 +30,10 @@ describe("Shopify compatibility routes", () => {
     );
     assert.equal(location.searchParams.get("discount"), "LAUNCH");
     assert.equal(location.searchParams.get("payment"), "shop_pay");
-    assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(
+      response.headers.get("Cache-Control"),
+      "private, no-store, max-age=0, must-revalidate",
+    );
   });
 
   it("redirects checkout from the authoritative cart checkout URL", async () => {
@@ -212,7 +215,10 @@ describe("Shopify compatibility routes", () => {
       id: 1,
       result: { tools: [] },
     });
-    assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(
+      response.headers.get("Cache-Control"),
+      "private, no-store, max-age=0, must-revalidate",
+    );
   });
 
   it("handles admin, standard resource, and merchant URL redirects after 404", async () => {
@@ -278,6 +284,47 @@ describe("Shopify compatibility routes", () => {
     );
     assert.equal(external.status, 404);
     assert.equal(external.headers.get("Location"), null);
+  });
+
+  it("serves the Hydrogen manifest with its public cache header", async () => {
+    let app = createTestApp(unexpectedStorefrontFetch());
+    let response = await app.fetch(
+      new Request(`${origin}/__shopify/hydrogen/manifest.json`),
+    );
+
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("Cache-Control") ?? "", /\bpublic\b/);
+    let manifest = (await response.json()) as {
+      version: number;
+      routes: { product: string };
+      i18n: { type: string; locales: Array<{ country: string }> };
+    };
+    assert.equal(manifest.version, 1);
+    assert.equal(manifest.routes.product, "/products/:productHandle");
+    assert.equal(manifest.i18n.type, "pathname");
+    assert.deepEqual(
+      manifest.i18n.locales.map((locale) => locale.country),
+      ["US", "CA"],
+    );
+  });
+
+  it("returns 429 with Retry-After when Storefront API rate limits a cart request", async () => {
+    let app = createTestApp(async () => {
+      return new Response("Too Many Requests", {
+        status: 429,
+        headers: { "Retry-After": "30" },
+      });
+    });
+    let cookie = createCartCookie(CART_ID).split(";", 1)[0] ?? "";
+    let response = await app.fetch(
+      new Request(`${origin}/api/cart`, {
+        headers: { Cookie: cookie },
+      }),
+    );
+
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get("Retry-After"), "30");
+    assert.match(response.headers.get("Cache-Control") ?? "", /\bno-store\b/);
   });
 });
 

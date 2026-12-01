@@ -26,6 +26,7 @@ const CART_FRAGMENT = gql(`
 
 export const cartHandlers = createCartServerHandlers({
   fragment: CART_FRAGMENT,
+  rateLimitHandling: "response",
 });
 
 /**

@@ -60,6 +60,12 @@ export function createCart(quantity = 1): SerializedCartData {
         : [],
     },
     discountCodes: [],
+    buyerIdentity: {
+      countryCode: null,
+      email: null,
+      phone: null,
+      purchasingCompany: null,
+    },
   };
 }
 
