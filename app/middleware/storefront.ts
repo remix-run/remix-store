@@ -178,11 +178,17 @@ export function storefront(options: StorefrontOptions = {}): Middleware<
       storefrontClient,
       routeTemplates,
       handlers: [cartHandlers],
+      rateLimitHandling: "response",
     });
     if (shopifyRoute) {
-      return noStore(
-        localizeRedirect(await shopifyRoute, activeMarket, context.url),
+      let response = localizeRedirect(
+        await shopifyRoute,
+        activeMarket,
+        context.url,
       );
+      return response.headers.has("Cache-Control")
+        ? response
+        : noStore(response);
     }
 
     let discount = getDiscountRequest(routingRequest);
@@ -441,14 +447,17 @@ function applyResponseHeaders(
   response: Response,
 ): Response {
   try {
-    requestContext.applyResponseHeaders(response.headers);
+    requestContext.applyResponseHeaders(response.headers, response.status);
     return response;
   } catch (error) {
     if (!(error instanceof TypeError)) throw error;
     // Some runtimes expose immutable response headers. Recreate the response so
     // Hydrogen can append its request-context headers at the final boundary.
     let mutableResponse = new Response(response.body, response);
-    requestContext.applyResponseHeaders(mutableResponse.headers);
+    requestContext.applyResponseHeaders(
+      mutableResponse.headers,
+      mutableResponse.status,
+    );
     return mutableResponse;
   }
 }

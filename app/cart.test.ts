@@ -55,7 +55,10 @@ describe("cart routes", () => {
     let html = await response.text();
 
     assert.equal(response.status, 200);
-    assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(
+      response.headers.get("Cache-Control"),
+      "private, no-store, max-age=0, must-revalidate",
+    );
     assert.match(html, /<title>Cart \(1\) \| The Remix Store<\/title>/);
     assert.match(html, /Test Product/);
     assert.match(html, /name="lineId"/);
@@ -263,7 +266,10 @@ describe("cart routes", () => {
     let document = await app.fetch(
       new Request(url, { headers: { Cookie: cookie } }),
     );
-    assert.equal(document.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(
+      document.headers.get("Cache-Control"),
+      "private, no-store, max-age=0, must-revalidate",
+    );
     assert.match(await document.text(), /Test Product/);
 
     let frame = await app.fetch(

@@ -24,13 +24,13 @@
   },
   "dependencies": {
     "@pitlane/assets": "0.2.1",
-    "@shopify/hydrogen": "2026.10.3",
+    "@shopify/hydrogen": "2026.10.4",
     "remix": "3.3.0"
   },
   "devDependencies": {
     "@pitlane/vite-plugin-remix": "0.9.1",
     "@shopify/cli": "5.0.1",
-    "@shopify/mini-oxygen": "4.3.0",
+    "@shopify/mini-oxygen": "4.4.0",
     "@shopify/oxygen-workers-types": "4.2.0",
     "@types/node": "24.19.2",
     "@typescript/native": "npm:typescript@7.0.2",
