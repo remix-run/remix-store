@@ -71,14 +71,9 @@ app.addEventListener("error", (event) => {
 let publishPageViewed = createPageViewPublisher();
 publishPageViewsOnNavigation(publishPageViewed);
 
-let nonce =
-  document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce ||
-  undefined;
-
 await Promise.all([
   app.ready(),
   initializeShopifyScripts({
-    nonce,
     routes: routeTemplates,
     navigate(url) {
       remixNavigate(url);
