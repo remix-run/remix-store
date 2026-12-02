@@ -26,14 +26,7 @@ export const LoadMoreProducts = clientEntry(
     let pending = false;
     let failed = false;
 
-    if (typeof window !== "undefined") {
-      if (hasFrameError(handle.props.src)) {
-        handle.queueTask((signal) => {
-          if (signal.aborted) return;
-          failed = true;
-          handle.update();
-        });
-      }
+    handle.queueTask(() => {
       onFrameError(
         handle.props.src,
         () => {
@@ -43,7 +36,11 @@ export const LoadMoreProducts = clientEntry(
         },
         handle.signal,
       );
-    }
+      if (hasFrameError(handle.props.src)) {
+        failed = true;
+        handle.update();
+      }
+    });
 
     return () => {
       // A failed page renders this control again with `failed`; the same
