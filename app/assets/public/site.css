@@ -249,6 +249,28 @@ html {
   }
 }
 
+@keyframes page-title-spread {
+  from {
+    transform: translateY(0%);
+  }
+  to {
+    transform: translateY(calc(80% * var(--spread-factor, 1)));
+  }
+}
+
+@keyframes product-image-scroll-fade {
+  entry 0% {
+    opacity: 0.2;
+  }
+  entry 45%,
+  exit 55% {
+    opacity: 1;
+  }
+  exit 100% {
+    opacity: 0.2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

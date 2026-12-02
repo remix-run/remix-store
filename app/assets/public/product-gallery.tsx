@@ -241,10 +241,15 @@ const markLoaded = createMixin<HTMLElement>(
   { ssr: false },
 );
 
+const SUPPORTS_VIEW_TIMELINE =
+  "(animation-timeline: view()) and (animation-range: entry)";
+
 /** Fades images out as they scroll away from just below the header. */
 const fadeImagesOnScroll = createMixin<HTMLElement>(
   (handle) => {
     handle.addEventListener("insert", ({ node }) => {
+      if (globalThis.CSS?.supports?.(SUPPORTS_VIEW_TIMELINE)) return;
+
       let { signal } = handle;
       let reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
       let update = () => fadeByDistance(node, reducedMotion.matches);
@@ -338,7 +343,18 @@ const desktopGalleryStyle = css({
   maxWidth: "1200px",
   width: "100%",
   "@media (scripting: enabled)": {
-    "& > [data-product-image] + [data-product-image]": { opacity: 0.2 },
+    "@media (prefers-reduced-motion: no-preference)": {
+      "& > [data-product-image] + [data-product-image]": { opacity: 0.2 },
+      "@supports ((animation-timeline: view()) and (animation-range: entry))": {
+        "& > [data-product-image]": {
+          animationName: "product-image-scroll-fade",
+          animationTimingFunction: "linear",
+          animationFillMode: "both",
+          animationTimeline: "view(block)",
+          transition: "none",
+        },
+      },
+    },
   },
   [`@media ${WIDE_SCREEN}`]: { display: "flex" },
   "@media (prefers-reduced-motion: reduce)": {

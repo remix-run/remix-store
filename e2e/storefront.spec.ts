@@ -573,6 +573,83 @@ test("the first product photo sharpens once loaded; later ones are never blurred
   await expect(frames.nth(1).getByRole("img")).toHaveCSS("filter", "none");
 });
 
+test("scroll effects animate the navbar logo, page title, and product gallery while respecting reduced motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/collections/all");
+  // Ensure the page is tall enough to scroll past the title stage.
+  await page.evaluate(() => {
+    document.body.style.minHeight = "2400px";
+  });
+
+  let logoMark = page.locator("[data-logo-mark]");
+  let logoLetter = page.locator("[data-logo-letter]").first();
+  let titleLayer = page
+    .locator("main h1")
+    .locator("..")
+    .locator('span[aria-hidden="true"]')
+    .first();
+
+  await expect(logoLetter).toHaveCSS("opacity", "0");
+  await expect(logoMark).toHaveCSS("fill", "rgb(255, 255, 255)");
+  await expect
+    .poll(() =>
+      titleLayer.evaluate(
+        (el) => new DOMMatrix(getComputedStyle(el).transform).m42,
+      ),
+    )
+    .toBe(0);
+
+  await page.evaluate(() => window.scrollTo(0, 180));
+
+  await expect(logoLetter).toHaveCSS("opacity", "1");
+  await expect(logoMark).toHaveCSS("fill", "rgb(32, 170, 255)");
+  await expect
+    .poll(() =>
+      titleLayer.evaluate((el) =>
+        Math.abs(new DOMMatrix(getComputedStyle(el).transform).m42),
+      ),
+    )
+    .toBeGreaterThan(10);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect
+    .poll(() =>
+      titleLayer.evaluate(
+        (el) => new DOMMatrix(getComputedStyle(el).transform).m42,
+      ),
+    )
+    .toBe(0);
+  await expect(logoLetter).toHaveCSS("opacity", "1");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/products/sized-product");
+  let frames = page.locator("[data-product-image]");
+  await expect(frames).toHaveCount(2);
+
+  await expect(frames.first()).toHaveCSS("opacity", "1");
+  await expect
+    .poll(() =>
+      frames.nth(1).evaluate((el) => Number(getComputedStyle(el).opacity)),
+    )
+    .toBeLessThan(1);
+
+  await frames.nth(1).evaluate((el) => {
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 136);
+  });
+  await expect(frames.nth(1)).toHaveCSS("opacity", "1");
+  await expect
+    .poll(() =>
+      frames.first().evaluate((el) => Number(getComputedStyle(el).opacity)),
+    )
+    .toBeLessThan(1);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(frames.first()).toHaveCSS("opacity", "1");
+  await expect(frames.nth(1)).toHaveCSS("opacity", "1");
+});
+
 test.describe("mobile product gallery", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
