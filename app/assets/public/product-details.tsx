@@ -14,6 +14,7 @@ import {
   css,
   navigate,
   on,
+  ref,
   updateUrl,
   type Handle,
 } from "remix/component";
@@ -26,7 +27,6 @@ import {
   type ActiveMarket,
 } from "../../lib/public/market.ts";
 import { productSubscriptionsEnabled } from "../../lib/public/subscription.ts";
-import { dismissibleDetails } from "../../ui/public/dismissible-details.tsx";
 import { Icon } from "../../ui/public/icon.tsx";
 import { RichText } from "../../ui/public/rich-text.tsx";
 import { getBrowserCartStore } from "./cart-store.ts";
@@ -302,9 +302,10 @@ function ProductHeading(
 }
 
 /**
- * One option as a dropdown of variant links. Without scripts, or for values
- * that lead to another product, the links navigate; otherwise selecting one
- * goes through the product store.
+ * One option as a native popover of variant links. Without scripts the browser
+ * opens it from the button, dismisses it on Escape or an outside click, and
+ * follows variant links; enhanced, selecting an option updates the product
+ * store, closes the popover, and returns focus to the trigger.
  */
 function OptionMenu(
   handle: Handle<{
@@ -315,20 +316,83 @@ function OptionMenu(
     search: string;
   }>,
 ) {
+  let menuId = `${handle.id}-option-menu`;
+  let trigger: HTMLButtonElement | undefined;
+  let panel: HTMLDivElement | undefined;
+
   return () => {
     let { option, pathPrefix, product, register, search } = handle.props;
     let selectedName = option.values.find((value) => value.selected)?.name;
 
     return (
-      <details mix={[optionMenuStyle, dismissibleDetails()]}>
-        <summary>
+      <div
+        mix={[
+          optionMenuStyle,
+          on("focusout", (event) => {
+            let next = event.relatedTarget;
+            if (
+              panel &&
+              next instanceof Node &&
+              !event.currentTarget.contains(next)
+            )
+              hidePopover(panel);
+          }),
+        ]}
+      >
+        <button
+          type="button"
+          popovertarget={menuId}
+          mix={[
+            optionTriggerStyle,
+            ref((node, signal) => {
+              trigger = node;
+              signal.addEventListener("abort", () => {
+                trigger = undefined;
+              });
+            }),
+          ]}
+        >
           <span>
             <span mix={visuallyHiddenStyle}>{option.name}: </span>
             {selectedName ?? option.name}
           </span>
           <Icon name="chevron-down" />
-        </summary>
-        <div>
+        </button>
+        <div
+          id={menuId}
+          popover="auto"
+          mix={[
+            optionPanelStyle,
+            ref((node, signal) => {
+              panel = node;
+              signal.addEventListener("abort", () => {
+                panel = undefined;
+              });
+            }),
+            // Client selection keeps this element, so close it explicitly and
+            // return focus to the trigger.
+            on("click", (event) => {
+              if (
+                event.target instanceof Element &&
+                event.target.closest("a[href]")
+              ) {
+                hidePopover(event.currentTarget);
+                trigger?.focus();
+              }
+            }),
+            // Browsers restore focus to whatever was focused when the popover
+            // opened, but Safari does not focus buttons on click. Never leave
+            // focus inside the hidden menu.
+            on("toggle", (event) => {
+              let popover = event.currentTarget;
+              if (
+                event.newState === "closed" &&
+                popover.contains(document.activeElement)
+              )
+                trigger?.focus();
+            }),
+          ]}
+        >
           {option.values.map((value) => {
             if (!value.exists) {
               return (
@@ -374,9 +438,13 @@ function OptionMenu(
             );
           })}
         </div>
-      </details>
+      </div>
     );
   };
+}
+
+function hidePopover(popover: HTMLElement) {
+  if (popover.matches(":popover-open")) popover.hidePopover();
 }
 
 // The green check is the only confirmation that the item was added.
@@ -735,43 +803,53 @@ const optionsStyle = css({
   "@media (min-width: 1400px)": { gridColumn: "span 2" },
 });
 const optionMenuStyle = css({
-  position: "relative",
-  "& summary": {
-    alignItems: "center",
-    border: "3px solid white",
-    borderRadius: "54px",
-    cursor: "pointer",
-    display: "flex",
-    fontSize: "1.25rem",
-    fontWeight: 600,
-    justifyContent: "space-between",
-    lineHeight: "1.75rem",
-    listStyle: "none",
-    minHeight: "66px",
-    padding: "16px 24px",
-  },
-  "& summary::-webkit-details-marker": { display: "none" },
-  "& summary svg": {
+  "&:has(> :popover-open) > button svg": { transform: "rotate(180deg)" },
+});
+const optionTriggerStyle = css({
+  alignItems: "center",
+  background: "transparent",
+  border: "3px solid white",
+  borderRadius: "54px",
+  color: "inherit",
+  cursor: "pointer",
+  display: "flex",
+  fontSize: "1.25rem",
+  fontWeight: 600,
+  justifyContent: "space-between",
+  lineHeight: "1.75rem",
+  minHeight: "66px",
+  padding: "16px 24px",
+  textAlign: "left",
+  width: "100%",
+  "& svg": {
     height: "24px",
     transition: "transform 200ms ease",
     width: "24px",
   },
-  "&[open] summary svg": { transform: "rotate(180deg)" },
-  "& > div": {
-    background: "var(--color-gray-900)",
-    border: "1px solid var(--color-gray-700)",
-    borderRadius: "24px",
-    boxShadow: "0 16px 42px rgba(0,0,0,.45)",
+});
+const optionPanelStyle = css({
+  background: "var(--color-gray-900)",
+  border: "1px solid var(--color-gray-700)",
+  borderRadius: "24px",
+  boxShadow: "0 16px 42px rgba(0,0,0,.45)",
+  color: "white",
+  maxWidth: "calc(100vw - 32px)",
+  minWidth: "min(280px, calc(100vw - 32px))",
+  overflow: "hidden",
+  padding: 0,
+  "&:popover-open": {
     display: "flex",
     flexDirection: "column",
-    left: 0,
-    overflow: "hidden",
-    position: "absolute",
-    right: 0,
-    top: "calc(100% + 8px)",
-    zIndex: 5,
   },
-  "& > div > a, & > div > button": {
+  "@supports (position-area: block-end)": {
+    inset: "auto",
+    marginBlock: "8px",
+    marginInline: 0,
+    minWidth: "anchor-size(width)",
+    positionArea: "block-end span-inline-end",
+    positionTryFallbacks: "flip-block",
+  },
+  "& > a, & > button": {
     alignItems: "center",
     background: "transparent",
     border: 0,
@@ -788,16 +866,16 @@ const optionMenuStyle = css({
     width: "100%",
   },
   "@media (hover: hover)": {
-    "& > div > a:hover, & > div > button:hover": {
+    "& > a:hover, & > button:hover": {
       background: "rgba(255,255,255,.08)",
       color: "white",
     },
   },
-  "& > div > button:disabled": {
+  "& > button:disabled": {
     color: "rgba(255,255,255,.3)",
     cursor: "not-allowed",
   },
-  "& > div svg": { height: "20px", width: "20px" },
+  "& svg": { height: "20px", width: "20px" },
 });
 const buyActionsStyle = css({
   display: "flex",
