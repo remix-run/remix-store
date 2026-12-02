@@ -72,7 +72,7 @@ describe("product form", () => {
       return { committed: Promise.resolve(), finished: Promise.resolve() };
     });
 
-    let { $, act, cleanup } = render(
+    let { $, act, cleanup, container } = render(
       <ProductDetails
         product={product}
         search="?ref=campaign&Color=Red"
@@ -99,30 +99,46 @@ describe("product form", () => {
     assert.match(blueButton.textContent ?? "", /Sold out/);
     assert.equal(missingButton.disabled, true);
 
-    let optionMenu = $("details");
-    let optionSummary = $("summary");
-    assert.ok(optionMenu instanceof HTMLDetailsElement);
-    assert.ok(optionSummary instanceof HTMLElement);
-    await act(() => optionSummary.click());
-    assert.equal(optionMenu.open, true);
-    await act(() =>
-      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })),
-    );
-    assert.equal(optionMenu.open, false);
-    assert.equal(document.activeElement, optionSummary);
+    let optionTrigger = findOptionButton(container, /^Color: Red$/);
+    assert.ok(optionTrigger instanceof HTMLButtonElement);
+    assert.equal(optionTrigger.getAttribute("role"), null);
+    assert.equal(optionTrigger.getAttribute("aria-haspopup"), null);
+    let popoverId = optionTrigger.getAttribute("popovertarget");
+    assert.ok(popoverId);
+    let optionMenu = container.querySelector(`[id="${CSS.escape(popoverId)}"]`);
+    assert.ok(optionMenu instanceof HTMLElement);
+    assert.equal(optionMenu.getAttribute("popover"), "auto");
 
-    await act(() => optionSummary.click());
+    // Focus leaving the open menu closes it.
+    await act(() => {
+      optionTrigger.focus();
+      optionTrigger.click();
+    });
+    assert.equal(optionMenu.matches(":popover-open"), true);
     let addToCartButton = $('button[name="add-to-cart"]');
     assert.ok(addToCartButton instanceof HTMLButtonElement);
     await act(() => addToCartButton.focus());
-    assert.equal(optionMenu.open, false);
+    assert.equal(optionMenu.matches(":popover-open"), false);
 
-    await act(() => optionSummary.click());
-    assert.equal(optionMenu.open, true);
+    // Safari does not focus clicked buttons, so closing with focus inside must
+    // still return focus to the trigger.
+    await act(() => optionTrigger.click());
+    assert.equal(optionMenu.matches(":popover-open"), true);
+    await act(() => blueButton.focus());
+    await act(() =>
+      optionMenu.dispatchEvent(
+        new ToggleEvent("toggle", { newState: "closed", oldState: "open" }),
+      ),
+    );
+    assert.equal(document.activeElement, optionTrigger);
+    optionMenu.hidePopover();
+
+    // Selecting an option closes the popover and returns focus to the trigger.
+    await act(() => optionTrigger.click());
+    assert.equal(optionMenu.matches(":popover-open"), true);
     await act(() => blueButton.click());
-    assert.equal(optionMenu.open, false);
-    // The chosen link is hidden with the menu, so focus returns to the summary.
-    assert.equal(document.activeElement, $("summary"));
+    assert.equal(optionMenu.matches(":popover-open"), false);
+    assert.equal(document.activeElement, optionTrigger);
     let updatedRedButton = $('a[href*="Color=Red"]');
     let updatedBlueButton = $('a[href*="Color=Blue"]');
     assert.ok(updatedRedButton instanceof HTMLAnchorElement);
@@ -315,7 +331,8 @@ describe("product form", () => {
     t.after(cleanup);
     await flushAsync(act);
 
-    assert.equal($("details"), null);
+    assert.equal($("button[popovertarget]"), null);
+    assert.equal($("[popover]"), null);
     assert.equal($('button[name="Title"]'), null);
     assert.equal(
       $('input[name="merchandiseId"]')?.getAttribute("value"),
@@ -341,12 +358,42 @@ describe("product form", () => {
     t.after(cleanup);
     await flushAsync(act);
 
-    assert.equal($$("details").length, 1);
-    assert.match($("summary")?.textContent ?? "", /^Color: Red/);
+    let optionButtons = $$("button[popovertarget]");
+    assert.equal(optionButtons.length, 1);
+    assert.match(optionButtons[0]?.textContent ?? "", /^Color: Red/);
     assert.equal(
       $('a[href*="Color=Blue"]')?.getAttribute("href"),
       "/products/test-product?Fit=Classic&Color=Blue",
     );
+  });
+
+  it("gives each option menu on a multi-option product a distinct native popover", async (t) => {
+    let product = createProductWithMultipleOptions();
+    t.after(resetBrowserCartStore);
+
+    let { $$, act, cleanup, container } = render(
+      <ProductDetails
+        product={product}
+        search=""
+        shopPayStoreUrl={shopPayStoreUrl}
+      />,
+    );
+    t.after(cleanup);
+    await flushAsync(act);
+
+    let triggers = [...$$("button[popovertarget]")];
+    assert.equal(triggers.length, 2);
+    let ids = triggers.map((button) => button.getAttribute("popovertarget"));
+    assert.equal(new Set(ids).size, 2);
+    for (let button of triggers) {
+      assert.equal(button.getAttribute("role"), null);
+      assert.equal(button.getAttribute("aria-haspopup"), null);
+      let id = button.getAttribute("popovertarget");
+      assert.ok(id);
+      let panel = container.querySelector(`[id="${CSS.escape(id)}"]`);
+      assert.ok(panel instanceof HTMLElement);
+      assert.equal(panel.getAttribute("popover"), "auto");
+    }
   });
 
   it("disables add-to-cart until a variant is resolved", async (t) => {
@@ -425,6 +472,43 @@ function parseUrlEncodedBody(
 ): URLSearchParams {
   if (body instanceof URLSearchParams) return body;
   throw new Error("Expected a URL-encoded subscription request body");
+}
+
+function findOptionButton(
+  container: Element,
+  label: RegExp,
+): HTMLButtonElement | null {
+  for (let button of container.querySelectorAll("button[popovertarget]")) {
+    if (
+      button instanceof HTMLButtonElement &&
+      label.test(button.textContent ?? "")
+    ) {
+      return button;
+    }
+  }
+  return null;
+}
+
+function createProductWithMultipleOptions() {
+  let product = createProduct();
+  let redVariant = product.selectedOrFirstAvailableVariant!;
+  let blueVariant = product.adjacentVariants[0]!;
+  redVariant.selectedOptions = [
+    { name: "Size", value: "Small" },
+    ...redVariant.selectedOptions,
+  ];
+  blueVariant.selectedOptions = [
+    { name: "Size", value: "Large" },
+    ...blueVariant.selectedOptions,
+  ];
+  product.options.unshift({
+    name: "Size",
+    optionValues: [
+      { name: "Small", firstSelectableVariant: redVariant },
+      { name: "Large", firstSelectableVariant: blueVariant },
+    ],
+  });
+  return product;
 }
 
 function getShopPayLink(

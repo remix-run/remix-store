@@ -69,6 +69,16 @@ describe("product routes", () => {
       /href="\/products\/test-product\?ref=campaign&amp;Color=Blue"/,
     );
     assert.match(html, /Blue — Sold out/);
+    let optionPopoverId = html.match(
+      /<button[^>]*popovertarget="([^"]+-option-menu)"[^>]*>/,
+    )?.[1];
+    assert.ok(optionPopoverId);
+    let escapedId = optionPopoverId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    let optionPanelTag = html.match(
+      new RegExp(`<div[^>]*id="${escapedId}"[^>]*>`),
+    )?.[0];
+    assert.ok(optionPanelTag);
+    assert.match(optionPanelTag, /popover="auto"/);
     assert.match(html, /Technical Description/);
     assert.match(html, /Technical detail/);
     assert.match(
