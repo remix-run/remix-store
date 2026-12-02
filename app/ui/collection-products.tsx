@@ -47,10 +47,7 @@ export function ProductPage(handle: Handle<ProductPageProps>) {
       pathPrefix,
       products,
     } = handle.props;
-    let firstDeferredIndex =
-      eagerImageCount > 0
-        ? Math.max(eagerImageCount, FIRST_ROW_MAX_COLUMNS)
-        : 0;
+    let firstDeferredIndex = Math.max(eagerImageCount, FIRST_ROW_MAX_COLUMNS);
     return (
       <>
         {products.map((product, index) => (

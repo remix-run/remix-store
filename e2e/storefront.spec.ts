@@ -133,10 +133,14 @@ test("keeps product details when navigating from the home page", async ({
   let productRegion = page
     .locator('main section[aria-label]:has(a[href^="/products/"])')
     .first();
-  let productName = await productRegion.locator("h3").innerText();
+  let productLink = productRegion.locator('a[href^="/products/"]').first();
+  let productHeading = productLink.locator("h3");
+  await productHeading.scrollIntoViewIfNeeded();
+  await expect(productHeading).toContainText(/\S/);
+  let productName = (await productHeading.textContent())?.trim() ?? "";
   expect(productName).toBeTruthy();
 
-  await productRegion.locator('a[href^="/products/"]').click();
+  await productLink.click();
 
   await expect(page).toHaveURL(/\/products\//);
   await expect(
