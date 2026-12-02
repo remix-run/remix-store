@@ -170,6 +170,7 @@ const richTextStyle = css({
   fontSize: "1rem",
   lineHeight: 1.5,
   "& h2, & h3, & ol, & p, & ul": { margin: 0 },
+  "& p": { textWrap: "pretty" },
   "& ul li": {
     lineHeight: "1.6em",
     paddingLeft: "1em",

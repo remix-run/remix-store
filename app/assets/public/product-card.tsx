@@ -162,7 +162,13 @@ const textStyle = css({
   minHeight: "64px",
   padding: "0 12px",
   textAlign: "center",
-  "& h3": { fontSize: "1rem", fontWeight: 700, lineHeight: 1, margin: 0 },
+  "& h3": {
+    fontSize: "1rem",
+    fontWeight: 700,
+    lineHeight: 1,
+    margin: 0,
+    textWrap: "balance",
+  },
 });
 const skeletonLayoutStyle = css({
   alignItems: "center",

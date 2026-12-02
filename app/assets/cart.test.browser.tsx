@@ -385,10 +385,12 @@ describe("cart interactions", () => {
     t.after(cleanup);
     await flushAsync(act);
 
-    for (let progress of $$('[role="progressbar"]')) {
-      assert.equal(progress.getAttribute("aria-valuenow"), "66");
+    for (let progress of $$('progress[aria-label="Free shipping progress"]')) {
+      assert.ok(progress instanceof HTMLProgressElement);
+      assert.equal(progress.value, 66);
+      assert.equal(progress.max, 100);
     }
-    assert.equal($$('[role="progressbar"]').length, 2);
+    assert.equal($$('progress[aria-label="Free shipping progress"]').length, 2);
     assert.match(container.textContent, /Add \$25\.00 more/);
     assert.match(
       container.textContent,
@@ -416,8 +418,9 @@ describe("cart interactions", () => {
       await waitFor(t, act, () => {
         assert.equal(increase.closest("li")?.hasAttribute("aria-busy"), false);
         assert.deepEqual(
-          Array.from($$('[role="progressbar"]'), (progress) =>
-            progress.getAttribute("aria-valuenow"),
+          Array.from(
+            $$('progress[aria-label="Free shipping progress"]'),
+            (progress) => progress.getAttribute("value"),
           ),
           [percentage, percentage],
         );
@@ -458,9 +461,10 @@ describe("cart interactions", () => {
     t.after(cleanup);
     await flushAsync(act);
 
-    assert.equal($$('[role="progressbar"]').length, 2);
-    for (let progress of $$('[role="progressbar"]')) {
-      assert.equal(progress.getAttribute("aria-valuenow"), "66");
+    assert.equal($$('progress[aria-label="Free shipping progress"]').length, 2);
+    for (let progress of $$('progress[aria-label="Free shipping progress"]')) {
+      assert.ok(progress instanceof HTMLProgressElement);
+      assert.equal(progress.value, 66);
     }
     assert.match(container.textContent, /Add US\$25\.00 more/);
     assert.equal(
@@ -486,7 +490,10 @@ describe("cart interactions", () => {
     settledCart.cost.totalAmount = { amount: "106", currencyCode: "CAD" };
     mutation.resolve({ cart: settledCart, userErrors: [], warnings: [] });
     await waitFor(t, act, () =>
-      assert.equal($$('[role="progressbar"]').length, 0),
+      assert.equal(
+        $$('progress[aria-label="Free shipping progress"]').length,
+        0,
+      ),
     );
 
     assert.equal(

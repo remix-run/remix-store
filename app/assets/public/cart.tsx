@@ -807,17 +807,12 @@ function FreeShippingNotice(
                     market.locale,
                   )} more for free shipping`}
             </p>
-            <div data-progress-track="true">
-              <span
-                role="progressbar"
-                aria-label="Free shipping progress"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percentage}
-                data-complete={achieved || undefined}
-                style={{ width: `${percentage}%` }}
-              />
-            </div>
+            <progress
+              aria-label="Free shipping progress"
+              max={100}
+              value={percentage}
+              data-complete={achieved || undefined}
+            />
           </>
         ) : null}
         {market.country === "US" ? (
@@ -1079,7 +1074,7 @@ const drawerLineListStyle = css({
   flex: "1 1 auto",
   flexDirection: "column",
   gap: "16px",
-  maxHeight: "60vh",
+  maxHeight: "60dvh",
   minHeight: 0,
   overflowY: "auto",
   padding: "16px 20px",
@@ -1308,21 +1303,32 @@ const freeShippingStyle = css({
   flexDirection: "column",
   gap: "8px",
   "& p": { fontSize: ".875rem", lineHeight: "20px", margin: 0 },
-  "& [data-progress-track]": {
+  "& progress": {
+    "--progress-bar-fill": "white",
+    appearance: "none",
     background: "rgba(255,255,255,.18)",
-    borderRadius: "999px",
-    height: "8px",
-    overflow: "hidden",
-  },
-  '& [role="progressbar"]': {
-    background: "white",
+    border: "0 solid",
     borderRadius: "999px",
     display: "block",
-    height: "100%",
-    transition: "width 300ms ease",
+    height: "8px",
+    overflow: "clip",
+    width: "100%",
   },
-  '& [role="progressbar"][data-complete]': {
-    background: "var(--color-green-brand)",
+  "& progress[data-complete]": {
+    "--progress-bar-fill": "var(--color-green-brand)",
+  },
+  "& progress::-webkit-progress-bar": {
+    background: "transparent",
+  },
+  "& progress::-webkit-progress-value": {
+    background: "var(--progress-bar-fill)",
+    borderRadius: "999px",
+    transition: "inline-size 300ms ease",
+  },
+  "& progress::-moz-progress-bar": {
+    background: "var(--progress-bar-fill)",
+    borderRadius: "999px",
+    transition: "inline-size 300ms ease",
   },
 });
 const drawerCheckoutStyle = css({
