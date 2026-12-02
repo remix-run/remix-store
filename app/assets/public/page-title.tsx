@@ -1,5 +1,8 @@
 import { clientEntry, css, ref, type Handle } from "remix/component";
 
+const SUPPORTS_VIEW_TIMELINE =
+  "(animation-timeline: view()) and (animation-range: exit 0% exit 100%)";
+
 export const PageTitle = clientEntry(
   import.meta.url,
   function PageTitle(handle: Handle<{ title: string }>) {
@@ -8,6 +11,8 @@ export const PageTitle = clientEntry(
         mix={[
           titleStageStyle,
           ref((element, signal) => {
+            if (globalThis.CSS?.supports?.(SUPPORTS_VIEW_TIMELINE)) return;
+
             let animationFrame = 0;
             let motionPreference = window.matchMedia(
               "(prefers-reduced-motion: reduce)",
@@ -57,8 +62,8 @@ export const PageTitle = clientEntry(
           <span
             aria-hidden="true"
             style={{
+              "--spread-factor": 1,
               color: "var(--color-pink-brand)",
-              transform: "translateY(var(--title-spread))",
               zIndex: 40,
             }}
           >
@@ -67,8 +72,8 @@ export const PageTitle = clientEntry(
           <span
             aria-hidden="true"
             style={{
+              "--spread-factor": 2,
               color: "var(--color-red-brand)",
-              transform: "translateY(calc(var(--title-spread) * 2))",
             }}
           >
             {handle.props.title}
@@ -76,8 +81,8 @@ export const PageTitle = clientEntry(
           <span
             aria-hidden="true"
             style={{
+              "--spread-factor": -1,
               color: "var(--color-yellow-brand)",
-              transform: "translateY(calc(var(--title-spread) * -1))",
               zIndex: 30,
             }}
           >
@@ -86,8 +91,8 @@ export const PageTitle = clientEntry(
           <span
             aria-hidden="true"
             style={{
+              "--spread-factor": -2,
               color: "var(--color-green-brand)",
-              transform: "translateY(calc(var(--title-spread) * -2))",
               zIndex: 20,
             }}
           >
@@ -96,8 +101,8 @@ export const PageTitle = clientEntry(
           <span
             aria-hidden="true"
             style={{
+              "--spread-factor": -3,
               color: "var(--color-blue-brand)",
-              transform: "translateY(calc(var(--title-spread) * -3))",
               zIndex: 10,
             }}
           >
@@ -118,6 +123,12 @@ const titleStageStyle = css({
   overflow: "hidden",
   placeItems: "center",
   position: "relative",
+  "@supports ((animation-timeline: view()) and (animation-range: exit 0% exit 100%))":
+    {
+      viewTimelineName: "--page-title-stage",
+      viewTimelineAxis: "block",
+      viewTimelineInset: "0px",
+    },
   "@media (min-width: 810px)": { height: "360px" },
   "@media (min-width: 1400px)": { height: "400px" },
   "@media (min-width: 1640px)": { height: "480px" },
@@ -143,6 +154,9 @@ const titleStackStyle = css({
     margin: 0,
     position: "absolute",
   },
+  "& span": {
+    transform: "translateY(calc(var(--title-spread) * var(--spread-factor)))",
+  },
   "& h1": {
     color: "var(--color-white)",
     fontSize: "inherit",
@@ -150,6 +164,18 @@ const titleStackStyle = css({
     position: "relative",
     userSelect: "text",
     zIndex: 50,
+  },
+  "@media (prefers-reduced-motion: no-preference)": {
+    "@supports ((animation-timeline: view()) and (animation-range: exit 0% exit 100%))":
+      {
+        "& span": {
+          animationName: "page-title-spread",
+          animationTimingFunction: "linear",
+          animationFillMode: "both",
+          animationTimeline: "--page-title-stage",
+          animationRange: "exit 0% exit 100%",
+        },
+      },
   },
   "@media (min-width: 810px)": { fontSize: "3rem" },
   "@media (min-width: 1400px)": { fontSize: "4.5rem" },
