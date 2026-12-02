@@ -9,6 +9,7 @@ import {
 } from "remix/multiple-import-maps-polyfill";
 import {
   defaultPrefetch,
+  defaultResolveFrame,
   navigate as remixNavigate,
   run,
 } from "remix/component";
@@ -37,6 +38,18 @@ let app = run({
 
     preloadShim(preloads);
     return [];
+  },
+  async resolveFrame(src, options) {
+    try {
+      return await defaultResolveFrame(src, options);
+    } catch (error) {
+      if (!options?.signal?.aborted) {
+        window.dispatchEvent(
+          new CustomEvent("store:frame-error", { detail: { src } }),
+        );
+      }
+      throw error;
+    }
   },
   prefetch(src, options) {
     return defaultPrefetch(src, options, {
