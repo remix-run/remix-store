@@ -418,6 +418,74 @@ describe("product form", () => {
       "/products/other-product?ref=campaign&Size=Large&Color=Green",
     );
   });
+
+  it("updates mobile gallery dots and arrow buttons when snapping between slides", async (t) => {
+    let product = createProduct();
+    product.images.nodes.push({
+      id: "gid://shopify/ProductImage/detail",
+      url: "https://cdn.shopify.com/detail.jpg",
+      altText: "Detail view",
+      width: 1200,
+      height: 1200,
+    });
+    t.after(resetBrowserCartStore);
+
+    let { $, act, cleanup } = render(
+      <ProductDetails
+        product={product}
+        search=""
+        shopPayStoreUrl={shopPayStoreUrl}
+      />,
+    );
+    t.after(cleanup);
+    await flushAsync(act);
+
+    let mobileGallery = $('section[aria-label="Product images"]');
+    assert.ok(mobileGallery instanceof HTMLElement);
+    mobileGallery.style.display = "block";
+    mobileGallery.style.width = "320px";
+
+    let prev = $('button[aria-label="Previous image"]');
+    let next = $('button[aria-label="Next image"]');
+    let dot1 = $('button[aria-label="Skip to image 1"]');
+    let dot2 = $('button[aria-label="Skip to image 2"]');
+    let dot3 = $('button[aria-label="Skip to image 3"]');
+    assert.ok(prev instanceof HTMLButtonElement);
+    assert.ok(next instanceof HTMLButtonElement);
+    assert.ok(dot1 instanceof HTMLButtonElement);
+    assert.ok(dot2 instanceof HTMLButtonElement);
+    assert.ok(dot3 instanceof HTMLButtonElement);
+
+    assert.equal(prev.disabled, true);
+    assert.equal(next.disabled, false);
+    assert.equal(dot1.getAttribute("aria-current"), "true");
+    assert.equal(dot2.getAttribute("aria-current"), null);
+    assert.equal(dot3.getAttribute("aria-current"), null);
+
+    await act(() => next.click());
+    await waitFor(t, act, () => {
+      assert.equal(dot2.getAttribute("aria-current"), "true");
+      assert.equal(dot1.getAttribute("aria-current"), null);
+      assert.equal(prev.disabled, false);
+      assert.equal(next.disabled, false);
+    });
+
+    await act(() => dot3.click());
+    await waitFor(t, act, () => {
+      assert.equal(dot3.getAttribute("aria-current"), "true");
+      assert.equal(dot2.getAttribute("aria-current"), null);
+      assert.equal(prev.disabled, false);
+      assert.equal(next.disabled, true);
+    });
+
+    await act(() => prev.click());
+    await waitFor(t, act, () => {
+      assert.equal(dot2.getAttribute("aria-current"), "true");
+      assert.equal(dot3.getAttribute("aria-current"), null);
+      assert.equal(prev.disabled, false);
+      assert.equal(next.disabled, false);
+    });
+  });
 });
 
 function parseUrlEncodedBody(

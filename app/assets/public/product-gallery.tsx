@@ -100,20 +100,41 @@ function MobileGallery(
             mobileGalleryStyle,
             ref((element, signal) => {
               gallery = element;
-              let frame = throttleToAnimationFrame(() => {
-                let visible = Math.round(
-                  element.scrollLeft / Math.max(1, element.clientWidth),
+              let cancelFrame: (() => void) | undefined;
+              if ("onscrollsnapchange" in HTMLElement.prototype) {
+                element.addEventListener(
+                  "scrollsnapchange",
+                  (event) => {
+                    let target = (
+                      event as Event & { snapTargetInline?: Element | null }
+                    ).snapTargetInline;
+                    if (!target) return;
+                    let visible = [
+                      ...element.querySelectorAll("[data-mobile-slide]"),
+                    ].indexOf(target);
+                    if (visible === -1 || visible === index) return;
+                    index = visible;
+                    handle.update();
+                  },
+                  { signal },
                 );
-                if (visible === index) return;
-                index = visible;
-                handle.update();
-              });
-              element.addEventListener("scroll", frame.request, {
-                passive: true,
-                signal,
-              });
+              } else {
+                let frame = throttleToAnimationFrame(() => {
+                  let visible = Math.round(
+                    element.scrollLeft / Math.max(1, element.clientWidth),
+                  );
+                  if (visible === index) return;
+                  index = visible;
+                  handle.update();
+                });
+                cancelFrame = frame.cancel;
+                element.addEventListener("scroll", frame.request, {
+                  passive: true,
+                  signal,
+                });
+              }
               signal.addEventListener("abort", () => {
-                frame.cancel();
+                cancelFrame?.();
                 if (gallery === element) gallery = undefined;
               });
             }),
