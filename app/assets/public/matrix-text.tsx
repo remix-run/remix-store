@@ -42,6 +42,8 @@ export const MatrixText = clientEntry(
           ref((element, signal) => {
             let image = new Image();
             let interval = 0;
+            let skipped = false;
+            let hidden = document.hidden;
             let motionPreference = window.matchMedia(
               "(prefers-reduced-motion: reduce)",
             );
@@ -58,22 +60,34 @@ export const MatrixText = clientEntry(
               handle.update();
             }
 
-            function stopGlitch() {
+            function pauseGlitch() {
               if (interval) window.clearInterval(interval);
               interval = 0;
+            }
+
+            function stopGlitch() {
+              pauseGlitch();
               displayText = originalText;
             }
 
-            function startGlitch() {
-              stopGlitch();
+            function syncGlitch() {
               if (
+                signal.aborted ||
                 motionPreference.matches ||
                 !originalText ||
                 activeCharacterIndices.length === 0
               ) {
-                handle.update();
+                stopGlitch();
+                if (!signal.aborted) handle.update();
                 return;
               }
+
+              if (skipped || hidden) {
+                pauseGlitch();
+                return;
+              }
+
+              if (interval) return;
 
               interval = window.setInterval(() => {
                 let characters = originalText.split("");
@@ -150,7 +164,7 @@ export const MatrixText = clientEntry(
               ready = true;
               updateScale(canvas.width);
               await handle.update();
-              startGlitch();
+              syncGlitch();
             };
 
             image.src = source;
@@ -158,7 +172,41 @@ export const MatrixText = clientEntry(
               if (image.naturalWidth) updateScale(image.naturalWidth);
             });
             resizeObserver.observe(element);
-            motionPreference.addEventListener("change", startGlitch, {
+            let intersectionObserver: IntersectionObserver | null = null;
+            if (
+              !("contentVisibility" in document.documentElement.style) &&
+              globalThis.IntersectionObserver
+            ) {
+              intersectionObserver = new globalThis.IntersectionObserver(
+                (entries) => {
+                  let entry = entries.at(-1);
+                  if (!entry) return;
+                  skipped = !entry.isIntersecting;
+                  syncGlitch();
+                },
+                { rootMargin: "200px" },
+              );
+              intersectionObserver.observe(element);
+            }
+            element.addEventListener(
+              "contentvisibilityautostatechange",
+              (event) => {
+                if ("skipped" in event && typeof event.skipped === "boolean") {
+                  skipped = event.skipped;
+                  syncGlitch();
+                }
+              },
+              { signal },
+            );
+            document.addEventListener(
+              "visibilitychange",
+              () => {
+                hidden = document.hidden;
+                syncGlitch();
+              },
+              { signal },
+            );
+            motionPreference.addEventListener("change", syncGlitch, {
               signal,
             });
             signal.addEventListener("abort", () => {
@@ -166,6 +214,7 @@ export const MatrixText = clientEntry(
               image.onload = null;
               stopGlitch();
               resizeObserver.disconnect();
+              intersectionObserver?.disconnect();
             });
           }),
         ]}
@@ -207,6 +256,8 @@ function brightnessCharacter(red: number, green: number, blue: number): string {
 
 const matrixStyle = css({
   aspectRatio: "3 / 1",
+  containIntrinsicSize: "auto none auto 300px",
+  contentVisibility: "auto",
   fontFamily: "var(--font-mono)",
   fontSize: "10px",
   fontWeight: 500,

@@ -132,11 +132,69 @@ describe("seasonal snow browser lifecycle", () => {
     assert.equal(harness.frames.size, 0);
     assert.equal(harness.observerCallback, null);
   });
+
+  it("pauses animation when the tab is hidden and resumes when visible again", (t) => {
+    let harness = installCanvasHarness(t);
+    let view = render(<SnowField />);
+    t.after(view.cleanup);
+
+    let overlay = view.$("[data-seasonal-snow]");
+    assert.ok(overlay instanceof HTMLDivElement);
+    assert.equal(overlay.getAttribute("data-snow-canvas-ready"), "true");
+    assert.equal(harness.frames.size, 1);
+
+    harness.setDocumentHidden(true);
+
+    assert.equal(harness.frames.size, 0);
+    assert.equal(harness.cancelledFrames.length, 1);
+    assert.equal(overlay.getAttribute("data-snow-canvas-ready"), "true");
+
+    harness.setDocumentHidden(false);
+
+    assert.equal(harness.frames.size, 1);
+    let resumedFrame = takeFrame(harness);
+    resumedFrame(16);
+    assert.equal(harness.frames.size, 1);
+  });
+
+  it("waits to animate when mounted in a hidden tab and respects reduced motion on resume", (t) => {
+    let harness = installCanvasHarness(t, { hidden: true });
+    let view = render(<SnowField />);
+    t.after(view.cleanup);
+
+    let overlay = view.$("[data-seasonal-snow]");
+    assert.ok(overlay instanceof HTMLDivElement);
+    assert.equal(overlay.getAttribute("data-snow-canvas-ready"), "true");
+    assert.equal(harness.frames.size, 0);
+
+    harness.setReducedMotion(true);
+    harness.setDocumentHidden(false);
+
+    assert.equal(overlay.hasAttribute("data-snow-canvas-ready"), false);
+    assert.equal(overlay.hasAttribute("data-snow-reduced-motion"), true);
+    assert.equal(harness.frames.size, 0);
+  });
+
+  it("does not resume animation on visibilitychange after cleanup", (t) => {
+    let harness = installCanvasHarness(t);
+    let view = render(<SnowField />);
+
+    harness.setDocumentHidden(true);
+    assert.equal(harness.frames.size, 0);
+
+    view.cleanup();
+    harness.setDocumentHidden(false);
+    assert.equal(harness.frames.size, 0);
+  });
 });
 
 function installCanvasHarness(
   t: TestContext,
-  options: { missingContext?: boolean; reducedMotion?: boolean } = {},
+  options: {
+    hidden?: boolean;
+    missingContext?: boolean;
+    reducedMotion?: boolean;
+  } = {},
 ) {
   let width = 100;
   let height = 50;
@@ -149,6 +207,7 @@ function installCanvasHarness(
   let cancelledFrames: number[] = [];
   let observerCallback: (() => void) | null = null;
   let observerDisconnected = false;
+  let hidden = options.hidden ?? false;
   let reducedMotion = options.reducedMotion ?? false;
   let motionListeners = new Set<MotionListener>();
 
@@ -175,6 +234,7 @@ function installCanvasHarness(
   });
   t.mock.getter(HTMLElement.prototype, "clientWidth", () => width);
   t.mock.getter(HTMLElement.prototype, "clientHeight", () => height);
+  t.mock.getter(document, "hidden", () => hidden);
   t.mock.getter(window, "devicePixelRatio", () => dpr);
   t.mock.method(window, "requestAnimationFrame", (callback: FrameCallback) => {
     let id = nextFrame++;
@@ -258,6 +318,10 @@ function installCanvasHarness(
     },
     get motionListenerCount() {
       return motionListeners.size;
+    },
+    setDocumentHidden(value: boolean) {
+      hidden = value;
+      document.dispatchEvent(new Event("visibilitychange"));
     },
     setReducedMotion(value: boolean) {
       reducedMotion = value;

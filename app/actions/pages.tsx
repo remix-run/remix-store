@@ -253,6 +253,8 @@ const editorialStyle = css({ position: "relative" });
 
 const homeCatalogStyle = css({
   background: "linear-gradient(180deg, #2d2d38, var(--color-black))",
+  containIntrinsicSize: "auto none auto 1200px",
+  contentVisibility: "auto",
   padding: "36px 0",
   "@media (min-width: 810px)": { padding: "48px 0" },
   "@media (min-width: 1400px)": { padding: "64px 0" },
@@ -260,9 +262,14 @@ const homeCatalogStyle = css({
 
 const lookbookStyle = css({
   background: "var(--color-black)",
+  containIntrinsicSize: "auto none auto 640px",
+  contentVisibility: "auto",
   height: "640px",
   position: "relative",
-  "@media (min-width: 810px)": { height: "800px" },
+  "@media (min-width: 810px)": {
+    containIntrinsicSize: "auto none auto 800px",
+    height: "800px",
+  },
 });
 
 const lookbookImageStyle = css({
