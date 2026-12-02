@@ -29,6 +29,10 @@ export function CollectionProducts(handle: Handle<ProductPageProps>) {
   );
 }
 
+// The grid shows up to five columns at 2700px+, so never defer the first row
+// of an above-the-fold collection page.
+const FIRST_ROW_MAX_COLUMNS = 5;
+
 /**
  * Grid items for one page, ending in a lazy frame for the next page. The
  * frame loads as it approaches the viewport; until then, and without
@@ -43,10 +47,19 @@ export function ProductPage(handle: Handle<ProductPageProps>) {
       pathPrefix,
       products,
     } = handle.props;
+    let firstDeferredIndex =
+      eagerImageCount > 0
+        ? Math.max(eagerImageCount, FIRST_ROW_MAX_COLUMNS)
+        : 0;
     return (
       <>
         {products.map((product, index) => (
-          <li key={product.id}>
+          <li
+            key={product.id}
+            mix={
+              index >= firstDeferredIndex ? deferredProductItemStyle : undefined
+            }
+          >
             <ProductCard
               pathPrefix={pathPrefix}
               product={product}
@@ -109,6 +122,11 @@ export function loadMoreControl(
     />
   );
 }
+
+const deferredProductItemStyle = css({
+  containIntrinsicSize: "auto none auto 400px",
+  contentVisibility: "auto",
+});
 
 const productGridStyle = css({
   background: "linear-gradient(in oklab, #2d2d38 0%, var(--color-black) 100%)",

@@ -46,13 +46,30 @@ export const SnowField = clientEntry(import.meta.url, function SnowField() {
             );
           }
 
-          function stopCanvas() {
-            active = false;
-            element.removeAttribute("data-snow-canvas-ready");
+          function pauseAnimation() {
             if (frameId !== null) {
               window.cancelAnimationFrame(frameId);
               frameId = null;
             }
+          }
+
+          function scheduleAnimation() {
+            if (
+              !active ||
+              frameId !== null ||
+              signal.aborted ||
+              motionPreference.matches ||
+              document.hidden
+            ) {
+              return;
+            }
+            frameId = window.requestAnimationFrame(animate);
+          }
+
+          function stopCanvas() {
+            active = false;
+            element.removeAttribute("data-snow-canvas-ready");
+            pauseAnimation();
             resizeObserver?.disconnect();
             resizeObserver = null;
             window.removeEventListener("resize", resize);
@@ -123,7 +140,14 @@ export const SnowField = clientEntry(import.meta.url, function SnowField() {
 
           function animate() {
             frameId = null;
-            if (!active || signal.aborted || motionPreference.matches) return;
+            if (
+              !active ||
+              signal.aborted ||
+              motionPreference.matches ||
+              document.hidden
+            ) {
+              return;
+            }
             try {
               drawParticles(true);
               frameId = window.requestAnimationFrame(animate);
@@ -145,7 +169,7 @@ export const SnowField = clientEntry(import.meta.url, function SnowField() {
               }
               resize();
               if (!active) return;
-              frameId = window.requestAnimationFrame(animate);
+              scheduleAnimation();
             } catch {
               stopCanvas();
             }
@@ -157,6 +181,14 @@ export const SnowField = clientEntry(import.meta.url, function SnowField() {
             else startCanvas();
           }
 
+          function onVisibilityChange() {
+            if (document.hidden) pauseAnimation();
+            else scheduleAnimation();
+          }
+
+          document.addEventListener("visibilitychange", onVisibilityChange, {
+            signal,
+          });
           motionPreference.addEventListener("change", onMotionChange, {
             signal,
           });
