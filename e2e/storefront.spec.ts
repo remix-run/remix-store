@@ -260,9 +260,30 @@ test("updates the product grid when navigating between collections", async ({
 test("loads the next page of products in place as the grid's end nears", async ({
   page,
 }) => {
+  let releaseNextPage!: () => void;
+  let nextPageRequested!: () => void;
+  let requested = new Promise<void>((resolve) => {
+    nextPageRequested = resolve;
+  });
+  let gate = new Promise<void>((resolve) => {
+    releaseNextPage = resolve;
+  });
+  await page.route("**/collections/all/products?*", async (route) => {
+    nextPageRequested();
+    await gate;
+    await route.continue();
+  });
+
   await page.goto("/collections/all");
   let historyLength = await page.evaluate(() => history.length);
   let grid = page.getByRole("region", { name: "Collection products" });
+
+  // While the lazy frame loads, show skeleton cards instead of the manual button.
+  await requested;
+  await expect(grid.locator("[data-loading-skeleton]").first()).toBeVisible();
+  await expect(grid.getByRole("button", { name: "Load more" })).toBeHidden();
+
+  releaseNextPage();
 
   // The first fixture page is short, so its end is already near.
   await expect(
@@ -270,6 +291,7 @@ test("loads the next page of products in place as the grid's end nears", async (
   ).toBeVisible();
   await expect(grid.locator('a[href="/products/test-product"]')).toBeVisible();
   // The last page ends the grid.
+  await expect(grid.locator("[data-loading-skeleton]")).toHaveCount(0);
   await expect(grid.getByRole("button", { name: "Load more" })).toHaveCount(0);
   await expect(page).toHaveURL(/\/collections\/all$/);
   expect(await page.evaluate(() => history.length)).toBe(historyLength);
