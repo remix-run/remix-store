@@ -323,8 +323,17 @@ describe("cart interactions", () => {
     await act(() => trigger.click());
     assert.equal(drawer.open, true);
     assert.equal(trigger.getAttribute("aria-expanded"), "true");
-    assert.equal(getComputedStyle(drawer).transitionDuration, "0s");
-    assert.equal(getComputedStyle(drawer).animationName, "none");
+    let drawerStyle = getComputedStyle(drawer);
+    assert.equal(
+      drawerStyle.transitionProperty,
+      "opacity, transform, display, overlay",
+    );
+    assert.equal(
+      drawerStyle.getPropertyValue("transition-behavior"),
+      "allow-discrete",
+    );
+    assert.equal(drawerStyle.transitionDuration, "0.22s");
+    assert.equal(drawerStyle.animationName, "none");
     assert.match(drawer.textContent ?? "", /1 item\(s\) in cart/i);
     assert.match(drawer.textContent ?? "", /Subtotal\$10\.00/);
     assert.match(
@@ -349,6 +358,55 @@ describe("cart interactions", () => {
     await act(() => closeButton.click());
     assert.equal(drawer.open, false);
     assert.equal(trigger.getAttribute("aria-expanded"), "false");
+  });
+
+  it("animates the cart drawer entering and exiting the top layer", async (t) => {
+    useDesktopCartViewport(t);
+    t.after(resetBrowserCartStore);
+
+    let { $, act, cleanup } = render(
+      <CartShell initialData={createCartInitialData()} />,
+    );
+    t.after(cleanup);
+    await flushAsync(act);
+
+    let trigger = $('button[aria-controls="cart-drawer"]');
+    let drawer = $("#cart-drawer");
+    assert.ok(trigger instanceof HTMLButtonElement);
+    assert.ok(drawer instanceof HTMLDialogElement);
+
+    await act(() => trigger.click());
+    let entryAnimations = drawer
+      .getAnimations()
+      .filter((animation) => animation instanceof CSSTransition);
+    let entryProperties = entryAnimations.map(
+      (animation) => animation.transitionProperty,
+    );
+    assert.ok(
+      entryProperties.includes("opacity"),
+      `Expected opacity entry transition, got: ${entryProperties.join(", ")}`,
+    );
+    for (let animation of entryAnimations) animation.finish();
+
+    await act(() => drawer.close());
+    assert.equal(drawer.open, false);
+    assert.equal(getComputedStyle(drawer).display, "flex");
+    let exitProperties = drawer
+      .getAnimations()
+      .filter((animation) => animation instanceof CSSTransition)
+      .map((animation) => animation.transitionProperty);
+    assert.ok(
+      exitProperties.includes("opacity"),
+      `Expected opacity exit transition, got: ${exitProperties.join(", ")}`,
+    );
+    assert.ok(
+      exitProperties.includes("display"),
+      `Expected discrete display exit transition, got: ${exitProperties.join(", ")}`,
+    );
+    assert.ok(
+      exitProperties.includes("overlay"),
+      `Expected discrete overlay exit transition, got: ${exitProperties.join(", ")}`,
+    );
   });
 
   it("renders Canadian cart links, forms, and money with the active market", (t) => {

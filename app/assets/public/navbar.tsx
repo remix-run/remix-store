@@ -255,13 +255,37 @@ const mobileNavStyle = css({
   color: "inherit",
   margin: 0,
   minWidth: "240px",
+  opacity: 0,
   padding: "8px",
+  transformOrigin: "top right",
+  transitionProperty: "opacity, transform, display, overlay",
+  transitionDuration: "200ms",
+  transitionTimingFunction: "ease-out",
+  transitionBehavior: "allow-discrete",
   // The popover sits in the top layer. Without anchor positioning, align it
   // with the fixed header's padding just below the menu button.
   inset: "calc(var(--store-wide-sale-height) + 68px) 16px auto auto",
   "@supports (anchor-name: --a)": {
     positionAnchor: "--mobile-menu-button",
     inset: "calc(anchor(bottom) + 12px) anchor(right) auto auto",
+  },
+  "@media (prefers-reduced-motion: no-preference)": {
+    transform: "translateY(-8px) scale(0.96)",
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    transitionDuration: "100ms",
+  },
+  "&:popover-open": {
+    opacity: 1,
+    "@starting-style": {
+      opacity: 0,
+    },
+    "@media (prefers-reduced-motion: no-preference)": {
+      transform: "translateY(0) scale(1)",
+      "@starting-style": {
+        transform: "translateY(-8px) scale(0.96)",
+      },
+    },
   },
   "& ul": {
     display: "flex",

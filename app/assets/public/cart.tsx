@@ -969,13 +969,35 @@ const drawerStyle = css({
   inset: "calc(108px + var(--store-wide-sale-height)) 36px auto auto",
   margin: 0,
   maxHeight: "calc(100dvh - 124px - var(--store-wide-sale-height))",
+  opacity: 0,
   overflow: "hidden",
   padding: 0,
   position: "fixed",
+  transformOrigin: "top right",
+  transitionProperty: "opacity, transform, display, overlay",
+  transitionDuration: "220ms",
+  transitionTimingFunction: "ease-out",
+  transitionBehavior: "allow-discrete",
   width: "380px",
+  "@media (prefers-reduced-motion: no-preference)": {
+    transform: "translateY(-8px) scale(0.98)",
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    transitionDuration: "100ms",
+  },
   "&[open]": {
     display: "flex",
     flexDirection: "column",
+    opacity: 1,
+    "@starting-style": {
+      opacity: 0,
+    },
+    "@media (prefers-reduced-motion: no-preference)": {
+      transform: "translateY(0) scale(1)",
+      "@starting-style": {
+        transform: "translateY(-8px) scale(0.98)",
+      },
+    },
   },
   "&::backdrop": { background: "transparent" },
 });

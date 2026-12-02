@@ -55,6 +55,16 @@ describe("navbar interactions", () => {
     assert.equal(button.getAttribute("popovertarget"), nav.id);
     assert.equal(nav.getAttribute("popover"), "auto");
     assert.equal(nav.getAttribute("aria-label"), "Mobile navigation");
+    let navStyle = getComputedStyle(nav);
+    assert.equal(
+      navStyle.transitionProperty,
+      "opacity, transform, display, overlay",
+    );
+    assert.equal(
+      navStyle.getPropertyValue("transition-behavior"),
+      "allow-discrete",
+    );
+    assert.equal(navStyle.transitionDuration, "0.2s");
   });
 
   it("returns focus to the toggle when the menu closes with focus inside", async (t) => {
@@ -164,5 +174,46 @@ describe("navbar interactions", () => {
     link.addEventListener("click", (event) => event.preventDefault());
     await act(() => link.click());
     assert.equal(nav.matches(":popover-open"), false);
+  });
+
+  it("animates the mobile menu entering and exiting the top layer", (t) => {
+    let { $, cleanup } = render(<MobileMenu menu={menu} />);
+    t.after(cleanup);
+
+    let nav = $("nav");
+    assert.ok(nav instanceof HTMLElement);
+
+    nav.showPopover();
+    let entryAnimations = nav
+      .getAnimations()
+      .filter((animation) => animation instanceof CSSTransition);
+    let entryProperties = entryAnimations.map(
+      (animation) => animation.transitionProperty,
+    );
+    assert.ok(
+      entryProperties.includes("opacity"),
+      `Expected opacity entry transition, got: ${entryProperties.join(", ")}`,
+    );
+    for (let animation of entryAnimations) animation.finish();
+
+    nav.hidePopover();
+    assert.equal(nav.matches(":popover-open"), false);
+    assert.notEqual(getComputedStyle(nav).display, "none");
+    let exitProperties = nav
+      .getAnimations()
+      .filter((animation) => animation instanceof CSSTransition)
+      .map((animation) => animation.transitionProperty);
+    assert.ok(
+      exitProperties.includes("opacity"),
+      `Expected opacity exit transition, got: ${exitProperties.join(", ")}`,
+    );
+    assert.ok(
+      exitProperties.includes("display"),
+      `Expected discrete display exit transition, got: ${exitProperties.join(", ")}`,
+    );
+    assert.ok(
+      exitProperties.includes("overlay"),
+      `Expected discrete overlay exit transition, got: ${exitProperties.join(", ")}`,
+    );
   });
 });
