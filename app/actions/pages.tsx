@@ -247,7 +247,7 @@ export function ErrorPage(handle: Handle) {
   };
 }
 
-const cartMainStyle = css({ minHeight: "70vh" });
+const cartMainStyle = css({ minHeight: "70dvh" });
 
 const editorialStyle = css({ position: "relative" });
 

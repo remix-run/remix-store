@@ -632,7 +632,7 @@ const productPageStyle = css({
   flexDirection: "column",
   gap: "16px",
   marginTop: "calc(var(--header-height) + var(--store-wide-sale-height))",
-  minHeight: "90vh",
+  minHeight: "90dvh",
   overflowX: "clip",
   "@media (min-width: 810px)": {
     alignItems: "flex-start",
@@ -699,6 +699,7 @@ const headingStyle = css({
     fontWeight: 700,
     lineHeight: "2rem",
     margin: 0,
+    textWrap: "balance",
   },
   "@media (min-width: 1400px)": {
     "& [data-category]": { fontSize: "1rem", lineHeight: 1.4 },
@@ -867,6 +868,7 @@ const descriptionStyle = css({
   lineHeight: "16px",
   margin: 0,
   maxWidth: "60ch",
+  textWrap: "pretty",
   whiteSpace: "pre-wrap",
   "@media (min-width: 1400px)": { fontSize: "1rem", lineHeight: 1.4 },
 });

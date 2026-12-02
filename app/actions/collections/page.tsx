@@ -52,7 +52,7 @@ export function CollectionPage(
           <p
             style={{
               margin: 0,
-              minHeight: "45vh",
+              minHeight: "45dvh",
               padding: "64px 20px",
               textAlign: "center",
             }}

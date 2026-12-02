@@ -50,7 +50,7 @@ const stateStyle = css({
   display: "flex",
   flexDirection: "column",
   justifyContent: "center",
-  minHeight: "100vh",
+  minHeight: "100dvh",
   padding: "140px 0",
   "@media (min-width: 810px)": {
     minHeight: 0,
@@ -80,12 +80,14 @@ const copyStyle = css({
     lineHeight: "2.25rem",
     margin: 0,
     textTransform: "uppercase",
+    textWrap: "balance",
   },
   "& p": {
     fontSize: ".875rem",
     letterSpacing: "-.025em",
     lineHeight: "1.25rem",
     margin: 0,
+    textWrap: "pretty",
   },
   "@media (min-width: 810px)": {
     gap: "24px",

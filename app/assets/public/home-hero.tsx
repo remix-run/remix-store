@@ -348,12 +348,12 @@ function whenPageIsIdle(signal: AbortSignal): Promise<void> {
 
 const heroStyle = css({
   background: "var(--color-black)",
-  height: "200vh",
+  height: "200dvh",
   position: "relative",
 });
 
 const heroStageStyle = css({
-  height: "100vh",
+  height: "100dvh",
   overflow: "hidden",
   position: "sticky",
   top: 0,
@@ -393,6 +393,7 @@ const heroContentStyle = css({
     lineHeight: 1,
     margin: 0,
     paddingRight: ".03em",
+    textWrap: "balance",
   },
   "@media (min-width: 810px)": {
     bottom: "48px",
@@ -409,7 +410,7 @@ const heroContentStyle = css({
 const heroLinkStyle = css({
   '& [data-link-hit-area="true"]': {
     bottom: "-32px",
-    height: "100vh",
+    height: "100dvh",
     left: "-20px",
     position: "absolute",
     width: "100vw",

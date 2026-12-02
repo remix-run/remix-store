@@ -3,6 +3,14 @@
 Load `.agents/skills/remix-store/SKILL.md` for app structure, conventions, and
 verification steps.
 
+## Browser Support
+
+This project's Baseline target is **Baseline Widely available**. Newer Baseline
+or Limited-availability web platform features (such as `popover`,
+`<dialog closedby>`, CSS Anchor Positioning, or `text-wrap`) may be used when
+they degrade cleanly as progressive enhancement or include a lightweight
+feature-detected fallback.
+
 ## Pending Dependency Cleanup
 
 ### Drop the remaining pnpm override when upstream catches up
