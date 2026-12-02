@@ -1,5 +1,6 @@
 import { clientEntry, css, on, type Handle } from "remix/component";
 
+import { hasFrameError, onFrameError } from "./frame-errors.ts";
 import { ProductCardSkeleton } from "./product-card.tsx";
 
 const SKELETON_PRODUCT_COUNT = 3;
@@ -26,22 +27,21 @@ export const LoadMoreProducts = clientEntry(
     let failed = false;
 
     if (typeof window !== "undefined") {
-      window.addEventListener(
-        "store:frame-error",
-        (event) => {
-          if (!(event instanceof CustomEvent)) return;
-          let failedSrc = event.detail?.src;
-          if (
-            typeof failedSrc === "string" &&
-            new URL(failedSrc, location.href).href ===
-              new URL(handle.props.src, location.href).href
-          ) {
-            failed = true;
-            pending = false;
-            handle.update();
-          }
+      if (hasFrameError(handle.props.src)) {
+        handle.queueTask((signal) => {
+          if (signal.aborted) return;
+          failed = true;
+          handle.update();
+        });
+      }
+      onFrameError(
+        handle.props.src,
+        () => {
+          failed = true;
+          pending = false;
+          handle.update();
         },
-        { signal: handle.signal },
+        handle.signal,
       );
     }
 

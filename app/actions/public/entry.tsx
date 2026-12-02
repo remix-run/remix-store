@@ -20,6 +20,10 @@ import {
 } from "../../assets/public/analytics.tsx";
 import { getBrowserCartStore } from "../../assets/public/cart-store.ts";
 import { configureOpenCartAction } from "../../assets/public/cart.tsx";
+import {
+  clearFrameError,
+  recordFrameError,
+} from "../../assets/public/frame-errors.ts";
 import { prefetchImages } from "../../assets/public/prefetch-images.ts";
 import type { MarketPathPrefix } from "../../lib/public/market.ts";
 import { routeTemplates } from "../../lib/public/route-templates.ts";
@@ -40,13 +44,12 @@ let app = run({
     return [];
   },
   async resolveFrame(src, options) {
+    clearFrameError(src);
     try {
       return await defaultResolveFrame(src, options);
     } catch (error) {
       if (!options?.signal?.aborted) {
-        window.dispatchEvent(
-          new CustomEvent("store:frame-error", { detail: { src } }),
-        );
+        recordFrameError(src);
       }
       throw error;
     }
