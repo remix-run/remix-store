@@ -1,7 +1,5 @@
-import * as http from "node:http";
-
 import { object, optional, parse, string } from "remix/data-schema";
-import { createRequestListener } from "remix/node-fetch-server";
+import { serve } from "remix/node-fetch-server";
 
 import { oxygen } from "@shopify/mini-oxygen/vite";
 import { createServer, preview } from "vite";
@@ -34,38 +32,39 @@ type StorefrontVariables = {
 };
 type StorefrontRequest = { query: string; variables: StorefrontVariables };
 
-const storefrontServer = http.createServer(async (request, response) => {
-  let body = "";
-  for await (let chunk of request) body += chunk;
+const storefrontServer = await serve({
+  hostname: "127.0.0.1",
+  port: storefrontPort,
+  async fetch(request) {
+    let body = await request.text();
 
-  try {
-    let { query, variables } = parseStorefrontRequest(body);
-    let operation = query.match(
-      /\b(?:query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/,
-    )?.[1];
-    let data = storefrontData(operation, variables);
-    response.writeHead(200, { "Content-Type": "application/json" });
-    response.end(JSON.stringify({ data }));
-  } catch (error) {
-    response.writeHead(500, { "Content-Type": "application/json" });
-    response.end(JSON.stringify({ errors: [{ message: String(error) }] }));
-  }
+    try {
+      let { query, variables } = parseStorefrontRequest(body);
+      let operation = query.match(
+        /\b(?:query|mutation)\s+([A-Za-z_][A-Za-z0-9_]*)/,
+      )?.[1];
+      let data = storefrontData(operation, variables);
+      return Response.json({ data });
+    } catch (error) {
+      return Response.json(
+        { errors: [{ message: String(error) }] },
+        { status: 500 },
+      );
+    }
+  },
 });
-
-await listen(storefrontServer, storefrontPort);
 
 const runtime = process.env.E2E_RUNTIME ?? "node";
 let closeApp: () => Promise<void>;
 if (runtime === "node") {
   let { app, closeNodeApp } = await import("../app/node.ts");
-  let appServer = http.createServer(
-    createRequestListener((request) =>
-      app.fetch(request, { buyerIp: "127.0.0.1", env }),
-    ),
-  );
-  await listen(appServer, appPort);
+  let appServer = await serve({
+    hostname: "127.0.0.1",
+    port: appPort,
+    fetch: (request) => app.fetch(request, { buyerIp: "127.0.0.1", env }),
+  });
   closeApp = async () => {
-    await close(appServer);
+    await appServer.stop(true);
     await closeNodeApp();
   };
 } else if (runtime === "oxygen-preview" || runtime === "oxygen-dev") {
@@ -101,7 +100,7 @@ let shuttingDown = false;
 async function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
-  await Promise.all([closeApp(), close(storefrontServer)]);
+  await Promise.all([closeApp(), storefrontServer.stop(true)]);
 }
 
 process.on("SIGINT", () => void shutdown().then(() => process.exit(0)));
@@ -392,18 +391,4 @@ function richTextList(value: string) {
       ],
     }),
   };
-}
-
-function listen(server: http.Server, port: number): Promise<void> {
-  return new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, "127.0.0.1", () => resolve());
-  });
-}
-
-function close(server: http.Server): Promise<void> {
-  return new Promise((resolve, reject) => {
-    server.close((error) => (error ? reject(error) : resolve()));
-    server.closeAllConnections();
-  });
 }

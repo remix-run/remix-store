@@ -20,7 +20,9 @@ Read the relevant installed documentation before using unfamiliar Remix APIs:
 1. Read this skill, `package.json`, and `tsconfig.json`, then inspect the code
    that owns the behavior being changed.
 2. Search `node_modules/remix/INDEX.md` by task, export, or keyword, for example
-   `grep -i 'session' node_modules/remix/INDEX.md`.
+   `grep -i 'session' node_modules/remix/INDEX.md`. For a specific function,
+   type, or attribute, search `node_modules/remix/guides` and
+   `node_modules/remix/src`.
 3. Follow the index to the relevant guide for the workflow, then the package
    README for exact imports, options, behavior, and examples. If there is no
    relevant guide, use the API README and existing app patterns.
@@ -191,6 +193,12 @@ app without starting an HTTP listener. Runtime adapters call the app's
 
 ## Work Within the App
 
+- Write for the next reader, who may be an agent. Keep code that changes
+  together in one place so understanding or editing a piece of UI does not
+  require jumping between a use and its definition.
+- Do not introduce a name, constant, helper, type, or file solely to hold a
+  single use. Each extraction adds a lookup for readers and context for agents.
+  Extract when there is actual reuse or a separate responsibility.
 - Preserve the package manager, scripts, runtime, middleware order, import
   conventions, explicit `.ts`/`.tsx` relative extensions, abort signals,
   response status and headers, branded errors, and no-JavaScript behavior.
@@ -223,6 +231,26 @@ app without starting an HTTP listener. Runtime adapters call the app's
   such as policy bodies, renders as-is with the CSP as the backstop; sanitize
   anything less trusted first. Direct DOM properties such as `template.innerHTML` are not JSX
   and remain ordinary browser APIs.
+
+## Modern Browser UI
+
+For modern web platform best practices (native dialogs, popovers, CSS layout,
+motion, accessibility, performance), pair this skill with Google Chrome's
+[Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) skill
+and follow the Baseline target in `AGENTS.md`.
+
+When translating vanilla web-platform examples (or React-style browser snippets)
+into Remix, keep server-rendered content intact and place browser work in the
+smallest `clientEntry` that owns the interaction:
+
+| Web-platform pattern | Remix implementation |
+| --- | --- |
+| Native attributes | Check installed JSX declarations (such as `popover`, `popovertarget`, `commandfor`, `fetchPriority`/`fetchpriority`) instead of casting with `as any`. |
+| Control and label IDs | Use `handle.id` instead of React's `useId()`, adding suffixes when an instance needs multiple IDs. |
+| Event listeners | Use `on()` from `remix/component` and pass its `signal` to async or DOM work that should stop on re-entry or unmount. |
+| Element-owned DOM work | Use `ref((node, signal) => ...)` from `remix/component` after insertion and clean up when `signal` aborts. |
+| DOM work after render | Use `handle.queueTask((signal) => ...)` or await `handle.update()` before reading committed DOM; check `signal.aborted` before continuing. |
+| Component styles | Use `css()` from `remix/component`. Self-selectors require `&` (`&:modal`, `&::backdrop`, `&[open]`). Put document-wide `:root` and standalone at-rules (`@property`, `@position-try`, `@view-transition`) in `app/assets/public/site.css`. |
 
 ## Hydrogen Integration
 

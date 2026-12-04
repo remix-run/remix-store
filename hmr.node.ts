@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import * as http from "node:http";
 
 import { createFetchProxy } from "remix/fetch-proxy";
@@ -8,40 +9,60 @@ const hmrProxyPort = parsePort("PORT", 44100);
 const appPort = parsePort("APP_PORT", hmrProxyPort + 1);
 const hmrEventPort = parsePort("HMR_EVENT_PORT", appPort + 1);
 
-const hmrRunner = run("server.node.ts", {
-  env: {
-    ...process.env,
-    PORT: String(appPort),
-    HMR_PROXY_PORT: String(hmrProxyPort),
-  },
-  nodeArgs: [
-    "--import",
-    "remix/node-tsx",
-    "--import",
-    "remix/component-hmr/node",
-  ],
-  browserHmrChannel: { port: hmrEventPort },
-});
-
-const proxyFetch = createFetchProxy(`http://127.0.0.1:${appPort}`, {
-  xForwardedHeaders: true,
-});
-const server = http.createServer(
-  createRequestListener(createHmrReadyFetch(hmrRunner, proxyFetch)),
-);
-
-server.listen(hmrProxyPort, "127.0.0.1", () => {
-  console.log(
-    `Development proxy listening on http://127.0.0.1:${hmrProxyPort}`,
-  );
-});
+const server = http.createServer();
 
 let shuttingDown = false;
+let hmrRunner: ReturnType<typeof run> | undefined;
 
-function shutdown() {
+process.on("SIGINT", () => shutdown());
+process.on("SIGTERM", () => shutdown());
+
+try {
+  server.listen(hmrProxyPort, "127.0.0.1");
+  await once(server, "listening");
+
+  if (!shuttingDown) {
+    hmrRunner = run("server.node.ts", {
+      env: {
+        ...process.env,
+        PORT: String(appPort),
+        HMR_PROXY_PORT: String(hmrProxyPort),
+      },
+      nodeArgs: [
+        "--import",
+        "remix/node-tsx",
+        "--import",
+        "remix/component-hmr/node",
+      ],
+      browserHmrChannel: { port: hmrEventPort },
+    });
+
+    let proxyFetch = createFetchProxy(`http://127.0.0.1:${appPort}`, {
+      xForwardedHeaders: true,
+    });
+    server.on(
+      "request",
+      createRequestListener(createHmrReadyFetch(hmrRunner, proxyFetch)),
+    );
+
+    console.log(
+      `Development proxy listening on http://127.0.0.1:${hmrProxyPort}`,
+    );
+  }
+} catch (error) {
+  console.error(
+    `Failed to start HMR on http://127.0.0.1:${hmrProxyPort}:`,
+    error,
+  );
+  shutdown(1);
+}
+
+function shutdown(exitCode = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
-  server.close(() => hmrRunner.close().finally(() => process.exit(0)));
+  server.close(() =>
+    Promise.resolve(hmrRunner?.close()).finally(() => process.exit(exitCode)),
+  );
   server.closeAllConnections();
 }
 
@@ -54,6 +75,3 @@ function parsePort(name: string, fallback: number): number {
   }
   return value;
 }
-
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);

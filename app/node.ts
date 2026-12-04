@@ -43,7 +43,12 @@ function nodePlatform() {
     // module. Quality 5 is within ~12% of its size for ~1% of the CPU. Fastly
     // passes these bytes through: it only compresses uncompressed responses,
     // and uncacheable HTML only at level 1.
-    compression({ brotli: { params: { [zlib.BROTLI_PARAM_QUALITY]: 5 } } }),
+    // Remix Assets responses include Content-Length, so the default 1 KiB
+    // threshold would leave dozens of small modules per page uncompressed.
+    compression({
+      threshold: 0,
+      brotli: { params: { [zlib.BROTLI_PARAM_QUALITY]: 5 } },
+    }),
     // Root public files keep stable, unfingerprinted URLs, so cache them briefly.
     // Fingerprinted `/assets/*` responses set their own immutable headers.
     staticFiles("./public", {
