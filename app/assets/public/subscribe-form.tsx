@@ -33,14 +33,75 @@ export const SubscribeForm = clientEntry(
   SubscribeFormComponent,
 );
 
+const EMAIL_VALIDATION_ERROR =
+  "Please enter a valid email address in the format you@example.com.";
+
 export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
   let pending = false;
   let result = handle.props.initialResult;
   let submission = 0;
+  let edited = false;
+  let committed = false;
+  let clientInvalid = false;
+  let announced = false;
+  let announcement = "";
+  let announceTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function clearAnnouncement() {
+    if (announceTimer !== undefined) {
+      clearTimeout(announceTimer);
+      announceTimer = undefined;
+    }
+    announcement = "";
+  }
+
+  handle.signal.addEventListener("abort", clearAnnouncement, { once: true });
+
+  function isUserInvalid(input: HTMLInputElement) {
+    return (
+      input.matches(":user-invalid") || (committed && !input.validity.valid)
+    );
+  }
+
+  function syncValidation(input: HTMLInputElement, announce: boolean) {
+    let nextInvalid = isUserInvalid(input);
+    let changed = nextInvalid !== clientInvalid;
+    clientInvalid = nextInvalid;
+
+    if (nextInvalid) {
+      if (announce && !announced) {
+        announced = true;
+        let label = input.labels?.[0]?.textContent?.trim();
+        let message = label
+          ? `${label}: ${EMAIL_VALIDATION_ERROR}`
+          : EMAIL_VALIDATION_ERROR;
+        clearAnnouncement();
+        // Wait until the screen reader has announced the next focused element.
+        announceTimer = setTimeout(() => {
+          announceTimer = undefined;
+          if (handle.signal.aborted || !clientInvalid) return;
+          announcement = message;
+          handle.update();
+        }, 500);
+      }
+    } else {
+      announced = false;
+      if (announcement || announceTimer !== undefined) {
+        clearAnnouncement();
+        changed = true;
+      }
+    }
+
+    if (changed) handle.update();
+  }
 
   return () => {
     let backInStock = handle.props.mode === "back-in-stock";
     let complete = result?.success === true;
+    let inputId = backInStock ? "back-in-stock-email" : "subscribe-email";
+    let errorId = `${inputId}-error`;
+    let serverError = result?.error;
+    let invalid = !complete && (Boolean(serverError) || clientInvalid);
     return (
       <section
         aria-label={backInStock ? "Notify me when it’s back" : undefined}
@@ -52,6 +113,15 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
           aria-busy={pending ? "true" : undefined}
           mix={[
             backInStock ? backInStockFormStyle : formStyle,
+            formValidationStyle,
+            on("reset", () => {
+              edited = false;
+              committed = false;
+              clientInvalid = false;
+              announced = false;
+              clearAnnouncement();
+              handle.update();
+            }),
             on("submit", async (event, signal) => {
               event.preventDefault();
               // Capture currentTarget synchronously: browsers clear it after
@@ -61,6 +131,9 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
               let body = urlEncodedForm(form);
               let current = ++submission;
               pending = true;
+              clientInvalid = false;
+              announced = false;
+              clearAnnouncement();
               result = undefined;
               await handle.update();
               try {
@@ -91,17 +164,14 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
             }),
           ]}
         >
-          <label
-            for={backInStock ? "back-in-stock-email" : "subscribe-email"}
-            mix={visuallyHiddenStyle}
-          >
+          <label for={inputId} mix={visuallyHiddenStyle}>
             {backInStock
               ? "Email address for stock notifications"
               : "Email address"}
           </label>
           <div mix={backInStock ? notifyRowStyle : newsletterRowStyle}>
             <input
-              id={backInStock ? "back-in-stock-email" : "subscribe-email"}
+              id={inputId}
               type="email"
               name="email"
               autoComplete="email"
@@ -110,13 +180,38 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
               placeholder="run@remix.run"
               required
               disabled={pending}
+              aria-invalid={invalid ? "true" : "false"}
+              aria-describedby={invalid ? errorId : undefined}
               mix={[
                 backInStock ? backInStockInputStyle : emailInputStyle,
+                invalid ? errorInputStyle : undefined,
                 complete ? successInputStyle : undefined,
-                on("input", () => {
-                  if (!result) return;
-                  result = undefined;
-                  handle.update();
+                on("input", (event) => {
+                  edited = true;
+                  let clearedResult = false;
+                  if (result) {
+                    result = undefined;
+                    clearedResult = true;
+                  }
+                  let prevInvalid = clientInvalid;
+                  syncValidation(event.currentTarget, false);
+                  if (clearedResult && clientInvalid === prevInvalid) {
+                    handle.update();
+                  }
+                }),
+                on("change", (event) => {
+                  edited = true;
+                  syncValidation(event.currentTarget, true);
+                }),
+                on("blur", (event) => {
+                  if (edited) committed = true;
+                  syncValidation(event.currentTarget, true);
+                }),
+                on("invalid", (event) => {
+                  edited = true;
+                  committed = true;
+                  announced = true;
+                  syncValidation(event.currentTarget, false);
                 }),
               ]}
             />
@@ -162,16 +257,33 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
             <p role="status" mix={successStyle}>
               {result.message}
             </p>
-          ) : result?.error ? (
-            <p role="alert" mix={errorStyle}>
-              {result.error}
+          ) : serverError ? (
+            <p id={errorId} role="alert" mix={errorStyle}>
+              {serverError}
             </p>
-          ) : backInStock ? (
-            <p mix={helperStyle}>
-              This size is currently out of stock. Sign up to be notified by
-              email when restock this size.
-            </p>
-          ) : null}
+          ) : (
+            <>
+              <p
+                id={errorId}
+                data-validation-error=""
+                mix={[
+                  errorStyle,
+                  clientInvalid ? undefined : hiddenValidationErrorStyle,
+                ]}
+              >
+                {EMAIL_VALIDATION_ERROR}
+              </p>
+              {backInStock && !clientInvalid ? (
+                <p data-helper="" mix={helperStyle}>
+                  This size is currently out of stock. Sign up to be notified by
+                  email when restock this size.
+                </p>
+              ) : null}
+            </>
+          )}
+          <div aria-live="polite" mix={visuallyHiddenStyle}>
+            {announcement}
+          </div>
         </form>
       </section>
     );
@@ -201,6 +313,14 @@ const formStyle = css({
   display: "flex",
   flexDirection: "column",
   gap: "12px",
+});
+const formValidationStyle = css({
+  "&:has(input[type='email']:user-invalid) [data-validation-error]": {
+    display: "block",
+  },
+  "&:has(input[type='email']:user-invalid) [data-helper]": {
+    display: "none",
+  },
 });
 const newsletterRowStyle = css({
   display: "grid",
@@ -249,6 +369,12 @@ const emailInputStyle = css({
     color: "rgba(255,255,255,.6)",
     fontSize: "1.25rem",
   },
+  "&:user-invalid": {
+    borderColor: "var(--color-red-brand)",
+  },
+  "&:user-valid": {
+    borderColor: "var(--color-green-brand)",
+  },
   "@media (min-width: 1400px)": {
     gridColumn: "span 2",
     minHeight: "66px",
@@ -269,9 +395,21 @@ const backInStockInputStyle = css({
     color: "rgba(255,255,255,.6)",
     fontSize: "1.25rem",
   },
+  "&:user-invalid": {
+    borderColor: "var(--color-red-brand)",
+  },
+  "&:user-valid": {
+    borderColor: "var(--color-green-brand)",
+  },
   "@media (min-width: 1400px)": {
     gridColumn: "span 2",
     minHeight: "66px",
+  },
+});
+const errorInputStyle = css({
+  borderColor: "var(--color-red-brand)",
+  "&:user-valid": {
+    borderColor: "var(--color-red-brand)",
   },
 });
 const successInputStyle = css({
@@ -360,4 +498,7 @@ const errorStyle = css({
   gridColumn: "1 / -1",
   margin: 0,
   "@media (min-width: 1400px)": { fontSize: ".875rem" },
+});
+const hiddenValidationErrorStyle = css({
+  display: "none",
 });

@@ -172,6 +172,123 @@ describe("subscribe form", () => {
     assert.ok(button instanceof HTMLButtonElement);
     assert.equal(button.disabled, false);
   });
+
+  it("defers validation errors until blur and clears them as soon as the email is valid", async (t) => {
+    let view = render(<SubscribeForm action="/subscribe" mode="newsletter" />);
+    t.after(view.cleanup);
+    await flushAsync(view.act);
+
+    let email = view.$('input[name="email"]');
+    assert.ok(email instanceof HTMLInputElement);
+
+    // Untouched empty input starts valid with no error linked or shown.
+    assert.equal(email.getAttribute("aria-invalid"), "false");
+    assert.equal(email.getAttribute("aria-describedby"), null);
+    let initialError = view.$("#subscribe-email-error");
+    assert.ok(initialError instanceof HTMLElement);
+    assert.equal(getComputedStyle(initialError).display, "none");
+
+    // Focusing and blurring without editing does not show an error.
+    await view.act(() => {
+      email.focus();
+      email.blur();
+    });
+    assert.equal(email.getAttribute("aria-invalid"), "false");
+    assert.equal(email.getAttribute("aria-describedby"), null);
+    assert.equal(getComputedStyle(initialError).display, "none");
+
+    // Typing an incomplete email does not show an error before blur.
+    await view.act(() => {
+      email.value = "not-an-email";
+      email.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    assert.equal(email.getAttribute("aria-invalid"), "false");
+    assert.equal(email.getAttribute("aria-describedby"), null);
+    assert.equal(getComputedStyle(initialError).display, "none");
+
+    // Blurring an invalid email sets aria-invalid and links the visible error.
+    await view.act(() => {
+      email.dispatchEvent(new FocusEvent("blur"));
+    });
+    assert.equal(email.getAttribute("aria-invalid"), "true");
+    let describedBy = email.getAttribute("aria-describedby");
+    assert.equal(describedBy, "subscribe-email-error");
+    let visibleError = view.$(`#${describedBy}`);
+    assert.ok(visibleError instanceof HTMLElement);
+    assert.notEqual(getComputedStyle(visibleError).display, "none");
+    assert.match(visibleError.textContent ?? "", /valid email/i);
+
+    // Correcting the email clears the error state immediately.
+    await view.act(() => {
+      email.value = "member@example.com";
+      email.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    assert.equal(email.getAttribute("aria-invalid"), "false");
+    assert.equal(email.getAttribute("aria-describedby"), null);
+    assert.equal(getComputedStyle(visibleError).display, "none");
+  });
+
+  it("syncs aria-invalid and aria-describedby on failed submit attempt", async (t) => {
+    let view = render(<SubscribeForm action="/subscribe" mode="newsletter" />);
+    t.after(view.cleanup);
+    await flushAsync(view.act);
+
+    let form = view.$("form");
+    let email = view.$('input[name="email"]');
+    assert.ok(form instanceof HTMLFormElement);
+    assert.ok(email instanceof HTMLInputElement);
+
+    await view.act(() => {
+      form.requestSubmit();
+    });
+
+    assert.equal(email.matches(":user-invalid"), true);
+    assert.equal(email.getAttribute("aria-invalid"), "true");
+    assert.equal(
+      email.getAttribute("aria-describedby"),
+      "subscribe-email-error",
+    );
+    let error = view.$("#subscribe-email-error");
+    assert.ok(error instanceof HTMLElement);
+    assert.notEqual(getComputedStyle(error).display, "none");
+  });
+
+  it("links aria-invalid and aria-describedby to server errors and clears on edit", async (t) => {
+    t.mock.method(globalThis, "fetch", async () =>
+      Response.json(
+        { error: "Please try later.", success: false },
+        { status: 429 },
+      ),
+    );
+    let view = render(<SubscribeForm action="/subscribe" mode="newsletter" />);
+    t.after(view.cleanup);
+    await flushAsync(view.act);
+    fillForm(view.$);
+
+    await view.act(() => submit(view.$));
+    await waitFor(t, view.act, () =>
+      assert.equal(view.$('[role="alert"]')?.textContent, "Please try later."),
+    );
+
+    let email = view.$('input[name="email"]');
+    assert.ok(email instanceof HTMLInputElement);
+    assert.equal(email.getAttribute("aria-invalid"), "true");
+    let errorId = email.getAttribute("aria-describedby");
+    assert.equal(errorId, "subscribe-email-error");
+    let alert = view.$(`#${errorId}`);
+    assert.ok(alert instanceof HTMLElement);
+    assert.equal(alert.getAttribute("role"), "alert");
+    assert.equal(alert.textContent, "Please try later.");
+    assert.notEqual(getComputedStyle(alert).display, "none");
+
+    await view.act(() => {
+      email.value = "other@example.com";
+      email.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    assert.equal(email.getAttribute("aria-invalid"), "false");
+    assert.equal(email.getAttribute("aria-describedby"), null);
+    assert.equal(view.$('[role="alert"]'), null);
+  });
 });
 
 type Query = ReturnType<typeof render>["$"];
