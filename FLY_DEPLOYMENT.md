@@ -4,8 +4,8 @@
 | -------------- | ------------------------------------ |
 | App            | `remix-store`                        |
 | Organization   | `remix`                              |
-| Primary region | `dfw`                                |
-| Regions        | `dfw`, `ams`, one Machine each       |
+| Primary region | `iad`                                |
+| Regions        | `iad`, `fra`, one Machine each       |
 | Machine        | 1 shared CPU, 512 MB, always running |
 | Strategy       | Blue-green with `/health` gating     |
 
@@ -19,7 +19,7 @@ grep -E '^(PUBLIC_STORE_DOMAIN|PUBLIC_STOREFRONT_ID|PRIVATE_STOREFRONT_API_TOKEN
   | fly secrets import --app remix-store
 fly tokens create deploy --app remix-store --expiry 8760h \
   | gh secret set FLY_API_TOKEN --repo remix-run/remix-store
-fly scale count 1 --region ams --app remix-store
+fly scale count 1 --region fra --app remix-store
 ```
 
 The domain, storefront ID, and private Storefront token are current inputs. The
@@ -40,7 +40,7 @@ region with a Machine. A region exists only while it has a Machine, so regions
 are managed with `fly scale count`, not in `fly.toml`; `fly deploy` keeps
 every region's Machines and replaces them blue-green. `min_machines_running`
 only applies to the primary region, so `auto_stop_machines = "off"` keeps
-every region warm instead of cold-starting visitors outside `dfw`. Check
+every region warm instead of cold-starting visitors outside `iad`. Check
 placement with `fly scale show`. To add a region, scale it from zero:
 
 ```sh
