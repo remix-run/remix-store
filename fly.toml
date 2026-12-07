@@ -1,5 +1,5 @@
 app = "remix-store"
-primary_region = "dfw"
+primary_region = "iad"
 kill_signal = "SIGTERM"
 kill_timeout = 15
 
@@ -15,9 +15,9 @@ TRUST_PROXY = "true"
 strategy = "bluegreen"
 wait_timeout = "10m"
 
-# Machines run in dfw and ams; `fly deploy` keeps each region's Machines.
+# Machines run in iad and fra; `fly deploy` keeps each region's Machines.
 # min_machines_running only covers the primary region, so keep every region
-# warm instead of cold-starting visitors outside dfw.
+# warm instead of cold-starting visitors outside iad.
 [http_service]
 internal_port = 44100
 force_https = true
