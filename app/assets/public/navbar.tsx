@@ -22,7 +22,30 @@ export const RemixLogo = clientEntry(
         fill="none"
         data-expanded={expanded || undefined}
         mix={[
-          logoStyle,
+          css({
+            display: "block",
+            height: "15px",
+            overflow: "visible",
+            width: "153px",
+            "& [data-logo-mark]": {
+              fill: "var(--color-white)",
+              transition: "fill 300ms ease-in-out",
+            },
+            "& [data-logo-letter]": {
+              opacity: 0,
+              transform: "translateY(-140px)",
+              transition:
+                "opacity 300ms ease-in-out, transform 300ms ease-in-out",
+            },
+            "&[data-expanded] [data-logo-mark]": {
+              fill: "var(--color-blue-brand)",
+            },
+            "&[data-expanded] [data-logo-letter]": {
+              opacity: 1,
+              transform: "translateY(0)",
+            },
+            "@media (min-width: 430px)": { height: "20px", width: "203px" },
+          }),
           ref((_element, signal) => {
             let animationFrame = 0;
 
@@ -101,12 +124,37 @@ export const MobileMenu = clientEntry(
   import.meta.url,
   function MobileMenu(handle: Handle<MobileMenuProps>) {
     return () => (
-      <div mix={mobileMenuStyle}>
+      <div
+        mix={css({
+          display: "block",
+          "&:has(> :popover-open) > button": {
+            background: "var(--color-gray-100)",
+          },
+          "@media (min-width: 810px)": { display: "none" },
+        })}
+      >
         <button
           type="button"
           popovertarget={MOBILE_NAV_ID}
           aria-label="Navigation menu"
-          mix={menuButtonStyle}
+          mix={css({
+            alignItems: "center",
+            anchorName: "--mobile-menu-button",
+            background: "var(--color-white)",
+            border: "2px solid transparent",
+            borderRadius: "54px",
+            color: "var(--color-black)",
+            cursor: "pointer",
+            display: "flex",
+            height: "40px",
+            justifyContent: "center",
+            padding: "8px 12px",
+            userSelect: "none",
+            "@media (hover: hover)": {
+              "&:hover": { background: "var(--color-gray-100)" },
+            },
+            "& svg": { height: "20px", width: "20px" },
+          })}
         >
           <svg aria-hidden="true" viewBox="0 0 36 36">
             <use href="#menu" />
@@ -117,7 +165,48 @@ export const MobileMenu = clientEntry(
           popover="auto"
           aria-label="Mobile navigation"
           mix={[
-            mobileNavStyle,
+            css({
+              backdropFilter: "blur(16px)",
+              background: "rgba(0,0,0,.92)",
+              border: "1px solid rgba(255,255,255,.1)",
+              borderRadius: "24px",
+              boxShadow: "0 24px 64px rgba(0,0,0,.55)",
+              color: "inherit",
+              margin: 0,
+              minWidth: "240px",
+              padding: "8px",
+              // The popover sits in the top layer. Without anchor positioning, align it
+              // with the fixed header's padding just below the menu button.
+              inset:
+                "calc(var(--store-wide-sale-height) + 68px) 16px auto auto",
+              "@supports (anchor-name: --a)": {
+                positionAnchor: "--mobile-menu-button",
+                inset: "calc(anchor(bottom) + 12px) anchor(right) auto auto",
+              },
+              "& ul": {
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+              },
+              "& li a": {
+                border: "1px solid transparent",
+                borderRadius: "16px",
+                display: "block",
+                fontSize: "1.125rem",
+                fontWeight: 600,
+                padding: "12px 16px",
+                textDecoration: "none",
+              },
+              "@media (hover: hover)": {
+                "& li a:hover": {
+                  background: "rgba(255,255,255,.06)",
+                  color: "var(--color-blue-brand)",
+                },
+              },
+            }),
             // Light dismiss closes the menu on pointerup but still delivers the
             // click to whatever is underneath. Swallow that click, which
             // follows in the same task; a new press or task disarms.
@@ -198,92 +287,3 @@ export const MobileMenu = clientEntry(
 function hide(popover: HTMLElement) {
   if (popover.matches(":popover-open")) popover.hidePopover();
 }
-
-const logoStyle = css({
-  display: "block",
-  height: "15px",
-  overflow: "visible",
-  width: "153px",
-  "& [data-logo-mark]": {
-    fill: "var(--color-white)",
-    transition: "fill 300ms ease-in-out",
-  },
-  "& [data-logo-letter]": {
-    opacity: 0,
-    transform: "translateY(-140px)",
-    transition: "opacity 300ms ease-in-out, transform 300ms ease-in-out",
-  },
-  "&[data-expanded] [data-logo-mark]": { fill: "var(--color-blue-brand)" },
-  "&[data-expanded] [data-logo-letter]": {
-    opacity: 1,
-    transform: "translateY(0)",
-  },
-  "@media (min-width: 430px)": { height: "20px", width: "203px" },
-});
-
-const mobileMenuStyle = css({
-  display: "block",
-  "&:has(> :popover-open) > button": { background: "var(--color-gray-100)" },
-  "@media (min-width: 810px)": { display: "none" },
-});
-
-const menuButtonStyle = css({
-  alignItems: "center",
-  anchorName: "--mobile-menu-button",
-  background: "var(--color-white)",
-  border: "2px solid transparent",
-  borderRadius: "54px",
-  color: "var(--color-black)",
-  cursor: "pointer",
-  display: "flex",
-  height: "40px",
-  justifyContent: "center",
-  padding: "8px 12px",
-  userSelect: "none",
-  "@media (hover: hover)": {
-    "&:hover": { background: "var(--color-gray-100)" },
-  },
-  "& svg": { height: "20px", width: "20px" },
-});
-
-const mobileNavStyle = css({
-  backdropFilter: "blur(16px)",
-  background: "rgba(0,0,0,.92)",
-  border: "1px solid rgba(255,255,255,.1)",
-  borderRadius: "24px",
-  boxShadow: "0 24px 64px rgba(0,0,0,.55)",
-  color: "inherit",
-  margin: 0,
-  minWidth: "240px",
-  padding: "8px",
-  // The popover sits in the top layer. Without anchor positioning, align it
-  // with the fixed header's padding just below the menu button.
-  inset: "calc(var(--store-wide-sale-height) + 68px) 16px auto auto",
-  "@supports (anchor-name: --a)": {
-    positionAnchor: "--mobile-menu-button",
-    inset: "calc(anchor(bottom) + 12px) anchor(right) auto auto",
-  },
-  "& ul": {
-    display: "flex",
-    flexDirection: "column",
-    gap: "4px",
-    listStyle: "none",
-    margin: 0,
-    padding: 0,
-  },
-  "& li a": {
-    border: "1px solid transparent",
-    borderRadius: "16px",
-    display: "block",
-    fontSize: "1.125rem",
-    fontWeight: 600,
-    padding: "12px 16px",
-    textDecoration: "none",
-  },
-  "@media (hover: hover)": {
-    "& li a:hover": {
-      background: "rgba(255,255,255,.06)",
-      color: "var(--color-blue-brand)",
-    },
-  },
-});

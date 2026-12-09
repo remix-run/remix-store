@@ -22,7 +22,25 @@ export function SubscribePage(
     >
       <main>
         <PageTitle title="Subscribe" />
-        <div mix={contentStyle}>
+        <div
+          mix={css({
+            display: "flex",
+            flexDirection: "column",
+            gap: "24px",
+            margin: "0 auto",
+            maxWidth: "700px",
+            padding: "0 16px 144px",
+            "& > p": {
+              color: "rgba(255,255,255,.9)",
+              fontSize: "1rem",
+              lineHeight: 1.4,
+              margin: 0,
+            },
+            "@media (min-width: 1400px)": {
+              "& > p": { fontSize: "1.125rem", lineHeight: "1.75rem" },
+            },
+          })}
+        >
           <p>
             Stay up to date with our latest products, special offers, and news.
             Enter your email below to subscribe.
@@ -37,21 +55,3 @@ export function SubscribePage(
     </Document>
   );
 }
-
-const contentStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "24px",
-  margin: "0 auto",
-  maxWidth: "700px",
-  padding: "0 16px 144px",
-  "& > p": {
-    color: "rgba(255,255,255,.9)",
-    fontSize: "1rem",
-    lineHeight: 1.4,
-    margin: 0,
-  },
-  "@media (min-width: 1400px)": {
-    "& > p": { fontSize: "1.125rem", lineHeight: "1.75rem" },
-  },
-});

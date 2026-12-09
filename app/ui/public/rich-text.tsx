@@ -41,9 +41,28 @@ export function RichText(handle: Handle<RichTextProps>) {
     <div
       data-rich-text="true"
       mix={[
-        richTextStyle,
+        css({
+          fontSize: "1rem",
+          lineHeight: 1.5,
+          "& h2, & h3, & ol, & p, & ul": { margin: 0 },
+          "& p": { textWrap: "pretty" },
+          "& ul li": {
+            lineHeight: "1.6em",
+            paddingLeft: "1em",
+            position: "relative",
+          },
+          "& ul li::before": { content: '"•"', left: 0, position: "absolute" },
+          "& a": { color: "var(--color-blue-brand)" },
+        }),
         handle.props.variant === "product-description"
-          ? productDescriptionStyle
+          ? css({
+              fontSize: ".75rem",
+              lineHeight: "16px",
+              "@media (min-width: 1400px)": {
+                fontSize: "1rem",
+                lineHeight: 1.4,
+              },
+            })
           : undefined,
       ]}
     >
@@ -165,23 +184,3 @@ function isRichTextObject(
 function isRichTextString(value: RichTextJson | undefined): value is string {
   return Object.prototype.toString.call(value) === "[object String]";
 }
-
-const richTextStyle = css({
-  fontSize: "1rem",
-  lineHeight: 1.5,
-  "& h2, & h3, & ol, & p, & ul": { margin: 0 },
-  "& p": { textWrap: "pretty" },
-  "& ul li": {
-    lineHeight: "1.6em",
-    paddingLeft: "1em",
-    position: "relative",
-  },
-  "& ul li::before": { content: '"•"', left: 0, position: "absolute" },
-  "& a": { color: "var(--color-blue-brand)" },
-});
-
-const productDescriptionStyle = css({
-  fontSize: ".75rem",
-  lineHeight: "16px",
-  "@media (min-width: 1400px)": { fontSize: "1rem", lineHeight: 1.4 },
-});

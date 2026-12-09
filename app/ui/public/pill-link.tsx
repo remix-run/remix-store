@@ -32,7 +32,12 @@ export function PillLink(handle: Handle<PillLinkProps>) {
         mix={pillLinkStyle}
       >
         {iconPosition === "left" ? iconNode : null}
-        <span mix={labelStyle}>
+        <span
+          mix={css({
+            display: "flex",
+            gap: "0.25em",
+          })}
+        >
           <span>{children}</span>
           {expandedText ? <span data-expanded>{expandedText}</span> : null}
         </span>
@@ -121,9 +126,4 @@ export const pillLinkStyle = css({
     "& > svg": { transition: "none" },
     "& [data-expanded]": { transition: "none" },
   },
-});
-
-const labelStyle = css({
-  display: "flex",
-  gap: "0.25em",
 });

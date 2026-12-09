@@ -9,7 +9,26 @@ export const PageTitle = clientEntry(
     return () => (
       <div
         mix={[
-          titleStageStyle,
+          css({
+            "--title-spread": "0%",
+            alignItems: "center",
+            background: "var(--color-black)",
+            display: "grid",
+            height: "200px",
+            overflow: "hidden",
+            placeItems: "center",
+            position: "relative",
+            "@supports ((animation-timeline: view()) and (animation-range: exit 0% exit 100%))":
+              {
+                viewTimelineName: "--page-title-stage",
+                viewTimelineAxis: "block",
+                viewTimelineInset: "0px",
+              },
+            "@media (min-width: 810px)": { height: "360px" },
+            "@media (min-width: 1400px)": { height: "400px" },
+            "@media (min-width: 1640px)": { height: "480px" },
+            "@media (min-width: 2000px)": { height: "540px" },
+          }),
           ref((element, signal) => {
             if (globalThis.CSS?.supports?.(SUPPORTS_VIEW_TIMELINE)) return;
 
@@ -57,7 +76,57 @@ export const PageTitle = clientEntry(
           }),
         ]}
       >
-        <div mix={titleStackStyle}>
+        <div
+          mix={css({
+            fontFamily: "var(--font-title)",
+            fontSize: "1.5rem",
+            fontWeight: 900,
+            isolation: "isolate",
+            letterSpacing: "-0.23em",
+            lineHeight: 0.8,
+            position: "relative",
+            textAlign: "center",
+            textTransform: "uppercase",
+            userSelect: "none",
+            whiteSpace: "nowrap",
+            width: "100%",
+            "& h1, & span": {
+              background: "var(--color-black)",
+              inset: 0,
+              margin: 0,
+              position: "absolute",
+            },
+            "& span": {
+              transform:
+                "translateY(calc(var(--title-spread) * var(--spread-factor)))",
+            },
+            "& h1": {
+              color: "var(--color-white)",
+              fontSize: "inherit",
+              fontWeight: "inherit",
+              position: "relative",
+              userSelect: "text",
+              zIndex: 50,
+            },
+            "@media (prefers-reduced-motion: no-preference)": {
+              "@supports ((animation-timeline: view()) and (animation-range: exit 0% exit 100%))":
+                {
+                  "& span": {
+                    animationName: "page-title-spread",
+                    animationTimingFunction: "linear",
+                    animationFillMode: "both",
+                    animationTimeline: "--page-title-stage",
+                    animationRange: "exit 0% exit 100%",
+                  },
+                },
+            },
+            "@media (min-width: 810px)": { fontSize: "3rem" },
+            "@media (min-width: 1400px)": { fontSize: "4.5rem" },
+            "@media (prefers-reduced-motion: reduce)": {
+              "& span": { transform: "none !important" },
+            },
+          })}
+        >
           <h1>{handle.props.title}</h1>
           <span
             aria-hidden="true"
@@ -113,73 +182,3 @@ export const PageTitle = clientEntry(
     );
   },
 );
-
-const titleStageStyle = css({
-  "--title-spread": "0%",
-  alignItems: "center",
-  background: "var(--color-black)",
-  display: "grid",
-  height: "200px",
-  overflow: "hidden",
-  placeItems: "center",
-  position: "relative",
-  "@supports ((animation-timeline: view()) and (animation-range: exit 0% exit 100%))":
-    {
-      viewTimelineName: "--page-title-stage",
-      viewTimelineAxis: "block",
-      viewTimelineInset: "0px",
-    },
-  "@media (min-width: 810px)": { height: "360px" },
-  "@media (min-width: 1400px)": { height: "400px" },
-  "@media (min-width: 1640px)": { height: "480px" },
-  "@media (min-width: 2000px)": { height: "540px" },
-});
-
-const titleStackStyle = css({
-  fontFamily: "var(--font-title)",
-  fontSize: "1.5rem",
-  fontWeight: 900,
-  isolation: "isolate",
-  letterSpacing: "-0.23em",
-  lineHeight: 0.8,
-  position: "relative",
-  textAlign: "center",
-  textTransform: "uppercase",
-  userSelect: "none",
-  whiteSpace: "nowrap",
-  width: "100%",
-  "& h1, & span": {
-    background: "var(--color-black)",
-    inset: 0,
-    margin: 0,
-    position: "absolute",
-  },
-  "& span": {
-    transform: "translateY(calc(var(--title-spread) * var(--spread-factor)))",
-  },
-  "& h1": {
-    color: "var(--color-white)",
-    fontSize: "inherit",
-    fontWeight: "inherit",
-    position: "relative",
-    userSelect: "text",
-    zIndex: 50,
-  },
-  "@media (prefers-reduced-motion: no-preference)": {
-    "@supports ((animation-timeline: view()) and (animation-range: exit 0% exit 100%))":
-      {
-        "& span": {
-          animationName: "page-title-spread",
-          animationTimingFunction: "linear",
-          animationFillMode: "both",
-          animationTimeline: "--page-title-stage",
-          animationRange: "exit 0% exit 100%",
-        },
-      },
-  },
-  "@media (min-width: 810px)": { fontSize: "3rem" },
-  "@media (min-width: 1400px)": { fontSize: "4.5rem" },
-  "@media (prefers-reduced-motion: reduce)": {
-    "& span": { transform: "none !important" },
-  },
-});

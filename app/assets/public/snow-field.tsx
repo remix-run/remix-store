@@ -22,7 +22,33 @@ export const SnowField = clientEntry(import.meta.url, function SnowField() {
       aria-hidden="true"
       data-seasonal-snow="true"
       mix={[
-        snowFieldStyle,
+        css({
+          inset: 0,
+          pointerEvents: "none",
+          position: "fixed",
+          zIndex: 20,
+          "& canvas, & [data-snow-static]": {
+            display: "none",
+            height: "100%",
+            inset: 0,
+            position: "absolute",
+            width: "100%",
+          },
+          "&[data-snow-canvas-ready] canvas": { display: "block" },
+          "& [data-snow-static]": {
+            backgroundImage:
+              "radial-gradient(circle, rgba(255,255,255,.55) 0 1px, transparent 1.4px), radial-gradient(circle, rgba(255,255,255,.3) 0 1.2px, transparent 1.8px)",
+            backgroundPosition: "18px 28px, 96px 84px",
+            backgroundSize: "220px 260px, 310px 340px",
+          },
+          "&[data-snow-reduced-motion] [data-snow-static]": {
+            display: "block",
+          },
+          "@media (prefers-reduced-motion: reduce)": {
+            "& canvas": { display: "none" },
+            "& [data-snow-static]": { display: "block" },
+          },
+        }),
         ref((element, signal) => {
           let canvasElement = element.querySelector("canvas");
           if (!(canvasElement instanceof HTMLCanvasElement)) return;
@@ -226,29 +252,3 @@ function resetParticle(particle: Particle, width: number) {
 function random(min: number, max: number): number {
   return Math.random() * (max - min) + min;
 }
-
-const snowFieldStyle = css({
-  inset: 0,
-  pointerEvents: "none",
-  position: "fixed",
-  zIndex: 20,
-  "& canvas, & [data-snow-static]": {
-    display: "none",
-    height: "100%",
-    inset: 0,
-    position: "absolute",
-    width: "100%",
-  },
-  "&[data-snow-canvas-ready] canvas": { display: "block" },
-  "& [data-snow-static]": {
-    backgroundImage:
-      "radial-gradient(circle, rgba(255,255,255,.55) 0 1px, transparent 1.4px), radial-gradient(circle, rgba(255,255,255,.3) 0 1.2px, transparent 1.8px)",
-    backgroundPosition: "18px 28px, 96px 84px",
-    backgroundSize: "220px 260px, 310px 340px",
-  },
-  "&[data-snow-reduced-motion] [data-snow-static]": { display: "block" },
-  "@media (prefers-reduced-motion: reduce)": {
-    "& canvas": { display: "none" },
-    "& [data-snow-static]": { display: "block" },
-  },
-});

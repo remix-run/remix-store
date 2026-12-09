@@ -41,8 +41,28 @@ export const ProductAddToCart = clientEntry(
           method="post"
           aria-busy={pending ? "true" : undefined}
           mix={[
-            addFormStyle,
-            pending ? pendingStyle : undefined,
+            css({
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+              width: "100%",
+              "& button": {
+                alignItems: "center",
+                background: "var(--color-white)",
+                borderRadius: "54px",
+                color: "var(--color-black)",
+                display: "flex",
+                fontSize: "1.25rem",
+                fontWeight: 600,
+                gap: "10px",
+                justifyContent: "center",
+                minHeight: "64px",
+                padding: "16px 24px",
+                width: "100%",
+              },
+              "& button:disabled": { opacity: 0.5 },
+            }),
+            pending ? css({ opacity: 0.7 }) : undefined,
             on("submit", async (event) => {
               event.preventDefault();
               if (disabled) return;
@@ -90,7 +110,14 @@ export const ProductAddToCart = clientEntry(
             {pending ? "Adding…" : label}
           </button>
           {messages.length ? (
-            <div role="alert" mix={errorStyle}>
+            <div
+              role="alert"
+              mix={css({
+                color: "var(--color-red-brand)",
+                margin: 0,
+                "& p": { margin: 0 },
+              })}
+            >
               {messages.map((message) => (
                 <p key={message}>{message}</p>
               ))}
@@ -110,33 +137,3 @@ function getAddErrorMessage(errors: CartErrorState): string {
   ];
   return messages[0] ?? "The item could not be added.";
 }
-
-const addFormStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "8px",
-  width: "100%",
-  "& button": {
-    alignItems: "center",
-    background: "var(--color-white)",
-    borderRadius: "54px",
-    color: "var(--color-black)",
-    display: "flex",
-    fontSize: "1.25rem",
-    fontWeight: 600,
-    gap: "10px",
-    justifyContent: "center",
-    minHeight: "64px",
-    padding: "16px 24px",
-    width: "100%",
-  },
-  "& button:disabled": { opacity: 0.5 },
-});
-
-const pendingStyle = css({ opacity: 0.7 });
-
-const errorStyle = css({
-  color: "var(--color-red-brand)",
-  margin: 0,
-  "& p": { margin: 0 },
-});

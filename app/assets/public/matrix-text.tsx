@@ -38,7 +38,32 @@ export const MatrixText = clientEntry(
         aria-hidden="true"
         data-matrix-ready={ready || undefined}
         mix={[
-          matrixStyle,
+          css({
+            aspectRatio: "3 / 1",
+            containIntrinsicSize: "auto none auto 300px",
+            contentVisibility: "auto",
+            fontFamily: "var(--font-mono)",
+            fontSize: "10px",
+            fontWeight: 500,
+            lineHeight: 1,
+            overflow: "hidden",
+            position: "relative",
+            textAlign: "center",
+            userSelect: "none",
+            width: "100%",
+            "& [data-matrix-layer]": {
+              backgroundClip: "text",
+              backgroundRepeat: "no-repeat",
+              backgroundSize: "100% 100%",
+              color: "transparent",
+              imageRendering: "pixelated",
+              left: "50%",
+              position: "absolute",
+              top: "50%",
+              whiteSpace: "pre",
+            },
+            '& [data-matrix-layer="blur"]': { filter: "blur(24px)" },
+          }),
           ref((element, signal) => {
             let image = new Image();
             let interval = 0;
@@ -253,30 +278,3 @@ function brightnessCharacter(red: number, green: number, blue: number): string {
   value = Math.max(0, Math.min(12, value) - 3);
   return value.toString(16);
 }
-
-const matrixStyle = css({
-  aspectRatio: "3 / 1",
-  containIntrinsicSize: "auto none auto 300px",
-  contentVisibility: "auto",
-  fontFamily: "var(--font-mono)",
-  fontSize: "10px",
-  fontWeight: 500,
-  lineHeight: 1,
-  overflow: "hidden",
-  position: "relative",
-  textAlign: "center",
-  userSelect: "none",
-  width: "100%",
-  "& [data-matrix-layer]": {
-    backgroundClip: "text",
-    backgroundRepeat: "no-repeat",
-    backgroundSize: "100% 100%",
-    color: "transparent",
-    imageRendering: "pixelated",
-    left: "50%",
-    position: "absolute",
-    top: "50%",
-    whiteSpace: "pre",
-  },
-  '& [data-matrix-layer="blur"]': { filter: "blur(24px)" },
-});

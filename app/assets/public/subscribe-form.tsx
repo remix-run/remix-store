@@ -44,14 +44,38 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
     return (
       <section
         aria-label={backInStock ? "Notify me when it’s back" : undefined}
-        mix={backInStock ? backInStockSectionStyle : formSectionStyle}
+        mix={
+          backInStock
+            ? css({
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+                minWidth: 0,
+              })
+            : css({
+                display: "flex",
+                flexDirection: "column",
+                gap: "12px",
+              })
+        }
       >
         <form
           action={handle.props.action}
           method="post"
           aria-busy={pending ? "true" : undefined}
           mix={[
-            backInStock ? backInStockFormStyle : formStyle,
+            backInStock
+              ? css({
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "16px",
+                  minWidth: 0,
+                })
+              : css({
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "12px",
+                }),
             on("submit", async (event, signal) => {
               event.preventDefault();
               // Capture currentTarget synchronously: browsers clear it after
@@ -93,13 +117,42 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
         >
           <label
             for={backInStock ? "back-in-stock-email" : "subscribe-email"}
-            mix={visuallyHiddenStyle}
+            mix={css({
+              clip: "rect(0, 0, 0, 0)",
+              clipPath: "inset(50%)",
+              height: "1px",
+              overflow: "hidden",
+              position: "absolute",
+              whiteSpace: "nowrap",
+              width: "1px",
+            })}
           >
             {backInStock
               ? "Email address for stock notifications"
               : "Email address"}
           </label>
-          <div mix={backInStock ? notifyRowStyle : newsletterRowStyle}>
+          <div
+            mix={
+              backInStock
+                ? css({
+                    display: "grid",
+                    gap: "16px",
+                    minWidth: 0,
+                    "@media (min-width: 1400px)": {
+                      gap: "12px",
+                      gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                    },
+                  })
+                : css({
+                    display: "grid",
+                    gap: "16px",
+                    "@media (min-width: 1400px)": {
+                      gap: "12px",
+                      gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                    },
+                  })
+            }
+          >
             <input
               id={backInStock ? "back-in-stock-email" : "subscribe-email"}
               type="email"
@@ -111,8 +164,53 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
               required
               disabled={pending}
               mix={[
-                backInStock ? backInStockInputStyle : emailInputStyle,
-                complete ? successInputStyle : undefined,
+                backInStock
+                  ? css({
+                      background: "transparent",
+                      border: "3px solid var(--color-white)",
+                      borderRadius: "54px",
+                      color: "var(--color-white)",
+                      fontSize: "1.125rem",
+                      fontWeight: 600,
+                      minHeight: "64px",
+                      outline: "none",
+                      padding: "16px 24px",
+                      width: "100%",
+                      "&::placeholder": {
+                        color: "rgba(255,255,255,.6)",
+                        fontSize: "1.25rem",
+                      },
+                      "@media (min-width: 1400px)": {
+                        gridColumn: "span 2",
+                        minHeight: "66px",
+                      },
+                    })
+                  : css({
+                      background: "transparent",
+                      border: "3px solid var(--color-white)",
+                      borderRadius: "54px",
+                      color: "var(--color-white)",
+                      fontSize: "1.125rem",
+                      fontWeight: 600,
+                      minHeight: "64px",
+                      outline: "none",
+                      padding: "16px 24px",
+                      width: "100%",
+                      "&::placeholder": {
+                        color: "rgba(255,255,255,.6)",
+                        fontSize: "1.25rem",
+                      },
+                      "@media (min-width: 1400px)": {
+                        gridColumn: "span 2",
+                        minHeight: "66px",
+                      },
+                    }),
+                complete
+                  ? css({
+                      borderColor: "var(--color-green-brand)",
+                      color: "var(--color-green-brand)",
+                    })
+                  : undefined,
                 on("input", () => {
                   if (!result) return;
                   result = undefined;
@@ -124,8 +222,77 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
               type="submit"
               disabled={pending || complete}
               mix={[
-                backInStock ? notifyButtonStyle : subscribeButtonStyle,
-                complete ? successButtonStyle : undefined,
+                backInStock
+                  ? css({
+                      alignItems: "center",
+                      background: "var(--color-white)",
+                      border: 0,
+                      borderRadius: "54px",
+                      color: "var(--color-black)",
+                      display: "flex",
+                      fontSize: "1.25rem",
+                      fontWeight: 600,
+                      height: "64px",
+                      justifyContent: "center",
+                      minHeight: "64px",
+                      overflow: "hidden",
+                      padding: 0,
+                      whiteSpace: "nowrap",
+                      width: "100%",
+                      "&:disabled": {
+                        background: "rgba(255,255,255,.2)",
+                        color: "rgba(255,255,255,.8)",
+                        cursor: "not-allowed",
+                      },
+                      "@media (min-width: 1400px)": {
+                        height: "66px",
+                        minHeight: "66px",
+                      },
+                    })
+                  : css({
+                      alignItems: "center",
+                      background: "var(--color-white)",
+                      border: 0,
+                      borderRadius: "54px",
+                      color: "var(--color-black)",
+                      display: "flex",
+                      fontSize: "1.25rem",
+                      fontWeight: 600,
+                      height: "64px",
+                      justifyContent: "center",
+                      minHeight: "64px",
+                      overflow: "hidden",
+                      padding: 0,
+                      whiteSpace: "nowrap",
+                      width: "100%",
+                      "&:disabled": {
+                        background: "rgba(255,255,255,.2)",
+                        color: "rgba(255,255,255,.8)",
+                        cursor: "not-allowed",
+                      },
+                      "& svg": {
+                        animation:
+                          "add-to-cart-check 400ms var(--ease-snap) 200ms both",
+                        display: "block",
+                        height: "32px",
+                        width: "32px",
+                      },
+                      "@media (min-width: 1400px)": {
+                        height: "66px",
+                        minHeight: "66px",
+                      },
+                    }),
+                complete
+                  ? css({
+                      background: "var(--color-green-brand)",
+                      color: "var(--color-white)",
+                      "&:disabled": {
+                        background: "var(--color-green-brand)",
+                        color: "var(--color-white)",
+                        cursor: "default",
+                      },
+                    })
+                  : undefined,
               ]}
             >
               {pending ? (
@@ -159,15 +326,42 @@ export function SubscribeFormComponent(handle: Handle<SubscribeFormProps>) {
             </>
           ) : null}
           {result?.success ? (
-            <p role="status" mix={successStyle}>
+            <p
+              role="status"
+              mix={css({
+                color: "var(--color-green-brand)",
+                fontSize: ".75rem",
+                gridColumn: "1 / -1",
+                margin: 0,
+                "@media (min-width: 1400px)": { fontSize: ".875rem" },
+              })}
+            >
               {result.message}
             </p>
           ) : result?.error ? (
-            <p role="alert" mix={errorStyle}>
+            <p
+              role="alert"
+              mix={css({
+                color: "var(--color-red-brand)",
+                fontSize: ".75rem",
+                gridColumn: "1 / -1",
+                margin: 0,
+                "@media (min-width: 1400px)": { fontSize: ".875rem" },
+              })}
+            >
               {result.error}
             </p>
           ) : backInStock ? (
-            <p mix={helperStyle}>
+            <p
+              mix={css({
+                color: "rgba(255,255,255,.6)",
+                fontSize: ".75rem",
+                gridColumn: "1 / -1",
+                lineHeight: 1.4,
+                margin: 0,
+                "@media (min-width: 1400px)": { fontSize: ".875rem" },
+              })}
+            >
               This size is currently out of stock. Sign up to be notified by
               email when restock this size.
             </p>
@@ -185,179 +379,3 @@ function urlEncodedForm(form: HTMLFormElement): URLSearchParams {
   }
   return body;
 }
-
-const formSectionStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "12px",
-});
-const backInStockSectionStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-  minWidth: 0,
-});
-const formStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "12px",
-});
-const newsletterRowStyle = css({
-  display: "grid",
-  gap: "16px",
-  "@media (min-width: 1400px)": {
-    gap: "12px",
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-  },
-});
-const backInStockFormStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-  minWidth: 0,
-});
-const notifyRowStyle = css({
-  display: "grid",
-  gap: "16px",
-  minWidth: 0,
-  "@media (min-width: 1400px)": {
-    gap: "12px",
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-  },
-});
-const visuallyHiddenStyle = css({
-  clip: "rect(0, 0, 0, 0)",
-  clipPath: "inset(50%)",
-  height: "1px",
-  overflow: "hidden",
-  position: "absolute",
-  whiteSpace: "nowrap",
-  width: "1px",
-});
-const emailInputStyle = css({
-  background: "transparent",
-  border: "3px solid var(--color-white)",
-  borderRadius: "54px",
-  color: "var(--color-white)",
-  fontSize: "1.125rem",
-  fontWeight: 600,
-  minHeight: "64px",
-  outline: "none",
-  padding: "16px 24px",
-  width: "100%",
-  "&::placeholder": {
-    color: "rgba(255,255,255,.6)",
-    fontSize: "1.25rem",
-  },
-  "@media (min-width: 1400px)": {
-    gridColumn: "span 2",
-    minHeight: "66px",
-  },
-});
-const backInStockInputStyle = css({
-  background: "transparent",
-  border: "3px solid var(--color-white)",
-  borderRadius: "54px",
-  color: "var(--color-white)",
-  fontSize: "1.125rem",
-  fontWeight: 600,
-  minHeight: "64px",
-  outline: "none",
-  padding: "16px 24px",
-  width: "100%",
-  "&::placeholder": {
-    color: "rgba(255,255,255,.6)",
-    fontSize: "1.25rem",
-  },
-  "@media (min-width: 1400px)": {
-    gridColumn: "span 2",
-    minHeight: "66px",
-  },
-});
-const successInputStyle = css({
-  borderColor: "var(--color-green-brand)",
-  color: "var(--color-green-brand)",
-});
-const subscribeButtonStyle = css({
-  alignItems: "center",
-  background: "var(--color-white)",
-  border: 0,
-  borderRadius: "54px",
-  color: "var(--color-black)",
-  display: "flex",
-  fontSize: "1.25rem",
-  fontWeight: 600,
-  height: "64px",
-  justifyContent: "center",
-  minHeight: "64px",
-  overflow: "hidden",
-  padding: 0,
-  whiteSpace: "nowrap",
-  width: "100%",
-  "&:disabled": {
-    background: "rgba(255,255,255,.2)",
-    color: "rgba(255,255,255,.8)",
-    cursor: "not-allowed",
-  },
-  "& svg": {
-    animation: "add-to-cart-check 400ms var(--ease-snap) 200ms both",
-    display: "block",
-    height: "32px",
-    width: "32px",
-  },
-  "@media (min-width: 1400px)": { height: "66px", minHeight: "66px" },
-});
-const notifyButtonStyle = css({
-  alignItems: "center",
-  background: "var(--color-white)",
-  border: 0,
-  borderRadius: "54px",
-  color: "var(--color-black)",
-  display: "flex",
-  fontSize: "1.25rem",
-  fontWeight: 600,
-  height: "64px",
-  justifyContent: "center",
-  minHeight: "64px",
-  overflow: "hidden",
-  padding: 0,
-  whiteSpace: "nowrap",
-  width: "100%",
-  "&:disabled": {
-    background: "rgba(255,255,255,.2)",
-    color: "rgba(255,255,255,.8)",
-    cursor: "not-allowed",
-  },
-  "@media (min-width: 1400px)": { height: "66px", minHeight: "66px" },
-});
-const successButtonStyle = css({
-  background: "var(--color-green-brand)",
-  color: "var(--color-white)",
-  "&:disabled": {
-    background: "var(--color-green-brand)",
-    color: "var(--color-white)",
-    cursor: "default",
-  },
-});
-const helperStyle = css({
-  color: "rgba(255,255,255,.6)",
-  fontSize: ".75rem",
-  gridColumn: "1 / -1",
-  lineHeight: 1.4,
-  margin: 0,
-  "@media (min-width: 1400px)": { fontSize: ".875rem" },
-});
-const successStyle = css({
-  color: "var(--color-green-brand)",
-  fontSize: ".75rem",
-  gridColumn: "1 / -1",
-  margin: 0,
-  "@media (min-width: 1400px)": { fontSize: ".875rem" },
-});
-const errorStyle = css({
-  color: "var(--color-red-brand)",
-  fontSize: ".75rem",
-  gridColumn: "1 / -1",
-  margin: 0,
-  "@media (min-width: 1400px)": { fontSize: ".875rem" },
-});

@@ -194,7 +194,27 @@ export const CartShell = clientEntry(
             closedby="any"
             data-cart-empty={cartIsEmpty ? "true" : undefined}
             mix={[
-              drawerStyle,
+              css({
+                background: "var(--color-blue-brand)",
+                border: 0,
+                borderRadius: "32px 32px 42px 42px",
+                boxShadow: "0 20px 60px rgba(0,0,0,.28)",
+                color: "var(--color-white)",
+                inset:
+                  "calc(108px + var(--store-wide-sale-height)) 36px auto auto",
+                margin: 0,
+                maxHeight:
+                  "calc(100dvh - 124px - var(--store-wide-sale-height))",
+                overflow: "hidden",
+                padding: 0,
+                position: "fixed",
+                width: "380px",
+                "&[open]": {
+                  display: "flex",
+                  flexDirection: "column",
+                },
+                "&::backdrop": { background: "transparent" },
+              }),
               on("toggle", (event) => {
                 if (event.currentTarget instanceof HTMLDialogElement) {
                   setCartTriggerExpanded(event.currentTarget.open);
@@ -202,7 +222,39 @@ export const CartShell = clientEntry(
               }),
             ]}
           >
-            <header mix={drawerHeaderStyle}>
+            <header
+              mix={css({
+                alignItems: "center",
+                display: "flex",
+                height: "64px",
+                justifyContent: "space-between",
+                padding: "12px 20px",
+                "& h2": {
+                  fontFamily: "var(--font-title)",
+                  fontSize: "1rem",
+                  fontWeight: 900,
+                  lineHeight: 1.4,
+                  margin: 0,
+                  textTransform: "uppercase",
+                },
+                "& button": {
+                  background: "transparent",
+                  border: 0,
+                  alignItems: "center",
+                  borderRadius: "999px",
+                  color: "white",
+                  display: "flex",
+                  height: "40px",
+                  justifyContent: "center",
+                  padding: "4px",
+                  width: "40px",
+                },
+                "@media (hover: hover)": {
+                  "& button:hover": { background: "rgba(255,255,255,.2)" },
+                },
+                "& svg": { height: "32px", width: "32px" },
+              })}
+            >
               <h2 id="cart-drawer-title">{cartDialogTitle(drawerViewState)}</h2>
               <button
                 type="button"
@@ -212,7 +264,16 @@ export const CartShell = clientEntry(
                 <Icon name="x" />
               </button>
             </header>
-            <div mix={drawerBodyStyle}>
+            <div
+              mix={css({
+                display: "flex",
+                flex: "1 1 auto",
+                flexDirection: "column",
+                minHeight: 0,
+                overflow: "hidden",
+                "& > section": { flex: "1 1 auto", minHeight: 0 },
+              })}
+            >
               <CartView
                 {...drawerViewState}
                 automaticDiscountLabel={handle.props.automaticDiscountLabel}
@@ -287,7 +348,17 @@ function CartTrigger(
         <a
           href={collectionHref("all", handle.props.pathPrefix)}
           data-rmx-prefetch="intent"
-          mix={[triggerBaseStyle, shopTriggerStyle]}
+          mix={[
+            triggerBaseStyle,
+            css({
+              background: "var(--color-white)",
+              color: "var(--color-black)",
+              "&:hover": { color: "var(--color-black)" },
+              "@media (max-width: 809px)": {
+                "& [data-expanded-label]": { display: "none" },
+              },
+            }),
+          ]}
         >
           <CartIcon />
           <span>Shop</span>
@@ -313,7 +384,13 @@ function CartTrigger(
       <>
         <a
           href={marketPath("/cart", handle.props.pathPrefix)}
-          mix={[triggerBaseStyle, cartTriggerStyle, mobileCartTriggerStyle]}
+          mix={[
+            triggerBaseStyle,
+            cartTriggerStyle,
+            css({
+              "@media (min-width: 810px)": { display: "none" },
+            }),
+          ]}
         >
           {label}
         </a>
@@ -325,7 +402,11 @@ function CartTrigger(
           mix={[
             triggerBaseStyle,
             cartTriggerStyle,
-            desktopCartTriggerStyle,
+            css({
+              cursor: "pointer",
+              display: "none",
+              "@media (min-width: 810px)": { display: "flex" },
+            }),
             on("click", openCartDrawer),
           ]}
         >
@@ -410,7 +491,7 @@ function CartView(handle: Handle<CartViewProps>) {
         <section
           aria-busy="true"
           aria-label="Loading cart"
-          mix={drawerLoadingStyle}
+          mix={css({ padding: "20px" })}
         >
           <p>Loading cart…</p>
         </section>
@@ -454,7 +535,24 @@ function CartView(handle: Handle<CartViewProps>) {
     return (
       <section
         mix={[
-          drawer ? drawerContentStyle : pageCartContentStyle,
+          drawer
+            ? css({
+                display: "flex",
+                flexDirection: "column",
+                maxHeight: "100%",
+              })
+            : css({
+                display: "flex",
+                flexDirection: "column",
+                margin: "0 auto",
+                maxWidth: "800px",
+                padding: "0 16px",
+                width: "100%",
+                "@media (min-width: 810px)": {
+                  paddingLeft: "36px",
+                  paddingRight: "36px",
+                },
+              }),
           on("submit", (event) => {
             event.preventDefault();
             if (!store) return;
@@ -469,12 +567,51 @@ function CartView(handle: Handle<CartViewProps>) {
       >
         {!drawer ? (
           <>
-            <div mix={pageTitleStyle}>
+            <div
+              mix={css({
+                display: "none",
+                marginLeft: "calc(50% - 50vw)",
+                width: "100vw",
+                "@media (min-width: 810px)": { display: "block" },
+              })}
+            >
               <PageTitle title="Cart" />
             </div>
-            <div aria-hidden="true" mix={mobileCartSpacerStyle} />
-            <h1 mix={mobileCartTitleStyle}>Cart</h1>
-            <h2 mix={cartCountStyle}>{cart.totalQuantity} item(s) in cart</h2>
+            <div
+              aria-hidden="true"
+              mix={css({
+                height: "calc(112px + var(--store-wide-sale-height))",
+                "@media (min-width: 810px)": { display: "none" },
+              })}
+            />
+            <h1
+              mix={css({
+                clip: "rect(0, 0, 0, 0)",
+                clipPath: "inset(50%)",
+                height: "1px",
+                overflow: "hidden",
+                position: "absolute",
+                whiteSpace: "nowrap",
+                width: "1px",
+                "@media (min-width: 810px)": { display: "none" },
+              })}
+            >
+              Cart
+            </h1>
+            <h2
+              mix={css({
+                fontFamily: "var(--font-title)",
+                fontSize: "1rem",
+                fontWeight: 900,
+                letterSpacing: "-.05em",
+                lineHeight: 1.4,
+                margin: "0 0 48px",
+                textTransform: "uppercase",
+                "@media (min-width: 810px)": { fontSize: "1.25rem" },
+              })}
+            >
+              {cart.totalQuantity} item(s) in cart
+            </h2>
           </>
         ) : null}
         {showBanner ? (
@@ -489,8 +626,35 @@ function CartView(handle: Handle<CartViewProps>) {
 
         <ul
           mix={[
-            lineListStyle,
-            drawer ? drawerLineListStyle : pageLineListStyle,
+            css({ listStyle: "none", margin: 0, padding: 0 }),
+            drawer
+              ? css({
+                  display: "flex",
+                  flex: "1 1 auto",
+                  flexDirection: "column",
+                  gap: "16px",
+                  maxHeight: "60dvh",
+                  minHeight: 0,
+                  overflowY: "auto",
+                  padding: "16px 20px",
+                  scrollbarColor: "rgba(255,255,255,.8) transparent",
+                  scrollbarWidth: "thin",
+                  "&::-webkit-scrollbar": { width: "8px" },
+                  "&::-webkit-scrollbar-track": { background: "transparent" },
+                  "&::-webkit-scrollbar-thumb": {
+                    background: "rgba(255,255,255,.8)",
+                    border: "2px solid var(--color-blue-brand)",
+                    borderRadius: "999px",
+                  },
+                  "&::-webkit-scrollbar-thumb:hover": {
+                    background: "var(--color-white)",
+                  },
+                })
+              : css({
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "36px",
+                }),
           ]}
         >
           {lines.map((line, index) => {
@@ -517,7 +681,23 @@ function CartView(handle: Handle<CartViewProps>) {
               <li
                 key={line.id}
                 aria-busy={linePending ? "true" : undefined}
-                mix={drawer ? drawerLineStyle : lineStyle}
+                mix={
+                  drawer
+                    ? css({
+                        alignItems: "start",
+                        display: "grid",
+                        gap: "12px",
+                        gridTemplateColumns: "80px minmax(0, 1fr) auto",
+                        minHeight: "80px",
+                      })
+                    : css({
+                        alignItems: "start",
+                        display: "grid",
+                        gap: "16px",
+                        gridTemplateColumns: "80px minmax(0, 1fr) auto",
+                        minHeight: "80px",
+                      })
+                }
               >
                 {merchandise && thumbnail ? (
                   merchandise.product.handle ? (
@@ -544,8 +724,20 @@ function CartView(handle: Handle<CartViewProps>) {
                     </span>
                   )
                 ) : null}
-                <div mix={lineInfoStyle}>
-                  <h2 mix={lineTitleStyle}>
+                <div mix={css({ minWidth: 0 })}>
+                  <h2
+                    mix={css({
+                      fontSize: ".875rem",
+                      fontWeight: 700,
+                      letterSpacing: "-.025em",
+                      lineHeight: "20px",
+                      margin: 0,
+                      "& a, & a:hover": {
+                        color: "inherit",
+                        textDecoration: "none",
+                      },
+                    })}
+                  >
                     {merchandise?.product.handle ? (
                       <a
                         href={productHref(
@@ -562,13 +754,69 @@ function CartView(handle: Handle<CartViewProps>) {
                   </h2>
                   {merchandise?.title &&
                   merchandise.title !== "Default Title" ? (
-                    <p mix={detailStyle}>{merchandise.title}</p>
+                    <p
+                      mix={css({
+                        fontSize: ".875rem",
+                        lineHeight: "20px",
+                        margin: 0,
+                      })}
+                    >
+                      {merchandise.title}
+                    </p>
                   ) : null}
                   <form
                     action={getCartApiPath(handle.props.market.pathPrefix)}
                     method="post"
                     aria-busy={linePending ? "true" : undefined}
-                    mix={quantityFormStyle}
+                    mix={css({
+                      alignItems: "center",
+                      display: "flex",
+                      fontSize: ".875rem",
+                      gap: "10px",
+                      lineHeight: "20px",
+                      marginTop: "4px",
+                      width: "fit-content",
+                      "& [data-set-quantity]": {
+                        clip: "rect(0, 0, 0, 0)",
+                        clipPath: "inset(50%)",
+                        height: "1px",
+                        overflow: "hidden",
+                        position: "absolute",
+                        whiteSpace: "nowrap",
+                        width: "1px",
+                      },
+                      "& button:not([data-set-quantity])": {
+                        background: "transparent",
+                        border: 0,
+                        color: "rgba(255,255,255,.5)",
+                        padding: 0,
+                      },
+                      "@media (hover: hover)": {
+                        "& button:not([data-set-quantity]):hover": {
+                          color: "white",
+                        },
+                      },
+                      "& button svg": { height: "20px", width: "20px" },
+                      '& input[name="quantity"]': {
+                        appearance: "textfield",
+                        background: "transparent",
+                        border: 0,
+                        color: "inherit",
+                        font: "inherit",
+                        height: "20px",
+                        padding: 0,
+                        textAlign: "center",
+                        width: "20px",
+                      },
+                      '& input[name="quantity"][data-pending]': {
+                        opacity: 0.5,
+                      },
+                      '& input[name="quantity"]::-webkit-inner-spin-button, & input[name="quantity"]::-webkit-outer-spin-button':
+                        {
+                          appearance: "none",
+                          margin: 0,
+                        },
+                    })}
                   >
                     <button {...register("set")} data-set-quantity="true">
                       Update quantity
@@ -617,7 +865,15 @@ function CartView(handle: Handle<CartViewProps>) {
                 <div
                   data-line-price="true"
                   mix={[
-                    linePriceGroupStyle,
+                    css({
+                      alignItems: "flex-end",
+                      display: "flex",
+                      flexDirection: "column",
+                      fontSize: ".875rem",
+                      gap: "4px",
+                      whiteSpace: "nowrap",
+                      "& s": { opacity: 0.75 },
+                    }),
                     linePending ? pendingValueStyle : undefined,
                   ]}
                 >
@@ -626,7 +882,7 @@ function CartView(handle: Handle<CartViewProps>) {
                       {money(compareAtPrice, handle.props.market.locale)} each
                     </s>
                   ) : null}
-                  <p mix={linePriceStyle}>
+                  <p mix={css({ margin: 0, whiteSpace: "nowrap" })}>
                     {money(line.cost.totalAmount, handle.props.market.locale)}
                   </p>
                 </div>
@@ -635,11 +891,56 @@ function CartView(handle: Handle<CartViewProps>) {
           })}
         </ul>
 
-        <div mix={drawer ? drawerSummaryStyle : summaryStyle}>
+        <div
+          mix={
+            drawer
+              ? css({
+                  background: "var(--color-blue-brand)",
+                  flex: "0 0 auto",
+                  borderRadius: "0 0 42px 42px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "12px",
+                  padding: "16px",
+                })
+              : css({
+                  alignItems: "flex-end",
+                  background: "var(--color-black)",
+                  bottom: 0,
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "24px",
+                  marginTop: "36px",
+                  padding: "16px 0",
+                  position: "sticky",
+                  zIndex: 10,
+                })
+          }
+        >
           {drawer ? (
             <>
-              <div mix={drawerTotalsStyle}>
-                <div mix={drawerSubtotalStyle}>
+              <div
+                mix={css({
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "4px",
+                })}
+              >
+                <div
+                  mix={css({
+                    alignItems: "center",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    lineHeight: 1.4,
+                    "& strong": {
+                      fontFamily: "var(--font-title)",
+                      fontSize: "1rem",
+                      fontWeight: 900,
+                      textTransform: "uppercase",
+                    },
+                    "& span": { fontSize: ".875rem" },
+                  })}
+                >
                   <strong>Subtotal</strong>
                   <span mix={cartPending ? pendingValueStyle : undefined}>
                     {money(
@@ -670,7 +971,26 @@ function CartView(handle: Handle<CartViewProps>) {
                 />
               </div>
               {cart.checkoutUrl ? (
-                <a href={cart.checkoutUrl} mix={drawerCheckoutStyle}>
+                <a
+                  href={cart.checkoutUrl}
+                  mix={css({
+                    alignItems: "center",
+                    background: "white",
+                    borderRadius: "54px",
+                    color: "black !important",
+                    display: "flex",
+                    fontSize: "1.25rem",
+                    fontWeight: 600,
+                    gap: "10px",
+                    lineHeight: 1.4,
+                    justifyContent: "center",
+                    minHeight: "64px",
+                    padding: "16px 24px",
+                    textDecoration: "none",
+                    width: "100%",
+                    "& svg": { height: "32px", width: "32px" },
+                  })}
+                >
                   <span>{cartPending ? "Updating cart…" : "Check out"}</span>
                   {cartPending ? null : <Icon name="fast-forward" />}
                 </a>
@@ -678,8 +998,36 @@ function CartView(handle: Handle<CartViewProps>) {
             </>
           ) : (
             <>
-              <div mix={pageTotalsStyle}>
-                <div mix={pageSubtotalStyle}>
+              <div
+                mix={css({
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "4px",
+                  width: "100%",
+                })}
+              >
+                <div
+                  mix={css({
+                    alignItems: "center",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    "& strong": {
+                      fontFamily: "var(--font-title)",
+                      fontSize: "1rem",
+                      fontWeight: 900,
+                      letterSpacing: "-.05em",
+                      textTransform: "uppercase",
+                    },
+                    "& span": { fontSize: "1rem", fontWeight: 700 },
+                    "& strong, & span": { lineHeight: "1.4rem" },
+                    "@media (min-width: 810px)": {
+                      "& strong, & span": {
+                        fontSize: "1.25rem",
+                        lineHeight: "1.75rem",
+                      },
+                    },
+                  })}
+                >
                   <strong>Subtotal</strong>
                   <span mix={cartPending ? pendingValueStyle : undefined}>
                     {money(
@@ -708,12 +1056,42 @@ function CartView(handle: Handle<CartViewProps>) {
                   market={handle.props.market}
                   subtotal={cart.cost.subtotalAmount}
                 />
-                <p mix={taxNoteStyle}>
+                <p
+                  mix={css({
+                    color: "rgba(255,255,255,.5)",
+                    fontSize: ".75rem",
+                    lineHeight: "1rem",
+                    margin: 0,
+                  })}
+                >
                   Taxes &amp; Shipping details at checkout
                 </p>
               </div>
               {cart.checkoutUrl ? (
-                <a href={cart.checkoutUrl} mix={checkoutStyle}>
+                <a
+                  href={cart.checkoutUrl}
+                  mix={css({
+                    alignItems: "center",
+                    background: "var(--color-white)",
+                    borderRadius: "54px",
+                    color: "var(--color-black) !important",
+                    display: "flex",
+                    fontSize: "1.25rem",
+                    fontWeight: 600,
+                    gap: "10px",
+                    justifyContent: "center",
+                    minHeight: "64px",
+                    padding: "16px 24px",
+                    textDecoration: "none",
+                    width: "100%",
+                    "& svg": {
+                      fill: "currentColor",
+                      height: "32px",
+                      width: "32px",
+                    },
+                    "@media (min-width: 810px)": { width: "240px" },
+                  })}
+                >
                   <span>{cartPending ? "Updating cart…" : "Check out"}</span>
                   {cartPending ? null : <Icon name="fast-forward" />}
                 </a>
@@ -793,7 +1171,41 @@ function FreeShippingNotice(
     let percentage = Math.min(Math.floor((amount / threshold) * 100), 100);
 
     return (
-      <div mix={freeShippingStyle}>
+      <div
+        mix={css({
+          display: "flex",
+          flexDirection: "column",
+          gap: "8px",
+          "& p": { fontSize: ".875rem", lineHeight: "20px", margin: 0 },
+          "& progress": {
+            "--progress-bar-fill": "white",
+            appearance: "none",
+            background: "rgba(255,255,255,.18)",
+            border: "0 solid",
+            borderRadius: "999px",
+            display: "block",
+            height: "8px",
+            overflow: "clip",
+            width: "100%",
+          },
+          "& progress[data-complete]": {
+            "--progress-bar-fill": "var(--color-green-brand)",
+          },
+          "& progress::-webkit-progress-bar": {
+            background: "transparent",
+          },
+          "& progress::-webkit-progress-value": {
+            background: "var(--progress-bar-fill)",
+            borderRadius: "999px",
+            transition: "inline-size 300ms ease",
+          },
+          "& progress::-moz-progress-bar": {
+            background: "var(--progress-bar-fill)",
+            borderRadius: "999px",
+            transition: "inline-size 300ms ease",
+          },
+        })}
+      >
         {showProgress ? (
           <>
             <p>
@@ -816,7 +1228,13 @@ function FreeShippingNotice(
           </>
         ) : null}
         {market.country === "US" ? (
-          <p mix={shippingConfirmationStyle}>
+          <p
+            mix={css({
+              color: "rgba(255,255,255,.7)",
+              fontSize: ".75rem !important",
+              lineHeight: "1rem !important",
+            })}
+          >
             Shipping options confirmed at checkout.
           </p>
         ) : (
@@ -834,7 +1252,20 @@ function CartErrorBanner(
   handle: Handle<{ messages: string[]; onDismiss: () => void }>,
 ) {
   return () => (
-    <div role="alert" mix={errorBannerStyle}>
+    <div
+      role="alert"
+      mix={css({
+        alignItems: "start",
+        background: "#fff0f0",
+        border: "1px solid #a40000",
+        display: "flex",
+        gap: "16px",
+        justifyContent: "space-between",
+        marginBottom: "16px",
+        padding: "12px",
+        "& p": { margin: "0 0 4px" },
+      })}
+    >
       <div>
         {handle.props.messages.map((message, index) => (
           <p key={`${message}-${index}`}>{message}</p>
@@ -849,7 +1280,16 @@ function CartErrorBanner(
 
 function ErrorMessages(handle: Handle<{ id: string; messages: string[] }>) {
   return () => (
-    <div id={handle.props.id} role="alert" mix={errorStyle}>
+    <div
+      id={handle.props.id}
+      role="alert"
+      mix={css({
+        color: "var(--color-red-brand)",
+        flexBasis: "100%",
+        margin: "4px 0 0",
+        "& p": { margin: "4px 0" },
+      })}
+    >
       {handle.props.messages.map((message, index) => (
         <p key={`${message}-${index}`}>{message}</p>
       ))}
@@ -934,174 +1374,11 @@ const triggerBaseStyle = css({
   },
 });
 
-const shopTriggerStyle = css({
-  background: "var(--color-white)",
-  color: "var(--color-black)",
-  "&:hover": { color: "var(--color-black)" },
-  "@media (max-width: 809px)": {
-    "& [data-expanded-label]": { display: "none" },
-  },
-});
-
 const cartTriggerStyle = css({
   background: "var(--color-blue-brand)",
   border: 0,
   color: "var(--color-white)",
   "&:hover": { color: "var(--color-white)" },
-});
-
-const mobileCartTriggerStyle = css({
-  "@media (min-width: 810px)": { display: "none" },
-});
-
-const desktopCartTriggerStyle = css({
-  cursor: "pointer",
-  display: "none",
-  "@media (min-width: 810px)": { display: "flex" },
-});
-
-const drawerStyle = css({
-  background: "var(--color-blue-brand)",
-  border: 0,
-  borderRadius: "32px 32px 42px 42px",
-  boxShadow: "0 20px 60px rgba(0,0,0,.28)",
-  color: "var(--color-white)",
-  inset: "calc(108px + var(--store-wide-sale-height)) 36px auto auto",
-  margin: 0,
-  maxHeight: "calc(100dvh - 124px - var(--store-wide-sale-height))",
-  overflow: "hidden",
-  padding: 0,
-  position: "fixed",
-  width: "380px",
-  "&[open]": {
-    display: "flex",
-    flexDirection: "column",
-  },
-  "&::backdrop": { background: "transparent" },
-});
-const drawerHeaderStyle = css({
-  alignItems: "center",
-  display: "flex",
-  height: "64px",
-  justifyContent: "space-between",
-  padding: "12px 20px",
-  "& h2": {
-    fontFamily: "var(--font-title)",
-    fontSize: "1rem",
-    fontWeight: 900,
-    lineHeight: 1.4,
-    margin: 0,
-    textTransform: "uppercase",
-  },
-  "& button": {
-    background: "transparent",
-    border: 0,
-    alignItems: "center",
-    borderRadius: "999px",
-    color: "white",
-    display: "flex",
-    height: "40px",
-    justifyContent: "center",
-    padding: "4px",
-    width: "40px",
-  },
-  "@media (hover: hover)": {
-    "& button:hover": { background: "rgba(255,255,255,.2)" },
-  },
-  "& svg": { height: "32px", width: "32px" },
-});
-const drawerBodyStyle = css({
-  display: "flex",
-  flex: "1 1 auto",
-  flexDirection: "column",
-  minHeight: 0,
-  overflow: "hidden",
-  "& > section": { flex: "1 1 auto", minHeight: 0 },
-});
-const drawerLoadingStyle = css({ padding: "20px" });
-const drawerContentStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  maxHeight: "100%",
-});
-const pageCartContentStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  margin: "0 auto",
-  maxWidth: "800px",
-  padding: "0 16px",
-  width: "100%",
-  "@media (min-width: 810px)": { paddingLeft: "36px", paddingRight: "36px" },
-});
-const pageTitleStyle = css({
-  display: "none",
-  marginLeft: "calc(50% - 50vw)",
-  width: "100vw",
-  "@media (min-width: 810px)": { display: "block" },
-});
-const mobileCartSpacerStyle = css({
-  height: "calc(112px + var(--store-wide-sale-height))",
-  "@media (min-width: 810px)": { display: "none" },
-});
-const mobileCartTitleStyle = css({
-  clip: "rect(0, 0, 0, 0)",
-  clipPath: "inset(50%)",
-  height: "1px",
-  overflow: "hidden",
-  position: "absolute",
-  whiteSpace: "nowrap",
-  width: "1px",
-  "@media (min-width: 810px)": { display: "none" },
-});
-const cartCountStyle = css({
-  fontFamily: "var(--font-title)",
-  fontSize: "1rem",
-  fontWeight: 900,
-  letterSpacing: "-.05em",
-  lineHeight: 1.4,
-  margin: "0 0 48px",
-  textTransform: "uppercase",
-  "@media (min-width: 810px)": { fontSize: "1.25rem" },
-});
-const lineListStyle = css({ listStyle: "none", margin: 0, padding: 0 });
-const pageLineListStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "36px",
-});
-const drawerLineListStyle = css({
-  display: "flex",
-  flex: "1 1 auto",
-  flexDirection: "column",
-  gap: "16px",
-  maxHeight: "60dvh",
-  minHeight: 0,
-  overflowY: "auto",
-  padding: "16px 20px",
-  scrollbarColor: "rgba(255,255,255,.8) transparent",
-  scrollbarWidth: "thin",
-  "&::-webkit-scrollbar": { width: "8px" },
-  "&::-webkit-scrollbar-track": { background: "transparent" },
-  "&::-webkit-scrollbar-thumb": {
-    background: "rgba(255,255,255,.8)",
-    border: "2px solid var(--color-blue-brand)",
-    borderRadius: "999px",
-  },
-  "&::-webkit-scrollbar-thumb:hover": { background: "var(--color-white)" },
-});
-const lineStyle = css({
-  alignItems: "start",
-  display: "grid",
-  gap: "16px",
-  gridTemplateColumns: "80px minmax(0, 1fr) auto",
-  minHeight: "80px",
-});
-const drawerLineStyle = css({
-  alignItems: "start",
-  display: "grid",
-  gap: "12px",
-  gridTemplateColumns: "80px minmax(0, 1fr) auto",
-  minHeight: "80px",
 });
 const lineImageLinkStyle = css({
   background: "var(--color-white)",
@@ -1120,61 +1397,6 @@ const drawerLineImageLinkStyle = css({
   padding: "8px",
   width: "80px",
   "& img": { height: "100%", objectFit: "contain", width: "100%" },
-});
-const lineInfoStyle = css({ minWidth: 0 });
-const lineTitleStyle = css({
-  fontSize: ".875rem",
-  fontWeight: 700,
-  letterSpacing: "-.025em",
-  lineHeight: "20px",
-  margin: 0,
-  "& a, & a:hover": { color: "inherit", textDecoration: "none" },
-});
-const detailStyle = css({ fontSize: ".875rem", lineHeight: "20px", margin: 0 });
-const linePriceGroupStyle = css({
-  alignItems: "flex-end",
-  display: "flex",
-  flexDirection: "column",
-  fontSize: ".875rem",
-  gap: "4px",
-  whiteSpace: "nowrap",
-  "& s": { opacity: 0.75 },
-});
-const linePriceStyle = css({ margin: 0, whiteSpace: "nowrap" });
-const summaryStyle = css({
-  alignItems: "flex-end",
-  background: "var(--color-black)",
-  bottom: 0,
-  display: "flex",
-  flexDirection: "column",
-  gap: "24px",
-  marginTop: "36px",
-  padding: "16px 0",
-  position: "sticky",
-  zIndex: 10,
-});
-const pageTotalsStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "4px",
-  width: "100%",
-});
-const pageSubtotalStyle = css({
-  alignItems: "center",
-  display: "flex",
-  justifyContent: "space-between",
-  "& strong": {
-    fontFamily: "var(--font-title)",
-    fontSize: "1rem",
-    fontWeight: 900,
-    letterSpacing: "-.05em",
-    textTransform: "uppercase",
-  },
-  "& span": { fontSize: "1rem", fontWeight: 700 },
-  "& strong, & span": { lineHeight: "1.4rem" },
-  "@media (min-width: 810px)": {
-    "& strong, & span": { fontSize: "1.25rem", lineHeight: "1.75rem" },
-  },
 });
 const allocationStyle = css({
   color: "var(--color-green-brand)",
@@ -1198,173 +1420,6 @@ const finalTotalStyle = css({
   },
   "& span": { fontSize: "1rem", fontWeight: 700 },
 });
-const taxNoteStyle = css({
-  color: "rgba(255,255,255,.5)",
-  fontSize: ".75rem",
-  lineHeight: "1rem",
-  margin: 0,
-});
-const checkoutStyle = css({
-  alignItems: "center",
-  background: "var(--color-white)",
-  borderRadius: "54px",
-  color: "var(--color-black) !important",
-  display: "flex",
-  fontSize: "1.25rem",
-  fontWeight: 600,
-  gap: "10px",
-  justifyContent: "center",
-  minHeight: "64px",
-  padding: "16px 24px",
-  textDecoration: "none",
-  width: "100%",
-  "& svg": { fill: "currentColor", height: "32px", width: "32px" },
-  "@media (min-width: 810px)": { width: "240px" },
-});
-const quantityFormStyle = css({
-  alignItems: "center",
-  display: "flex",
-  fontSize: ".875rem",
-  gap: "10px",
-  lineHeight: "20px",
-  marginTop: "4px",
-  width: "fit-content",
-  "& [data-set-quantity]": {
-    clip: "rect(0, 0, 0, 0)",
-    clipPath: "inset(50%)",
-    height: "1px",
-    overflow: "hidden",
-    position: "absolute",
-    whiteSpace: "nowrap",
-    width: "1px",
-  },
-  "& button:not([data-set-quantity])": {
-    background: "transparent",
-    border: 0,
-    color: "rgba(255,255,255,.5)",
-    padding: 0,
-  },
-  "@media (hover: hover)": {
-    "& button:not([data-set-quantity]):hover": { color: "white" },
-  },
-  "& button svg": { height: "20px", width: "20px" },
-  '& input[name="quantity"]': {
-    appearance: "textfield",
-    background: "transparent",
-    border: 0,
-    color: "inherit",
-    font: "inherit",
-    height: "20px",
-    padding: 0,
-    textAlign: "center",
-    width: "20px",
-  },
-  '& input[name="quantity"][data-pending]': { opacity: 0.5 },
-  '& input[name="quantity"]::-webkit-inner-spin-button, & input[name="quantity"]::-webkit-outer-spin-button':
-    {
-      appearance: "none",
-      margin: 0,
-    },
-});
-const drawerSummaryStyle = css({
-  background: "var(--color-blue-brand)",
-  flex: "0 0 auto",
-  borderRadius: "0 0 42px 42px",
-  display: "flex",
-  flexDirection: "column",
-  gap: "12px",
-  padding: "16px",
-});
-const drawerTotalsStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "4px",
-});
-const drawerSubtotalStyle = css({
-  alignItems: "center",
-  display: "flex",
-  justifyContent: "space-between",
-  lineHeight: 1.4,
-  "& strong": {
-    fontFamily: "var(--font-title)",
-    fontSize: "1rem",
-    fontWeight: 900,
-    textTransform: "uppercase",
-  },
-  "& span": { fontSize: ".875rem" },
-});
-const shippingConfirmationStyle = css({
-  color: "rgba(255,255,255,.7)",
-  fontSize: ".75rem !important",
-  lineHeight: "1rem !important",
-});
-const freeShippingStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "8px",
-  "& p": { fontSize: ".875rem", lineHeight: "20px", margin: 0 },
-  "& progress": {
-    "--progress-bar-fill": "white",
-    appearance: "none",
-    background: "rgba(255,255,255,.18)",
-    border: "0 solid",
-    borderRadius: "999px",
-    display: "block",
-    height: "8px",
-    overflow: "clip",
-    width: "100%",
-  },
-  "& progress[data-complete]": {
-    "--progress-bar-fill": "var(--color-green-brand)",
-  },
-  "& progress::-webkit-progress-bar": {
-    background: "transparent",
-  },
-  "& progress::-webkit-progress-value": {
-    background: "var(--progress-bar-fill)",
-    borderRadius: "999px",
-    transition: "inline-size 300ms ease",
-  },
-  "& progress::-moz-progress-bar": {
-    background: "var(--progress-bar-fill)",
-    borderRadius: "999px",
-    transition: "inline-size 300ms ease",
-  },
-});
-const drawerCheckoutStyle = css({
-  alignItems: "center",
-  background: "white",
-  borderRadius: "54px",
-  color: "black !important",
-  display: "flex",
-  fontSize: "1.25rem",
-  fontWeight: 600,
-  gap: "10px",
-  lineHeight: 1.4,
-  justifyContent: "center",
-  minHeight: "64px",
-  padding: "16px 24px",
-  textDecoration: "none",
-  width: "100%",
-  "& svg": { height: "32px", width: "32px" },
-});
 const pendingValueStyle = css({
   opacity: 0.5,
-});
-const errorStyle = css({
-  color: "var(--color-red-brand)",
-  flexBasis: "100%",
-  margin: "4px 0 0",
-  "& p": { margin: "4px 0" },
-});
-const errorBannerStyle = css({
-  alignItems: "start",
-  background: "#fff0f0",
-  border: "1px solid #a40000",
-  display: "flex",
-  gap: "16px",
-  justifyContent: "space-between",
-  marginBottom: "16px",
-  padding: "12px",
-  "& p": { margin: "0 0 4px" },
 });

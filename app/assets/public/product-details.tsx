@@ -185,8 +185,57 @@ export const ProductDetails = clientEntry(
       );
 
       return (
-        <div mix={productPageStyle}>
-          <nav aria-label="Product collections" mix={sidebarStyle}>
+        <div
+          mix={css({
+            // A flex row like production: the gallery takes all the room it can (up to
+            // 1200px) and the details column shrinks to its minimum width before the
+            // gallery gives up more.
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+            marginTop:
+              "calc(var(--header-height) + var(--store-wide-sale-height))",
+            minHeight: "90dvh",
+            overflowX: "clip",
+            "@media (min-width: 810px)": {
+              alignItems: "flex-start",
+              flexDirection: "row",
+              gap: "32px",
+              justifyContent: "space-between",
+              padding: "0 16px",
+            },
+            "@media (min-width: 1400px)": { padding: "0 36px" },
+          })}
+        >
+          <nav
+            aria-label="Product collections"
+            mix={css({
+              display: "none",
+              flexShrink: 0,
+              paddingTop: "128px",
+              position: "sticky",
+              top: "calc(var(--header-height) + var(--store-wide-sale-height))",
+              "& ul": {
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+              },
+              "& a": {
+                color: "rgba(255,255,255,.9)",
+                fontSize: "1rem",
+                lineHeight: 1.5,
+                textDecoration: "none",
+                whiteSpace: "nowrap",
+              },
+              "@media (hover: hover)": {
+                "& a:hover": { color: "var(--color-blue-brand)" },
+              },
+              "@media (min-width: 1400px)": { display: "block" },
+            })}
+          >
             <ul>
               {(menu?.items ?? []).map((item) => (
                 <li key={item.id}>
@@ -202,17 +251,60 @@ export const ProductDetails = clientEntry(
             selectedImage={selectedVariant?.image}
           />
 
-          <section mix={detailsStyle}>
+          <section
+            mix={css({
+              display: "flex",
+              flexDirection: "column",
+              gap: "24px",
+              margin: "0 16px",
+              minWidth: 0,
+              "@media (min-width: 810px)": {
+                flexBasis: "33.333%",
+                margin: 0,
+                maxWidth: "576px",
+                minWidth: "330px",
+                position: "sticky",
+                top: "calc(var(--header-height) + var(--store-wide-sale-height))",
+              },
+              "@media (min-width: 1400px)": {
+                gap: "36px",
+                minWidth: "480px",
+                paddingTop: "128px",
+              },
+            })}
+          >
             <ProductHeading
               locale={market.locale}
               product={product}
               variant={selectedVariant}
             />
 
-            <div mix={purchaseGroupStyle}>
-              <div mix={purchaseStyle}>
+            <div
+              mix={css({
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+                minWidth: 0,
+              })}
+            >
+              <div
+                mix={css({
+                  display: "grid",
+                  gap: "10px",
+                  "@media (min-width: 1400px)": {
+                    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                  },
+                })}
+              >
                 {options.length ? (
-                  <div mix={optionsStyle}>
+                  <div
+                    mix={css({
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "10px",
+                      "@media (min-width: 1400px)": { gridColumn: "span 2" },
+                    })}
+                  >
                     {options.map((option) => (
                       <OptionMenu
                         key={option.name}
@@ -228,8 +320,20 @@ export const ProductDetails = clientEntry(
 
                 <div
                   mix={[
-                    buyActionsStyle,
-                    options.length ? undefined : buyActionsOnlyStyle,
+                    css({
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "10px",
+                      minWidth: 0,
+                      "@media (min-width: 1400px)": { display: "contents" },
+                    }),
+                    options.length
+                      ? undefined
+                      : css({
+                          "@media (min-width: 1400px)": {
+                            "& form": { gridColumn: "1 / -1" },
+                          },
+                        }),
                   ]}
                 >
                   <AddToCartForm
@@ -283,12 +387,45 @@ function ProductHeading(
     let price = variant?.price ?? product.priceRange.minVariantPrice;
     let compareAtPrice = variant?.compareAtPrice;
     return (
-      <div mix={headingStyle}>
+      <div
+        mix={css({
+          display: "flex",
+          flexDirection: "column",
+          gap: "16px",
+          "& [data-category]": {
+            fontSize: ".75rem",
+            lineHeight: 1.333,
+            margin: 0,
+          },
+          "& h1": {
+            fontSize: "1.5rem",
+            fontWeight: 700,
+            lineHeight: "2rem",
+            margin: 0,
+            textWrap: "balance",
+          },
+          "@media (min-width: 1400px)": {
+            "& [data-category]": { fontSize: "1rem", lineHeight: 1.4 },
+            "& h1": { fontSize: "2.25rem", lineHeight: "2.5rem" },
+          },
+        })}
+      >
         {product.category?.name ? (
           <p data-category="true">{product.category.name}</p>
         ) : null}
         <h1>{product.title}</h1>
-        <p mix={priceStyle} aria-live="polite">
+        <p
+          mix={css({
+            alignItems: "baseline",
+            display: "flex",
+            fontSize: "1rem",
+            gap: "10px",
+            margin: 0,
+            "& s": { color: "rgba(255,255,255,.55)" },
+            "& [data-sale]": { color: "var(--color-red-brand)" },
+          })}
+          aria-live="polite"
+        >
           {compareAtPrice ? (
             <s>{formatMoney(compareAtPrice, { locale }).toString()}</s>
           ) : null}
@@ -327,7 +464,11 @@ function OptionMenu(
     return (
       <div
         mix={[
-          optionMenuStyle,
+          css({
+            "&:has(> :popover-open) > button svg": {
+              transform: "rotate(180deg)",
+            },
+          }),
           on("focusout", (event) => {
             let next = event.relatedTarget;
             if (
@@ -343,7 +484,28 @@ function OptionMenu(
           type="button"
           popovertarget={menuId}
           mix={[
-            optionTriggerStyle,
+            css({
+              alignItems: "center",
+              background: "transparent",
+              border: "3px solid white",
+              borderRadius: "54px",
+              color: "inherit",
+              cursor: "pointer",
+              display: "flex",
+              fontSize: "1.25rem",
+              fontWeight: 600,
+              justifyContent: "space-between",
+              lineHeight: "1.75rem",
+              minHeight: "66px",
+              padding: "16px 24px",
+              textAlign: "left",
+              width: "100%",
+              "& svg": {
+                height: "24px",
+                transition: "transform 200ms ease",
+                width: "24px",
+              },
+            }),
             ref((node, signal) => {
               trigger = node;
               signal.addEventListener("abort", () => {
@@ -353,7 +515,19 @@ function OptionMenu(
           ]}
         >
           <span>
-            <span mix={visuallyHiddenStyle}>{option.name}: </span>
+            <span
+              mix={css({
+                clip: "rect(0 0 0 0)",
+                clipPath: "inset(50%)",
+                height: "1px",
+                overflow: "hidden",
+                position: "absolute",
+                whiteSpace: "nowrap",
+                width: "1px",
+              })}
+            >
+              {option.name}:{" "}
+            </span>
             {selectedName ?? option.name}
           </span>
           <Icon name="chevron-down" />
@@ -362,7 +536,56 @@ function OptionMenu(
           id={menuId}
           popover="auto"
           mix={[
-            optionPanelStyle,
+            css({
+              background: "var(--color-gray-900)",
+              border: "1px solid var(--color-gray-700)",
+              borderRadius: "24px",
+              boxShadow: "0 16px 42px rgba(0,0,0,.45)",
+              color: "white",
+              maxWidth: "calc(100vw - 32px)",
+              minWidth: "min(280px, calc(100vw - 32px))",
+              overflow: "hidden",
+              padding: 0,
+              "&:popover-open": {
+                display: "flex",
+                flexDirection: "column",
+              },
+              "@supports (position-area: block-end)": {
+                inset: "auto",
+                marginBlock: "8px",
+                marginInline: 0,
+                minWidth: "anchor-size(width)",
+                positionArea: "block-end span-inline-end",
+                positionTryFallbacks: "flip-block",
+              },
+              "& > a, & > button": {
+                alignItems: "center",
+                background: "transparent",
+                border: 0,
+                color: "white",
+                display: "flex",
+                fontSize: "1.25rem",
+                fontWeight: 400,
+                justifyContent: "space-between",
+                lineHeight: "1.75rem",
+                minHeight: "52px",
+                padding: "20px",
+                textAlign: "left",
+                textDecoration: "none",
+                width: "100%",
+              },
+              "@media (hover: hover)": {
+                "& > a:hover, & > button:hover": {
+                  background: "rgba(255,255,255,.08)",
+                  color: "white",
+                },
+              },
+              "& > button:disabled": {
+                color: "rgba(255,255,255,.3)",
+                cursor: "not-allowed",
+              },
+              "& svg": { height: "20px", width: "20px" },
+            }),
             ref((node, signal) => {
               panel = node;
               signal.addEventListener("abort", () => {
@@ -520,8 +743,62 @@ function AddToCartForm(
         method="post"
         aria-busy={pending ? "true" : undefined}
         mix={[
-          addFormStyle,
-          pending ? addPendingStyle : undefined,
+          css({
+            '& button[name="add-to-cart"]': {
+              alignItems: "center",
+              background: "white",
+              border: 0,
+              borderRadius: "54px",
+              color: "black",
+              display: "flex",
+              fontSize: "1.25rem",
+              fontWeight: 600,
+              height: "64px",
+              justifyContent: "center",
+              minHeight: "64px",
+              overflow: "hidden",
+              padding: 0,
+              position: "relative",
+              whiteSpace: "nowrap",
+              width: "100%",
+            },
+            "@media (min-width: 1400px)": {
+              '& button[name="add-to-cart"]': {
+                height: "66px",
+                minHeight: "66px",
+              },
+            },
+            '& button[name="add-to-cart"]:disabled': {
+              background: "rgba(255,255,255,.2)",
+              color: "rgba(255,255,255,.8)",
+              cursor: "not-allowed",
+            },
+          }),
+          pending
+            ? css({
+                '& button[name="add-to-cart"], & button[name="add-to-cart"]:disabled':
+                  {
+                    background: "var(--color-green-brand)",
+                    color: "var(--color-white)",
+                    cursor: "default",
+                    transition: "background-color 300ms ease, color 300ms ease",
+                  },
+                '& button[name="add-to-cart"] svg': {
+                  animation:
+                    "add-to-cart-check 400ms var(--ease-snap) 200ms both",
+                  display: "block",
+                  flex: "none",
+                  height: "32px",
+                  width: "32px",
+                },
+                "@media (prefers-reduced-motion: reduce)": {
+                  '& button[name="add-to-cart"] svg': {
+                    animation: "none",
+                    transform: "none",
+                  },
+                },
+              })
+            : undefined,
           on("submit", (event) => addToCart(event)),
         ]}
       >
@@ -537,7 +814,14 @@ function AddToCartForm(
           {pending ? <Icon name="check" /> : label}
         </button>
         {errors.length ? (
-          <div role="alert" mix={errorStyle}>
+          <div
+            role="alert"
+            mix={css({
+              color: "var(--color-red-brand)",
+              gridColumn: "1 / -1",
+              "& p": { margin: "8px 0 0" },
+            })}
+          >
             {errors.map((message) => (
               <p key={message}>{message}</p>
             ))}
@@ -565,11 +849,37 @@ function ProductDescriptions(
             variant="product-description"
           />
         ) : product.description ? (
-          <p mix={descriptionStyle}>{product.description}</p>
+          <p
+            mix={css({
+              fontSize: ".75rem",
+              lineHeight: "16px",
+              margin: 0,
+              maxWidth: "60ch",
+              textWrap: "pretty",
+              whiteSpace: "pre-wrap",
+              "@media (min-width: 1400px)": {
+                fontSize: "1rem",
+                lineHeight: 1.4,
+              },
+            })}
+          >
+            {product.description}
+          </p>
         ) : null}
 
         {product.technicalDescription ? (
-          <div mix={technicalStyle}>
+          <div
+            mix={css({
+              display: "flex",
+              flexDirection: "column",
+              gap: "24px",
+              "& > h2": { fontSize: ".875rem", lineHeight: "20px", margin: 0 },
+              "@media (min-width: 1400px)": {
+                gap: "36px",
+                "& > h2": { fontSize: "1rem", lineHeight: 1.4 },
+              },
+            })}
+          >
             <h2>Technical Description</h2>
             <RichText
               pathPrefix={pathPrefix}
@@ -682,281 +992,3 @@ function delay(milliseconds: number): Promise<void> | undefined {
   if (milliseconds <= 0) return;
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
-
-const visuallyHiddenStyle = css({
-  clip: "rect(0 0 0 0)",
-  clipPath: "inset(50%)",
-  height: "1px",
-  overflow: "hidden",
-  position: "absolute",
-  whiteSpace: "nowrap",
-  width: "1px",
-});
-// A flex row like production: the gallery takes all the room it can (up to
-// 1200px) and the details column shrinks to its minimum width before the
-// gallery gives up more.
-const productPageStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-  marginTop: "calc(var(--header-height) + var(--store-wide-sale-height))",
-  minHeight: "90dvh",
-  overflowX: "clip",
-  "@media (min-width: 810px)": {
-    alignItems: "flex-start",
-    flexDirection: "row",
-    gap: "32px",
-    justifyContent: "space-between",
-    padding: "0 16px",
-  },
-  "@media (min-width: 1400px)": { padding: "0 36px" },
-});
-const sidebarStyle = css({
-  display: "none",
-  flexShrink: 0,
-  paddingTop: "128px",
-  position: "sticky",
-  top: "calc(var(--header-height) + var(--store-wide-sale-height))",
-  "& ul": {
-    display: "flex",
-    flexDirection: "column",
-    gap: "4px",
-    listStyle: "none",
-    margin: 0,
-    padding: 0,
-  },
-  "& a": {
-    color: "rgba(255,255,255,.9)",
-    fontSize: "1rem",
-    lineHeight: 1.5,
-    textDecoration: "none",
-    whiteSpace: "nowrap",
-  },
-  "@media (hover: hover)": {
-    "& a:hover": { color: "var(--color-blue-brand)" },
-  },
-  "@media (min-width: 1400px)": { display: "block" },
-});
-const detailsStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "24px",
-  margin: "0 16px",
-  minWidth: 0,
-  "@media (min-width: 810px)": {
-    flexBasis: "33.333%",
-    margin: 0,
-    maxWidth: "576px",
-    minWidth: "330px",
-    position: "sticky",
-    top: "calc(var(--header-height) + var(--store-wide-sale-height))",
-  },
-  "@media (min-width: 1400px)": {
-    gap: "36px",
-    minWidth: "480px",
-    paddingTop: "128px",
-  },
-});
-const headingStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-  "& [data-category]": { fontSize: ".75rem", lineHeight: 1.333, margin: 0 },
-  "& h1": {
-    fontSize: "1.5rem",
-    fontWeight: 700,
-    lineHeight: "2rem",
-    margin: 0,
-    textWrap: "balance",
-  },
-  "@media (min-width: 1400px)": {
-    "& [data-category]": { fontSize: "1rem", lineHeight: 1.4 },
-    "& h1": { fontSize: "2.25rem", lineHeight: "2.5rem" },
-  },
-});
-const priceStyle = css({
-  alignItems: "baseline",
-  display: "flex",
-  fontSize: "1rem",
-  gap: "10px",
-  margin: 0,
-  "& s": { color: "rgba(255,255,255,.55)" },
-  "& [data-sale]": { color: "var(--color-red-brand)" },
-});
-const purchaseGroupStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-  minWidth: 0,
-});
-const purchaseStyle = css({
-  display: "grid",
-  gap: "10px",
-  "@media (min-width: 1400px)": {
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-  },
-});
-const optionsStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "10px",
-  "@media (min-width: 1400px)": { gridColumn: "span 2" },
-});
-const optionMenuStyle = css({
-  "&:has(> :popover-open) > button svg": { transform: "rotate(180deg)" },
-});
-const optionTriggerStyle = css({
-  alignItems: "center",
-  background: "transparent",
-  border: "3px solid white",
-  borderRadius: "54px",
-  color: "inherit",
-  cursor: "pointer",
-  display: "flex",
-  fontSize: "1.25rem",
-  fontWeight: 600,
-  justifyContent: "space-between",
-  lineHeight: "1.75rem",
-  minHeight: "66px",
-  padding: "16px 24px",
-  textAlign: "left",
-  width: "100%",
-  "& svg": {
-    height: "24px",
-    transition: "transform 200ms ease",
-    width: "24px",
-  },
-});
-const optionPanelStyle = css({
-  background: "var(--color-gray-900)",
-  border: "1px solid var(--color-gray-700)",
-  borderRadius: "24px",
-  boxShadow: "0 16px 42px rgba(0,0,0,.45)",
-  color: "white",
-  maxWidth: "calc(100vw - 32px)",
-  minWidth: "min(280px, calc(100vw - 32px))",
-  overflow: "hidden",
-  padding: 0,
-  "&:popover-open": {
-    display: "flex",
-    flexDirection: "column",
-  },
-  "@supports (position-area: block-end)": {
-    inset: "auto",
-    marginBlock: "8px",
-    marginInline: 0,
-    minWidth: "anchor-size(width)",
-    positionArea: "block-end span-inline-end",
-    positionTryFallbacks: "flip-block",
-  },
-  "& > a, & > button": {
-    alignItems: "center",
-    background: "transparent",
-    border: 0,
-    color: "white",
-    display: "flex",
-    fontSize: "1.25rem",
-    fontWeight: 400,
-    justifyContent: "space-between",
-    lineHeight: "1.75rem",
-    minHeight: "52px",
-    padding: "20px",
-    textAlign: "left",
-    textDecoration: "none",
-    width: "100%",
-  },
-  "@media (hover: hover)": {
-    "& > a:hover, & > button:hover": {
-      background: "rgba(255,255,255,.08)",
-      color: "white",
-    },
-  },
-  "& > button:disabled": {
-    color: "rgba(255,255,255,.3)",
-    cursor: "not-allowed",
-  },
-  "& svg": { height: "20px", width: "20px" },
-});
-const buyActionsStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "10px",
-  minWidth: 0,
-  "@media (min-width: 1400px)": { display: "contents" },
-});
-const buyActionsOnlyStyle = css({
-  "@media (min-width: 1400px)": { "& form": { gridColumn: "1 / -1" } },
-});
-const addFormStyle = css({
-  '& button[name="add-to-cart"]': {
-    alignItems: "center",
-    background: "white",
-    border: 0,
-    borderRadius: "54px",
-    color: "black",
-    display: "flex",
-    fontSize: "1.25rem",
-    fontWeight: 600,
-    height: "64px",
-    justifyContent: "center",
-    minHeight: "64px",
-    overflow: "hidden",
-    padding: 0,
-    position: "relative",
-    whiteSpace: "nowrap",
-    width: "100%",
-  },
-  "@media (min-width: 1400px)": {
-    '& button[name="add-to-cart"]': { height: "66px", minHeight: "66px" },
-  },
-  '& button[name="add-to-cart"]:disabled': {
-    background: "rgba(255,255,255,.2)",
-    color: "rgba(255,255,255,.8)",
-    cursor: "not-allowed",
-  },
-});
-const addPendingStyle = css({
-  '& button[name="add-to-cart"], & button[name="add-to-cart"]:disabled': {
-    background: "var(--color-green-brand)",
-    color: "var(--color-white)",
-    cursor: "default",
-    transition: "background-color 300ms ease, color 300ms ease",
-  },
-  '& button[name="add-to-cart"] svg': {
-    animation: "add-to-cart-check 400ms var(--ease-snap) 200ms both",
-    display: "block",
-    flex: "none",
-    height: "32px",
-    width: "32px",
-  },
-  "@media (prefers-reduced-motion: reduce)": {
-    '& button[name="add-to-cart"] svg': {
-      animation: "none",
-      transform: "none",
-    },
-  },
-});
-const errorStyle = css({
-  color: "var(--color-red-brand)",
-  gridColumn: "1 / -1",
-  "& p": { margin: "8px 0 0" },
-});
-const descriptionStyle = css({
-  fontSize: ".75rem",
-  lineHeight: "16px",
-  margin: 0,
-  maxWidth: "60ch",
-  textWrap: "pretty",
-  whiteSpace: "pre-wrap",
-  "@media (min-width: 1400px)": { fontSize: "1rem", lineHeight: 1.4 },
-});
-const technicalStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "24px",
-  "& > h2": { fontSize: ".875rem", lineHeight: "20px", margin: 0 },
-  "@media (min-width: 1400px)": {
-    gap: "36px",
-    "& > h2": { fontSize: "1rem", lineHeight: 1.4 },
-  },
-});
