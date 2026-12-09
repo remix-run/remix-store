@@ -20,7 +20,6 @@ const remixBlocksLoader: ModuleLoader = (url, context, nextLoad) => {
   let compiled = compileRemixBlocks(result.source, {
     filename: filename.replace(/\.[tj]sx$/, ".js"),
     target: "client",
-    runtimeImport: "remix/component/block-runtime",
   });
   return compiled.changed ? { ...result, source: compiled.code } : result;
 };

@@ -20,10 +20,6 @@ function remixBlocks(): Plugin {
       let result = compileRemixBlocks(code, {
         filename,
         target,
-        runtimeImport:
-          target === "server"
-            ? "remix/component/ssr-runtime"
-            : "remix/component/block-runtime",
       });
       return result.changed ? { code: result.code, map: null } : null;
     },

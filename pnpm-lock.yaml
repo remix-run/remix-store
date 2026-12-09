@@ -18,12 +18,12 @@ importers:
         specifier: 2026.10.4
         version: 2026.10.4(@typescript/typescript6@6.0.2)(graphql@16.14.2)(react@19.2.8)(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))
       remix:
-        specifier: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-        version: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1)
+        specifier: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+        version: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1)
     devDependencies:
       '@pitlane/vite-plugin-remix':
         specifier: 0.9.1
-        version: 0.9.1(remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1))(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))
+        version: 0.9.1(remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1))(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))
       '@shopify/cli':
         specifier: 5.0.1
         version: 5.0.1
@@ -1488,37 +1488,37 @@ packages:
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
 
-  '@remix-run/assert@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assert-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-gfjl9qVq9atsLzngCMXAXZYiHRmCq0Sh5fg+kEkQQ2KGl9Wfts0k6y5CdxK/FeC/ijB/NWxN+ditrpfw9EHe7Q==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assert-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/assert@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assert-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-gfjl9qVq9atsLzngCMXAXZYiHRmCq0Sh5fg+kEkQQ2KGl9Wfts0k6y5CdxK/FeC/ijB/NWxN+ditrpfw9EHe7Q==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assert-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.0
 
-  '@remix-run/assets@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-yppFkwT19W0glOpJcpMYx9BmlVSxR79m7O90PEhnr557BfXu2JRgWkJz8C+XWLOvLzmB5+LJMjww1oB5KjTEzg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/assets@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-l4Br2CLmP9Gn/v4keq9iYdEzo1+xZ6yu54tbZik6zAB/szjNfB4iyznHmTqvx/UL7hnXNG++CYb/5q4SOzbTtA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/async-context-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/async-context-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-NVQvRzSRDd20FdPPJeMjYN1JqA6sS4hD2rxf7So4X6+l+XhKrPJGMRadp4OkUTWnDQvVy0VOjNZrgdHxINQqDw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/async-context-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/async-context-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/async-context-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-2nwhDylXu1uAYWKR+EqpQHFtoQypnQFQTtzjRA/0DOk+PPeRiG8zMNHz+rNE1wOYBJDJDAmtFv24t0Uq9LZy0w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/async-context-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
-  '@remix-run/auth-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-10+X+vd6S8FEGLq5YOcx2AvCspC4+QRRTVBBON/F5Ga75fHZtPr6go0JDzbjFxrK5rnJYbyJCYJ+WDemjdpESw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/auth-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-HPb2BrHF4mEtuep7QCBP+fu3Ra0iCZYSWluuVXnW/nD1PvAJ/9dWVDIBblXJ9hdevCX/rwTZeAyfVbAGlRiRQw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.3
 
-  '@remix-run/auth@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-m7WgZiBAm5Hnr0ioOwvce2e0DBM45xohMMVnKI+XzvoyCbwIdUQbpJ2TYw/GckLURllFwptI6QFtDdO39dz8JQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/auth@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-PTTtcG+jOYEJ1bOEc0IzbYPijqJjf3lJfnAU/fN19tPqRjY2gWU+HVdDTYYgeLH1Gw4QVnIIxDUB3ZGUtxejlw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.3
 
-  '@remix-run/cli@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cli-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-F32OMPQmF7nmAJwDwekQbEyjMPai3vvPFXx8smSAYbc+2L8+tom26nNnQpD/vYMmrhknSwJyKh2sc95wz0jWsQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cli-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/cli@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cli-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-hCGtDWErVuONv76L1NYx+ljImRVlDbZYevQzt/dpSeIM15+UYs5Qvaz+5+UScZG1hPi3rjpD9tj2QU3eRTjpbg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cli-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
     engines: {bun: '>=1.4.3', node: '>=24.3.0'}
 
-  '@remix-run/component-hmr@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-hmr-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-e38HpynFQs7WEosYSFhgaQOfs1maXiQ0f09qdpMEmxwQgphV1d46ginVUq7D5bKSExj50mJppS1xumKCvE3ClQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-hmr-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/component-hmr@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-hmr-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-e38HpynFQs7WEosYSFhgaQOfs1maXiQ0f09qdpMEmxwQgphV1d46ginVUq7D5bKSExj50mJppS1xumKCvE3ClQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-hmr-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.3
 
-  '@remix-run/component@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-tjs0PRcO922Knyt2XoqzLudepmh57sxHesvtjrOdiDTwfFttdENcK8V1y6e+D9pl516dfIYkcn6LORYbQMadOw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/component@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-gGMqNYskAcp+PleaZXVXUh+qZTVH9Ys/GmT+s9Ht+G8BpXrI7wn76dEaIX7bU5ntxfoAv16FkAF7mf+lwHwUPA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.4.0
     peerDependencies:
       oxc-parser: ^0.121.0
@@ -1526,36 +1526,36 @@ packages:
       oxc-parser:
         optional: true
 
-  '@remix-run/compression-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/compression-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-nJOmuWhlCSYTzOSkQQev9V8JTr42kFkZcwmkpvDWAGRfkVdDyKsWN0UVqN7T86r5WzbZCtQooQbodSEfEgAeyg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/compression-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/compression-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/compression-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-9mIJAU5oNXpUs/zn1kWLb7c4hOkcUuoDH6XqNnmjX3B5q3DQmkOICUvE86febntNIEVHizTYKBP5ECRw3+0qDA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/compression-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/cookie@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-7Ubj/mUqCxmy49OFIIDxKLcVtPxrFSP1a8ERGkGSA3mMxB0PSbkjm3d20k/epjywrWm8vNFKtK7UUKIwxFLd4Q==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/cookie@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-v5d/tlbWRtr0eZ+ptlutIMuJNif3jrwvbZaY1aDIXyEl7l6TY4kTmW3ih62YJBfaBkwAG6M9OWfhzdo48TaMag==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/cop-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cop-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-AB07BSGkR27J+G+2J04ZuY9CYBFD2K5jzhgBw+uK4PZXC+O8NcD6DvciCe1M+1oTvg1nU5LAQwtzFPEpMElLzA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cop-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/cop-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cop-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-AwHoVDoIZZE93MEcAAts6b7QAunnKsd/o9uSm+H3EuyT/6NrdcsGn6pI/raNnQUMjGNb45c3MxiqNn/Da9NmkA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cop-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
-  '@remix-run/cors-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cors-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-dpUYYy4SGmRXWFMlttXzTc6vwJalEsLREFLWqH1z3N1ppnTTgwejHmTea8rzMmIQc9ECON27cKABZv6NAwFYjg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cors-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/cors-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cors-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-L/Ty1cYfu42QwmFWH+Jr2ORjLkjfHFO80zhXQqkYSQ6EMvheSTqFI/dXGDPDUmeRvamqwWcUXBF0Ub4zENdD7A==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cors-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/csp-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-GJIAYGzUuMQbzAh9HTubxU9WdVmIwIQUYvtHnETLwXg4ED/FjXhWKYTgmDCkqRgJyji4t382KvYon8ne+VBLow==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/csp-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-QzvCv8dCRO5YixyIlQdXSO5G/oq5TRxNs9v+0KiKc5BtaJhzGTnDsTGTJi+UpekNk38NodNC61uzwNfu4hMSmg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
-  '@remix-run/csrf-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csrf-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-rSHtlmh492DqXfTG7AllYX1V9GK48j09V6BbgtZawSE5IkLrxFydP+IJ9Emisbc+KkyPOfnY3S/XsBX4osox/w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csrf-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/csrf-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csrf-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-ar39SYx20jCSVNa7qwdPl4c0alCxEHR1VPZtsFvcpOEobkRiK4BsbdA0M55akB75dfqI+YvtdrNuHUi42om12g==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csrf-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.3
 
-  '@remix-run/data-schema@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-schema-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-+rXyxaaQiU+/n/+v90Xo5hcgsraqptirmSyPuNQv9kvHd/uBVqMu1yM+hphJnMxOCHSfFRVcwKaGsEKXv14m1Q==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-schema-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/data-schema@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-schema-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-+rXyxaaQiU+/n/+v90Xo5hcgsraqptirmSyPuNQv9kvHd/uBVqMu1yM+hphJnMxOCHSfFRVcwKaGsEKXv14m1Q==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-schema-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
-  '@remix-run/data-table-mysql@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-B3tTf5eBDVqtYMWdfjk7qF6gBkS6gEJXCPQmRDjxaW1VvKGWpgUhCIN7bQe3bLAQEVotybI356yO9MLUcRM8DA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/data-table-mysql@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-/p4zKw/dIBkov3ANbqNgX/PjEnrr+ddghjYdCHkioXSFE/yDIpnbRbuPoan9vOazwsnw38tOaOOT2FZgA4gdQQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.1
     peerDependencies:
       mysql2: ^3.15.3
@@ -1563,8 +1563,8 @@ packages:
       mysql2:
         optional: true
 
-  '@remix-run/data-table-postgres@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-U8BG81f856N998U8Evp387S7Qb8K6hBkMDfNArH8zAtqLpzU1eUjjEWIaPf+3HVyLnQSlJd19yj32mARbC1U7A==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/data-table-postgres@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-f2cTWKEFrXISgaLZolgam66B7ZjYy29UJ8tBlP7Pleb2BvO0yfO3mJRC8DAbSn/Acg4NO4AfIRHHAtwXgAnRhA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
     peerDependencies:
       pg: ^8.16.3
@@ -1572,113 +1572,113 @@ packages:
       pg:
         optional: true
 
-  '@remix-run/data-table-sqlite@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-Jj5rb0uDaCPPglMT7YLbcf3GglcFLGgu6xEvAAL27+oZi6Rlr1hq3v2U7OkQLqAcpXK94jle9PKgaGYiEvtRQw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/data-table-sqlite@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-Sh9y8RSuQzt0SpmAcq0j6dHioX1ID2Jn25yAss/0mAmKQonjYkJGr5FldHsAMhusHEPR06b5LtWVT2oYfDf7DA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.1
 
-  '@remix-run/data-table@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-g1mQECueTD5/vizdiyo0ZJ2ntTj3BkuXd+C5aZ5xYYRBoYo/HaVaQG1ngrJIZ1RwYkcSLuk4F74V8CslKkPLdw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/data-table@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-g1mQECueTD5/vizdiyo0ZJ2ntTj3BkuXd+C5aZ5xYYRBoYo/HaVaQG1ngrJIZ1RwYkcSLuk4F74V8CslKkPLdw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.2.0
 
-  '@remix-run/fetch-proxy@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-proxy-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-x1MyA7Mw185jPf0MNEDtGFQbB82WNu5ZQE87UeNxxSsogWKCKxGLiwtBNpCUMtv8C9FwDHuw+umEnmvvmKvsTA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-proxy-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/fetch-proxy@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-proxy-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-bcMlOn7iBrzrzPRAU1Y6o74JHzrgXH7bEQUlXji3ZAPpfwHeYTDVh5bGM7ZdnJD7o7zfDl5zEnf6fBQ/rk2wnQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-proxy-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/fetch-router@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-oQQe/+wYjHQclI+dzWtDn1Z2tCtmJn7/d2o0UH3gwUHUZdIgwbRdRH5FuhIJi7Ot+9A9O5xR0GyjE4UVQJlOaw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/fetch-router@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-OCPrzF8FddGvBaZgZLnMyquiUz8nTHgnhm7C4Q9nK2+wOQiSsg4mSNh5qDQ9gPmlA3Tbk1M1LG8VlKAk0nARkg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.0
 
-  '@remix-run/file-storage-s3@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-s3-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-z5hB2n79ivYX9Edivw2TjcwowmVjRf3gCsYJ9uP2d++nT83Vs73ioyQbZQAeB5bCHxao/F9AZSHq2DR0DFReeA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-s3-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/file-storage-s3@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-s3-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-Qf3vu9ZlogJJsvYIa7Q9De78Vy7e1Nv2K6FLLysN2D7wOfcdd4Q7Q51MwHCpdUka2uZELwm75d5RXcPzXhpEHg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-s3-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.2
 
-  '@remix-run/file-storage@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-mKEMS7tInCCb/k0MGC8tFuSePw2Io7M4eDPMgPrsS/oZ0nfjEk1fG2a187lsOzOHjRrsIG7GDAzBv57mp+lFxA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/file-storage@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-G7i40QWPE5GAh+7WJfTTTQA01V/INVlkKZDBgFL9dqIDs2BitkjY94x7HrCtC5fA7BiuN/s+YIjgLxx/1UAqLQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
-  '@remix-run/form-data-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-SQFQHf2GJAaFhK5RGtdVky4GNhwFKmb7j9mHTV7l+3pNY8sq9KIH5+9MPZIXCzQhFeJaqtQt0qycJ179mrX60g==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/form-data-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-zIEarJSsI0+es1MC25fJtJ+++dWwtXjBGzY3xkL2JyXuTEt/0dp8eMniZeEbdvCxFYSjSz2z+pOE4oI2cl6flg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.3
 
-  '@remix-run/form-data-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-+ducufe/jMXEQRYSH0/oWJ1SOhAyMqadrumXFLLt/UzemgByYadEaP6Og2D4EUZPN1QRlls1bKRPFhBnXNYiyQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/form-data-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-WIBJ29GgdOrnZln/oAg/VHrck6NJOd3TrPwtp9GlQIVF31Rptvf6qD6PFJxfhNT6aEnLA09y5SgFzbd2aNh5xw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.3
 
-  '@remix-run/fs@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-tOKh02CJ6H6jf+VTGHOYEy5qp3a2G/Gxp8/l6AaANRNtMcRBrvF1yfH5P08TJ7S8kFxqdIEzDuTM3Sl/yKBlPw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/fs@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-uCM9BWxDQKbLOIO/FCv8nyCpsADaUayQdVKdeeoXj+cIX8AkBGgFKfnN3lwHk9f2u2qkbyweaGh04D9LxkWulQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.1
 
-  '@remix-run/headers@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-ZBRBUQ0n7aXW+wP0ZQQwxUPBCRnrtYsNXWXC4kmrSnVfFYOZ9mjODR8ZR7vaMmtcUf1ub6inZhMUlh3Xbz/pLA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/headers@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-ZBRBUQ0n7aXW+wP0ZQQwxUPBCRnrtYsNXWXC4kmrSnVfFYOZ9mjODR8ZR7vaMmtcUf1ub6inZhMUlh3Xbz/pLA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.2
 
-  '@remix-run/html-template@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-uZAFuRxz2sh09DuxGkB4f2go+XfJLkeFvn+8Z7NovqTQ0UV9PUoDEMJc9WQ9TbtK5L4+oHxvDaFp5k1ULIgDpQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/html-template@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-uZAFuRxz2sh09DuxGkB4f2go+XfJLkeFvn+8Z7NovqTQ0UV9PUoDEMJc9WQ9TbtK5L4+oHxvDaFp5k1ULIgDpQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.0
 
-  '@remix-run/lazy-file@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-R7tfAgIftf3oz7Te58gl7Sm2NiKF1ntJ1yoI1d2bOvuGk0RKa2BdvqNALueqtl8EdoVdv9lgjXXl+J9F38N21g==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/lazy-file@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-xG2QQCXJP6FsXTtL0OV4Z9zMOs+sQGwKu+fMSdcQABpTxmbhMQF+FZB9tVzkcX1uA9v1Ns8fSdLvPXPSdK1Xng==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 5.0.9
 
-  '@remix-run/logger-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/logger-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-iA1Cjhu4yxQ3Ma5dbatvvf2RX3bbHWWjO4TCsH8JrZU8KWXN8+7Foeoazep5D6ArrtlQ5za+qfVk3+H36uAU5A==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/logger-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/logger-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/logger-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-SGWqbjycV4p0MWkFKzx0cyIr7X60TrpQJbnzWV3dbaQ3EWwxowwRMk38bABv3/Y1q/NnloCS13Rvamf72EVXsw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/logger-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
-  '@remix-run/method-override-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/method-override-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-NSfS4UNQGTow/7cZRzVwjo4La5kZMf3cZ5/jWJ3RogCsv4uJspx0/F9b2bS5sy9B5Z5nFBCog8aCg8RuQW+EWA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/method-override-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/method-override-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/method-override-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-UuiQ+9xhNtbcJPfHvA84TGeiHaJJvPSkcf5vAuuarVHb0A4SmKWdr5qDwx+2Eg+tU0dYtx1dZDE3kwqe3+DzrQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/method-override-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
-  '@remix-run/mime@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-TbE0l+/zBdh1hgwO02M+nF2NfwyQYH6nVNeqW0z8QAnPhbpvqCkEtpMqUtdLWgAE2nKrwgOsNLiptEU0W6fNFg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/mime@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-TbE0l+/zBdh1hgwO02M+nF2NfwyQYH6nVNeqW0z8QAnPhbpvqCkEtpMqUtdLWgAE2nKrwgOsNLiptEU0W6fNFg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.1
 
-  '@remix-run/multipart-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-JI72fH7PlKQ7/iVvCtMNGHf8pmOVjN7SMubqHgbowaiXGs3dFWQ75HlG6rN7v329mLlkVNAbyKFAXSL/xpglSw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/multipart-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-xdl2JNWt0Z9V5T0AhSFjaiQ8i3TnaK16zVYfjVCSwhFnx83yB7mkJrJbC7awk7Px+qIJ1x9drQl7WBAK4QXVJg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.3
     engines: {bun: '>=1.4.3'}
 
-  '@remix-run/multiple-import-maps-polyfill@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multiple-import-maps-polyfill-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-Oak4UuOgZUQar5cYlZUKhu06XCk+w1fNjyHRWc+xTu835QVSmmtLDVB3kSljm67owAqhXm9r3XXcOQTqgZxWhw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multiple-import-maps-polyfill-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/multiple-import-maps-polyfill@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multiple-import-maps-polyfill-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-Oak4UuOgZUQar5cYlZUKhu06XCk+w1fNjyHRWc+xTu835QVSmmtLDVB3kSljm67owAqhXm9r3XXcOQTqgZxWhw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multiple-import-maps-polyfill-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
   '@remix-run/node-fetch-server@1.0.0':
     resolution: {integrity: sha512-M/zI70dmLQdIae+mG95XecvoI3uw0o/ZwflsMAFtaQA/MceznyKaT8aSPvvGVK6yRufzQrY++Ohwei7EhyY3qw==}
 
-  '@remix-run/node-fetch-server@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-fetch-server-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-pCX1dSdxN6oI9hBAlevzMrAv2Xs0YYNoLvaLYLOVMMtBxymPlS5rXMWbiTIG92szyly1Iep9HxdQx3qPYI69VA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-fetch-server-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/node-fetch-server@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-fetch-server-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-pCX1dSdxN6oI9hBAlevzMrAv2Xs0YYNoLvaLYLOVMMtBxymPlS5rXMWbiTIG92szyly1Iep9HxdQx3qPYI69VA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-fetch-server-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.0
 
-  '@remix-run/node-hmr@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-hmr-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-Evwtxo8F9vQFK+Z84k1yJ+Ux9l9y8w/ow24yE9En7u41ySynrlRHN9XrEeqdvIIvDRpRGthvZvd0w3Sybi6/PQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-hmr-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/node-hmr@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-hmr-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-ahmJG2BaFf8US80V045GQ0SOSsXB5iekbW5B3ZayNeNgjZkpAP0CdS6V62GaJRJp+Tro2Jhdu/7iOp/tyUATzw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-hmr-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.2
 
-  '@remix-run/node-tsx@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-0quco2j6nfP6+feO6niJGpO6QBT/YftBOiJbJMM8mG3VMeD23y2tiMGX+kTk8/u8gdru954uItcO1NO5B8ez4w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/node-tsx@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-0quco2j6nfP6+feO6niJGpO6QBT/YftBOiJbJMM8mG3VMeD23y2tiMGX+kTk8/u8gdru954uItcO1NO5B8ez4w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.1
     engines: {node: '>=24.3.0'}
 
-  '@remix-run/render-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-qIHRkripoRHV2u3W3VwA/ULM74jTBOtKOqdZVDiMTnH6HxAbya1jEkie5WlNPBDpL9s9bjpJ/Rg8NKbd5gWJMQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/render-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-XXt+WxVMZXHbgBQrM+dlTvi2urgL2TX3RisSQZLw772FEFQl2gD6zSpIX//vT5uwREOZtM+7Ct3+wA2ZOSzrrw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.2
 
-  '@remix-run/response@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-phAQu9Vn7wjfSckdHZb0sv9RCIyNsXvdKPe80AUxGTFwZal/AEyOGm5duc9tuiK6LJWkAGEX3aBQ/v7F3t6fSA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/response@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-PG3NPjNAIKw+d0QS/KiwgMP5AVmlYVpzbLKPn7vM2qwXPvCTRA3pSA9xqyuEOkBatQwCstoq/fmHqq0Mg1pEoQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/route-pattern@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-SPGwWtSOzTPIerrgBSe2+PuyeCwLk2r+FxvDNhON0xI2RVV5lfyypPyLlOGyUKImmKZjeU4gXNJpfXQ+RFxWyA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/route-pattern@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-SPGwWtSOzTPIerrgBSe2+PuyeCwLk2r+FxvDNhON0xI2RVV5lfyypPyLlOGyUKImmKZjeU4gXNJpfXQ+RFxWyA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.1.0
 
-  '@remix-run/session-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-xRl6NZDjX+Qgmj99Pu6FHns31Fm/YkRJHa47rTEsZc2VDT5ThomLTUPKS0unxMY++5Gk93jL2mTMBW5vvial1w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/session-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-6EFO94ZDWj/oqYBjBoXGLCHKcG0uuhUWVlHBeBUW/CSTj9h0OMbHnPq2qrfS3JhZOeEz1rtsuFs+b02oJseqTA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/session-storage-memcache@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-memcache-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-SkZ+UZSdv303pYNloSpe1nHftL85M4gjrL3OFTN1g6aD/nt4aF4c8iKG8BDfnKLvivD1xyCEW+NpiXaUS2Qlsg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-memcache-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/session-storage-memcache@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-memcache-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-8GZNnaxhi+1thT05L2sGQKqt3CZ+okoAcjLOt47spTxtqiF0ga5oR3H3KlYE3CU8/R0oXqHleD/rhKclKnND2g==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-memcache-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.1
 
-  '@remix-run/session-storage-redis@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-redis-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-p53wXm7C73KIyOhKmD+WEwvW9Oml+NRy+6D4EJZiQlU656RTktOtBlPSMQMDIV6CSowiNqv1N8uoVQ/viniwWg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-redis-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/session-storage-redis@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-redis-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-xUfcSBEUhSHYNuL+Tq/GG8IocxYESzMYlKlUuGlNyskJkrTBP1TswZ7N1q6fPK8mx0VGSCECduRcPFVwPar3ig==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-redis-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.1
     peerDependencies:
       redis: ^5.10.0
@@ -1686,28 +1686,28 @@ packages:
       redis:
         optional: true
 
-  '@remix-run/session@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-yeAz1DXs4necVI8awLcYRnT2ycjBJBU59aj9Y8zYdH3TDo9ZXMNBhs1rFulcNKJgfQyUhpJRY6gajYYMUacLXg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/session@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-yeAz1DXs4necVI8awLcYRnT2ycjBJBU59aj9Y8zYdH3TDo9ZXMNBhs1rFulcNKJgfQyUhpJRY6gajYYMUacLXg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.1
 
-  '@remix-run/spa@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/spa-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-80l7KTDWHOV32m8QhJTqtQ+4cvC9C2DD1tVBT+TqFDQbJp9KkFLSHRkUQGYhE6d3XlBiQpIbutEL5+wvfnA7rQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/spa-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/spa@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/spa-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-m9CK+fDPPJ0jc2YBWT1IBz1d2i/2eulPqMwESuR6kLdk3wmPGx/4HliHnQlDl/YHu6ygcjPLEfUqgG4/hvMADA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/spa-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/static-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/static-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-47FEb48ET3iE37Ki1AeMo5sIuueWxHhZu7Pos38WrDV/3TleXpkkRORcCPVI1ZD5SQc95/89la7CF1efBsegqw==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/static-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/static-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/static-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-z7xwaup9VTIP3M2DPmFCKFf7fD6aqwYbuKccjD53Fvg2prhw+e1mxZeFSlfULRz9n3mfND/EieTvubZRFDNk9w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/static-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.4
 
-  '@remix-run/tar-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/tar-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-lbNID+h/DXMZiibqQFH1QB+zbQH59syUjvpQQnzX4VSbNKp5JPJgiQ+Oc1cTTiKG3q6QSovQI07AaQKPz7xWtg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/tar-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/tar-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/tar-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-lbNID+h/DXMZiibqQFH1QB+zbQH59syUjvpQQnzX4VSbNKp5JPJgiQ+Oc1cTTiKG3q6QSovQI07AaQKPz7xWtg==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/tar-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.1
 
-  '@remix-run/terminal@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-gs7ZQGBfniI8xfQGs6e4k5Tmvjmo8Sh+Ze6cHaMT9J64kiQfypuNCfea6WvLBwm1SBCePgbYZ25+h6QIjosy9w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/terminal@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-gs7ZQGBfniI8xfQGs6e4k5Tmvjmo8Sh+Ze6cHaMT9J64kiQfypuNCfea6WvLBwm1SBCePgbYZ25+h6QIjosy9w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.0.0
 
-  '@remix-run/test@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
-    resolution: {integrity: sha512-DgT1R7p0SgsyG9iD7BTi5mht8iY4qECcz4LRXnaGwpSfmvybbiaf4r4U5HnjfJZ+SNnHeH4MxcQ393MghfRX2w==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  '@remix-run/test@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
+    resolution: {integrity: sha512-yjNdL4KllEvb2H+CJAX0xrAw9I6BjSauIcgFPGC8a6fJD2gMfGzKPjTFvl1NVK0DK5MBIDOqodOGHT7tehHSsQ==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 1.2.1
     engines: {bun: '>=1.4.3', node: '>=24.3.0'}
     peerDependencies:
@@ -2535,8 +2535,8 @@ packages:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
 
-  remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz:
-    resolution: {integrity: sha512-b0Kl3z+t1F0jbn5X17OU7P8X0xssJ7NqOsLqK0u4dAg/WoiPDp+HACwiMcnqp0uiGjFYJWXHI5J4zGkkKbIifA==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz}
+  remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz:
+    resolution: {integrity: sha512-XPW9IYbNoOhxtRiuslBRersPFwNtxrPOyF1n7Pafqs/tFFKe1YQqHG9zxLc+BbljYgN+Ed8rBQISwszOP7jq3Q==, tarball: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz}
     version: 3.4.0
     engines: {bun: '>=1.4.3', node: '>=24.3.0'}
     hasBin: true
@@ -3606,22 +3606,22 @@ snapshots:
     optionalDependencies:
       vite: 8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0)
 
-  '@pitlane/crawler@0.3.1(remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1))':
+  '@pitlane/crawler@0.3.1(remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1))':
     dependencies:
-      remix: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1)
+      remix: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1)
 
   '@pitlane/vite-plugin-fetch-server@0.1.1(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))':
     dependencies:
       '@remix-run/node-fetch-server': 1.0.0
       vite: 8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0)
 
-  '@pitlane/vite-plugin-remix@0.9.1(remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1))(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))':
+  '@pitlane/vite-plugin-remix@0.9.1(remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1))(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))':
     dependencies:
       '@pitlane/assets': 0.2.1(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))
-      '@pitlane/crawler': 0.3.1(remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1))
+      '@pitlane/crawler': 0.3.1(remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1))
       '@pitlane/vite-plugin-fetch-server': 0.1.1(vite@8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0))
       magic-string: 0.30.21
-      remix: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1)
+      remix: https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1)
       vite: 8.3.6(@types/node@24.19.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.1)(yaml@2.9.0)
 
   '@poppinss/colors@4.1.6':
@@ -3636,14 +3636,14 @@ snapshots:
 
   '@poppinss/exception@1.2.3': {}
 
-  '@remix-run/assert@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assert-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/assert@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assert-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/assets@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)':
+  '@remix-run/assets@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)':
     dependencies:
       '@oxc-project/runtime': 0.121.0
-      '@remix-run/file-storage': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/file-storage': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
       chokidar: 5.0.0
       es-module-lexer: 2.3.2
       get-tsconfig: 4.14.3
@@ -3659,29 +3659,29 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@remix-run/async-context-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/async-context-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/async-context-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/async-context-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/auth-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/auth-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/auth@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/auth@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/cli@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cli-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)':
+  '@remix-run/cli@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cli-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)':
     dependencies:
-      '@remix-run/assets': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
-      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/data-table-mysql': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/data-table-postgres': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/data-table-sqlite': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/test': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)
+      '@remix-run/assets': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
+      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/data-table-mysql': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/data-table-postgres': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/data-table-sqlite': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/test': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)
       jsonc-parser: 3.3.1
       semver: 7.8.5
     transitivePeerDependencies:
@@ -3691,7 +3691,7 @@ snapshots:
       - pg
       - playwright
 
-  '@remix-run/component-hmr@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-hmr-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)':
+  '@remix-run/component-hmr@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-hmr-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.73.0
       magic-string: 0.30.21
@@ -3701,127 +3701,127 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@remix-run/component@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-e306bcd79441446950f8609f0699645ccba68ea4.tgz(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))':
+  '@remix-run/component@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))':
     dependencies:
       '@types/dom-navigation': 1.0.7
     optionalDependencies:
       oxc-parser: 0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
 
-  '@remix-run/compression-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/compression-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/compression-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/compression-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/response': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/response': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/cookie@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/cookie@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/cop-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cop-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/cop-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cop-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/cors-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cors-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/cors-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cors-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/csp-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/csp-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/csrf-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csrf-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/csrf-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csrf-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/data-schema@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-schema-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/data-schema@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-schema-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
       '@standard-schema/spec': 1.1.0
 
-  '@remix-run/data-table-mysql@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/data-table-mysql@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/data-table-postgres@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/data-table-postgres@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/data-table-sqlite@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/data-table-sqlite@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/data-table@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/data-table@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/fetch-proxy@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-proxy-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/fetch-proxy@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-proxy-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/fetch-router@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/fetch-router@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/route-pattern': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/route-pattern': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/file-storage-s3@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-s3-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/file-storage-s3@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-s3-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/file-storage': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/file-storage': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
       aws4fetch: 1.0.20
 
-  '@remix-run/file-storage@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/file-storage@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fs': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/lazy-file': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fs': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/lazy-file': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/form-data-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/form-data-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/form-data-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/form-data-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/form-data-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/form-data-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/multipart-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/multipart-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/fs@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/fs@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/lazy-file': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/lazy-file': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/headers@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/headers@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/html-template@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/html-template@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/lazy-file@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/lazy-file@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/logger-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/logger-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/logger-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/logger-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/method-override-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/method-override-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/method-override-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/method-override-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/mime@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/mime@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/multipart-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/multipart-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/multiple-import-maps-polyfill@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multiple-import-maps-polyfill-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/multiple-import-maps-polyfill@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multiple-import-maps-polyfill-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
       es-module-lexer: 2.3.2
 
   '@remix-run/node-fetch-server@1.0.0': {}
 
-  '@remix-run/node-fetch-server@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-fetch-server-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/node-fetch-server@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-fetch-server-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/node-hmr@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-hmr-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)':
+  '@remix-run/node-hmr@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-hmr-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)':
     dependencies:
-      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
       chokidar: 5.0.0
       oxc-parser: 0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
       source-map-js: 1.2.2
@@ -3829,7 +3829,7 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@remix-run/node-tsx@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)':
+  '@remix-run/node-tsx@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)':
     dependencies:
       get-tsconfig: 4.14.3
       oxc-transform: 0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
@@ -3837,67 +3837,67 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@remix-run/render-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))':
+  '@remix-run/render-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))':
     dependencies:
-      '@remix-run/assets': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
-      '@remix-run/component': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-e306bcd79441446950f8609f0699645ccba68ea4.tgz(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
-      '@remix-run/csp-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/assets': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
+      '@remix-run/component': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
+      '@remix-run/csp-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - oxc-parser
 
-  '@remix-run/response@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/response@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/html-template': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/html-template': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/route-pattern@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/route-pattern@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/session-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/session-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/cookie': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/cookie': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/session-storage-memcache@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-memcache-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/session-storage-memcache@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-memcache-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/session-storage-redis@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-redis-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/session-storage-redis@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-redis-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/session@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/session@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/spa@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/spa-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))':
+  '@remix-run/spa@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/spa-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))':
     dependencies:
-      '@remix-run/component': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-e306bcd79441446950f8609f0699645ccba68ea4.tgz(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/render-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
+      '@remix-run/component': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/render-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
       - oxc-parser
 
-  '@remix-run/static-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/static-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz':
+  '@remix-run/static-middleware@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/static-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz':
     dependencies:
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/fs': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/html-template': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/response': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/fs': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/html-template': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/response': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
 
-  '@remix-run/tar-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/tar-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/tar-parser@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/tar-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/terminal@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-e306bcd79441446950f8609f0699645ccba68ea4.tgz': {}
+  '@remix-run/terminal@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz': {}
 
-  '@remix-run/test@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)':
+  '@remix-run/test@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)':
     dependencies:
-      '@remix-run/node-tsx': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
-      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-e306bcd79441446950f8609f0699645ccba68ea4.tgz
+      '@remix-run/node-tsx': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
+      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
       es-module-lexer: 2.3.2
       esbuild: 0.27.7
       get-tsconfig: 4.14.3
@@ -4735,57 +4735,57 @@ snapshots:
 
   readdirp@5.1.1: {}
 
-  remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1):
+  remix@https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))(playwright@1.64.1):
     dependencies:
-      '@remix-run/assert': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assert-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/assets': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
-      '@remix-run/async-context-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/async-context-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/auth': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/auth-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/cli': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cli-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)
-      '@remix-run/component': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-e306bcd79441446950f8609f0699645ccba68ea4.tgz(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
-      '@remix-run/component-hmr': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-hmr-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
-      '@remix-run/compression-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/compression-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/cookie': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/cop-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cop-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/cors-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cors-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/csp-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/csrf-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csrf-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/data-schema': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-schema-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/data-table-mysql': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/data-table-postgres': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/data-table-sqlite': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/fetch-proxy': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-proxy-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/file-storage': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/file-storage-s3': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-s3-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/form-data-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/form-data-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/fs': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/html-template': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/lazy-file': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/logger-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/logger-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/method-override-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/method-override-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/multipart-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/multiple-import-maps-polyfill': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multiple-import-maps-polyfill-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/node-fetch-server': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-fetch-server-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/node-hmr': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-hmr-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
-      '@remix-run/node-tsx': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
-      '@remix-run/render-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
-      '@remix-run/response': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/route-pattern': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/session-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/session-storage-memcache': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-memcache-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/session-storage-redis': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-redis-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/spa': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/spa-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
-      '@remix-run/static-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/static-middleware-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/tar-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/tar-parser-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-e306bcd79441446950f8609f0699645ccba68ea4.tgz
-      '@remix-run/test': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-e306bcd79441446950f8609f0699645ccba68ea4.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)
+      '@remix-run/assert': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assert-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/assets': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/assets-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
+      '@remix-run/async-context-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/async-context-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/auth': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/auth-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/auth-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/cli': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cli-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)
+      '@remix-run/component': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
+      '@remix-run/component-hmr': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/component-hmr-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
+      '@remix-run/compression-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/compression-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/cookie': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cookie-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/cop-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cop-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/cors-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/cors-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/csp-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csp-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/csrf-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/csrf-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/data-schema': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-schema-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/data-table': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/data-table-mysql': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-mysql-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/data-table-postgres': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-postgres-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/data-table-sqlite': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/data-table-sqlite-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/fetch-proxy': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-proxy-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/fetch-router': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fetch-router-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/file-storage': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/file-storage-s3': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/file-storage-s3-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/form-data-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/form-data-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/form-data-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/fs': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/fs-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/headers': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/headers-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/html-template': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/html-template-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/lazy-file': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/lazy-file-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/logger-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/logger-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/method-override-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/method-override-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/mime': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/mime-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/multipart-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multipart-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/multiple-import-maps-polyfill': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/multiple-import-maps-polyfill-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/node-fetch-server': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-fetch-server-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/node-hmr': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-hmr-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
+      '@remix-run/node-tsx': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/node-tsx-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
+      '@remix-run/render-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/render-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
+      '@remix-run/response': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/response-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/route-pattern': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/route-pattern-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/session': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/session-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/session-storage-memcache': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-memcache-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/session-storage-redis': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/session-storage-redis-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/spa': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/spa-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(oxc-parser@0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3))
+      '@remix-run/static-middleware': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/static-middleware-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/tar-parser': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/tar-parser-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/terminal': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/terminal-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz
+      '@remix-run/test': https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/test-fa9a28c9287c6e3c298d4227340b76d2751a4af2.tgz(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)(playwright@1.64.1)
     optionalDependencies:
       oxc-parser: 0.121.0(@emnapi/core@2.0.0-alpha.3)(@emnapi/runtime@2.0.0-alpha.3)
       playwright: 1.64.1

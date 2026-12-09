@@ -19,7 +19,6 @@ registerHooks({
     let compiled = compileRemixBlocks(result.source, {
       filename: filename.replace(/\.[tj]sx$/, ".js"),
       target: "server",
-      runtimeImport: "remix/component/ssr-runtime",
     });
     return compiled.changed ? { ...result, source: compiled.code } : result;
   },
