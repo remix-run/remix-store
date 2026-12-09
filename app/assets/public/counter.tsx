@@ -9,7 +9,15 @@ export const Counter = clientEntry(
       <button
         type="button"
         mix={[
-          counterStyle,
+          css({
+            background: "#fff",
+            border: 0,
+            borderRadius: "999px",
+            color: "#000",
+            cursor: "pointer",
+            font: "inherit",
+            padding: "0.75rem 1rem",
+          }),
           on("click", () => {
             count++;
             handle.update();
@@ -21,13 +29,3 @@ export const Counter = clientEntry(
     );
   },
 );
-
-const counterStyle = css({
-  background: "#fff",
-  border: 0,
-  borderRadius: "999px",
-  color: "#000",
-  cursor: "pointer",
-  font: "inherit",
-  padding: "0.75rem 1rem",
-});

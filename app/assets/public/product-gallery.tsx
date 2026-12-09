@@ -23,7 +23,12 @@ export function ProductGallery(handle: Handle<ProductGalleryProps>) {
     let { controls, images, selectedImage } = handle.props;
     let ordered = orderedImages(images, selectedImage);
     return (
-      <div mix={galleryColumnStyle}>
+      <div
+        mix={css({
+          minWidth: 0,
+          "@media (min-width: 810px)": { maxWidth: "1200px", width: "100%" },
+        })}
+      >
         <DesktopGallery images={ordered} />
         <MobileGallery controls={controls} images={ordered} />
       </div>
@@ -46,7 +51,40 @@ function DesktopGallery(handle: Handle<{ images: ImageData[] }>) {
   return () => {
     let { images } = handle.props;
     return (
-      <div mix={[desktopGalleryStyle, fadeImagesOnScroll()]}>
+      <div
+        mix={[
+          css({
+            display: "none",
+            flexDirection: "column",
+            gap: "18px",
+            marginInline: "auto",
+            maxWidth: "1200px",
+            width: "100%",
+            "@media (scripting: enabled)": {
+              "@media (prefers-reduced-motion: no-preference)": {
+                "& > [data-product-image] + [data-product-image]": {
+                  opacity: 0.2,
+                },
+                "@supports ((animation-timeline: view()) and (animation-range: entry))":
+                  {
+                    "& > [data-product-image]": {
+                      animationName: "product-image-scroll-fade",
+                      animationTimingFunction: "linear",
+                      animationFillMode: "both",
+                      animationTimeline: "view(block)",
+                      transition: "none",
+                    },
+                  },
+              },
+            },
+            [`@media ${WIDE_SCREEN}`]: { display: "flex" },
+            "@media (prefers-reduced-motion: reduce)": {
+              "& > [data-product-image]": { opacity: 1 },
+            },
+          }),
+          fadeImagesOnScroll(),
+        ]}
+      >
         {images.length ? (
           images.map((image, index) => (
             <ProductImageFrame
@@ -94,10 +132,29 @@ function MobileGallery(
     }
 
     return (
-      <section aria-label="Product images" mix={mobileGalleryShellStyle}>
+      <section
+        aria-label="Product images"
+        mix={css({
+          marginInline: "-16px",
+          position: "relative",
+          [`@media ${WIDE_SCREEN}`]: { display: "none" },
+        })}
+      >
         <div
           mix={[
-            mobileGalleryStyle,
+            css({
+              display: "flex",
+              overflowX: "auto",
+              overscrollBehaviorX: "contain",
+              scrollSnapType: "x mandatory",
+              scrollbarWidth: "none",
+              "&::-webkit-scrollbar": { display: "none" },
+              "& > div": {
+                flex: "0 0 100%",
+                scrollSnapAlign: "start",
+                width: "100%",
+              },
+            }),
             ref((element, signal) => {
               gallery = element;
               let frame = throttleToAnimationFrame(() => {
@@ -136,7 +193,37 @@ function MobileGallery(
           )}
         </div>
         {controls && images.length > 1 ? (
-          <div mix={galleryControlsStyle}>
+          <div
+            mix={css({
+              alignItems: "center",
+              background: "linear-gradient(0deg, rgba(0,0,0,.45), transparent)",
+              bottom: 0,
+              display: "flex",
+              justifyContent: "space-between",
+              left: 0,
+              padding: "48px 16px 18px",
+              pointerEvents: "none",
+              position: "absolute",
+              right: 0,
+              "& button": {
+                background: "transparent",
+                border: 0,
+                color: "white",
+                padding: 0,
+                pointerEvents: "auto",
+              },
+              "& button:disabled": { opacity: 0.25 },
+              "& svg": { height: "24px", width: "24px" },
+              "& div": { display: "flex", gap: "16px" },
+              "& div button": {
+                background: "rgba(255,255,255,.5)",
+                borderRadius: "999px",
+                height: "8px",
+                width: "8px",
+              },
+              "& div button[aria-current]": { background: "white" },
+            })}
+          >
             <button
               type="button"
               aria-label="Previous image"
@@ -185,7 +272,52 @@ function ProductImageFrame(
       <div
         data-product-image={layout === "desktop" ? imageKey(image) : undefined}
         data-blur-up={blurUp || undefined}
-        mix={[productImageFrameStyle, blurUp ? markLoaded() : undefined]}
+        mix={[
+          css({
+            aspectRatio: "1",
+            backgroundColor: "var(--color-black)",
+            overflow: "hidden",
+            position: "relative",
+            transition: "opacity 180ms ease",
+            "& [data-preview-image]": { display: "none" },
+            "& img:not([data-preview-image])": {
+              height: "100%",
+              objectFit: "contain",
+              position: "relative",
+              width: "100%",
+            },
+            "@media (scripting: enabled)": {
+              "& [data-preview-image]": {
+                display: "block",
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                filter: "blur(20px)",
+                // Scale up so the blur does not reveal transparent edges.
+                transform: "scale(1.1)",
+                opacity: 1,
+                transition: "opacity 750ms ease",
+              },
+              "&[data-blur-up] img:not([data-preview-image])": {
+                filter: "blur(20px)",
+                transition: "filter 750ms ease",
+              },
+              "&[data-loaded] [data-preview-image]": { opacity: 0 },
+              "&[data-loaded] img:not([data-preview-image])": {
+                filter: "blur(0)",
+              },
+            },
+            "@media (min-width: 810px)": { borderRadius: "24px" },
+            "@media (prefers-reduced-motion: reduce)": {
+              transition: "none",
+              "& [data-preview-image]": { transition: "none" },
+              "& img:not([data-preview-image])": { transition: "none" },
+            },
+          }),
+          blurUp ? markLoaded() : undefined,
+        ]}
       >
         {blurUp ? (
           // Blurred low-res preview shown while the full image loads
@@ -215,7 +347,15 @@ function ProductImageFrame(
 
 function ProductImageFallback() {
   return () => (
-    <div aria-label="Product image unavailable" mix={imageFallbackStyle} />
+    <div
+      aria-label="Product image unavailable"
+      mix={css({
+        aspectRatio: "1",
+        background: "var(--color-gray-900)",
+        width: "100%",
+        "@media (min-width: 810px)": { borderRadius: "24px" },
+      })}
+    />
   );
 }
 
@@ -330,124 +470,3 @@ function imageKey(image: ImageData): string {
 function firstKey(images: ImageData[]): string | undefined {
   return images[0] ? imageKey(images[0]) : undefined;
 }
-
-const galleryColumnStyle = css({
-  minWidth: 0,
-  "@media (min-width: 810px)": { maxWidth: "1200px", width: "100%" },
-});
-const desktopGalleryStyle = css({
-  display: "none",
-  flexDirection: "column",
-  gap: "18px",
-  marginInline: "auto",
-  maxWidth: "1200px",
-  width: "100%",
-  "@media (scripting: enabled)": {
-    "@media (prefers-reduced-motion: no-preference)": {
-      "& > [data-product-image] + [data-product-image]": { opacity: 0.2 },
-      "@supports ((animation-timeline: view()) and (animation-range: entry))": {
-        "& > [data-product-image]": {
-          animationName: "product-image-scroll-fade",
-          animationTimingFunction: "linear",
-          animationFillMode: "both",
-          animationTimeline: "view(block)",
-          transition: "none",
-        },
-      },
-    },
-  },
-  [`@media ${WIDE_SCREEN}`]: { display: "flex" },
-  "@media (prefers-reduced-motion: reduce)": {
-    "& > [data-product-image]": { opacity: 1 },
-  },
-});
-const imageFallbackStyle = css({
-  aspectRatio: "1",
-  background: "var(--color-gray-900)",
-  width: "100%",
-  "@media (min-width: 810px)": { borderRadius: "24px" },
-});
-const productImageFrameStyle = css({
-  aspectRatio: "1",
-  backgroundColor: "var(--color-black)",
-  overflow: "hidden",
-  position: "relative",
-  transition: "opacity 180ms ease",
-  "& [data-preview-image]": { display: "none" },
-  "& img:not([data-preview-image])": {
-    height: "100%",
-    objectFit: "contain",
-    position: "relative",
-    width: "100%",
-  },
-  "@media (scripting: enabled)": {
-    "& [data-preview-image]": {
-      display: "block",
-      position: "absolute",
-      inset: 0,
-      width: "100%",
-      height: "100%",
-      objectFit: "cover",
-      filter: "blur(20px)",
-      // Scale up so the blur does not reveal transparent edges.
-      transform: "scale(1.1)",
-      opacity: 1,
-      transition: "opacity 750ms ease",
-    },
-    "&[data-blur-up] img:not([data-preview-image])": {
-      filter: "blur(20px)",
-      transition: "filter 750ms ease",
-    },
-    "&[data-loaded] [data-preview-image]": { opacity: 0 },
-    "&[data-loaded] img:not([data-preview-image])": { filter: "blur(0)" },
-  },
-  "@media (min-width: 810px)": { borderRadius: "24px" },
-  "@media (prefers-reduced-motion: reduce)": {
-    transition: "none",
-    "& [data-preview-image]": { transition: "none" },
-    "& img:not([data-preview-image])": { transition: "none" },
-  },
-});
-const mobileGalleryShellStyle = css({
-  marginInline: "-16px",
-  position: "relative",
-  [`@media ${WIDE_SCREEN}`]: { display: "none" },
-});
-const mobileGalleryStyle = css({
-  display: "flex",
-  overflowX: "auto",
-  overscrollBehaviorX: "contain",
-  scrollSnapType: "x mandatory",
-  scrollbarWidth: "none",
-  "&::-webkit-scrollbar": { display: "none" },
-  "& > div": { flex: "0 0 100%", scrollSnapAlign: "start", width: "100%" },
-});
-const galleryControlsStyle = css({
-  alignItems: "center",
-  background: "linear-gradient(0deg, rgba(0,0,0,.45), transparent)",
-  bottom: 0,
-  display: "flex",
-  justifyContent: "space-between",
-  left: 0,
-  padding: "48px 16px 18px",
-  pointerEvents: "none",
-  position: "absolute",
-  right: 0,
-  "& button": {
-    background: "transparent",
-    border: 0,
-    color: "white",
-    padding: 0,
-    pointerEvents: "auto",
-  },
-  "& button:disabled": { opacity: 0.25 },
-  "& svg": { height: "24px", width: "24px" },
-  "& div": { display: "flex", gap: "16px" },
-  "& div button": {
-    background: "rgba(255,255,255,.5)",
-    borderRadius: "999px",
-    height: "8px",
-    width: "8px",
-  },
-  "& div button[aria-current]": { background: "white" },
-});

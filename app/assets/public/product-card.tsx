@@ -30,7 +30,28 @@ export function ProductCard(
             pathPrefix ?? "",
           )}
           data-rmx-prefetch="intent"
-          mix={linkStyle}
+          mix={css({
+            alignItems: "center",
+            color: "var(--color-white)",
+            display: "flex",
+            flexDirection: "column",
+            height: "100%",
+            outlineOffset: "-4px",
+            textDecoration: "none",
+            "&:hover": { color: "var(--color-white)" },
+            "& > div:first-child > img + img": { opacity: 0 },
+            "@media (hover: hover)": {
+              "&:hover > div:first-child": {
+                animation: "product-image-bounce 520ms var(--ease-snap)",
+              },
+              "&:hover > div:first-child > img:first-child:not(:last-child)": {
+                opacity: 0,
+              },
+              "&:hover > div:first-child > img:last-child:not(:first-child)": {
+                opacity: 1,
+              },
+            },
+          })}
         >
           <div
             aria-hidden={firstImage ? undefined : "true"}
@@ -44,7 +65,15 @@ export function ProductCard(
                 {...imageLoading}
               />
             ) : (
-              <div mix={placeholderStyle} />
+              <div
+                mix={css({
+                  aspectRatio: "1 / 1",
+                  background:
+                    "radial-gradient(circle, rgba(255,255,255,.12) 0%, rgba(255,255,255,.025) 55%, transparent 75%)",
+                  borderRadius: "50%",
+                  width: "90%",
+                })}
+              />
             )}
             {secondImage ? (
               <ShopifyImage
@@ -55,7 +84,25 @@ export function ProductCard(
               />
             ) : null}
           </div>
-          <div mix={textStyle}>
+          <div
+            mix={css({
+              alignItems: "center",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+              justifyContent: "center",
+              minHeight: "64px",
+              padding: "0 12px",
+              textAlign: "center",
+              "& h3": {
+                fontSize: "1rem",
+                fontWeight: 700,
+                lineHeight: 1,
+                margin: 0,
+                textWrap: "balance",
+              },
+            })}
+          >
             <h3>{product.title}</h3>
             <ProductPrice
               price={product.price}
@@ -72,11 +119,28 @@ export function ProductCard(
 export function ProductCardSkeleton() {
   return () => (
     <article aria-hidden="true" mix={cardStyle}>
-      <div mix={skeletonLayoutStyle}>
+      <div
+        mix={css({
+          alignItems: "center",
+          display: "flex",
+          flexDirection: "column",
+        })}
+      >
         <div mix={imageRegionStyle}>
-          <div mix={skeletonImageStyle} />
+          <div
+            mix={css({
+              animation:
+                "product-skeleton-pulse 1800ms ease-in-out infinite alternate",
+              aspectRatio: "1 / 1",
+              background:
+                "radial-gradient(circle, rgba(255,255,255,.12), rgba(0,0,0,.1) 70%)",
+              borderRadius: "50%",
+              filter: "blur(16px)",
+              width: "90%",
+            })}
+          />
         </div>
-        <div mix={skeletonTextStyle} />
+        <div mix={css({ height: "64px" })} />
       </div>
     </article>
   );
@@ -92,39 +156,25 @@ function ProductPrice(
   return () => {
     let { compareAtPrice, isOnSale, price } = handle.props;
     return isOnSale && compareAtPrice ? (
-      <p mix={salePriceStyle}>
+      <p
+        mix={css({
+          display: "flex",
+          gap: "6px",
+          lineHeight: 1,
+          margin: 0,
+          "& span": { color: "var(--color-red-brand)", fontWeight: 700 },
+        })}
+      >
         <s>{compareAtPrice}</s>
         <span>{price}</span>
       </p>
     ) : (
-      <p mix={priceStyle}>{price}</p>
+      <p mix={css({ lineHeight: 1, margin: 0 })}>{price}</p>
     );
   };
 }
 
 const cardStyle = css({ minWidth: 0, position: "relative" });
-const linkStyle = css({
-  alignItems: "center",
-  color: "var(--color-white)",
-  display: "flex",
-  flexDirection: "column",
-  height: "100%",
-  outlineOffset: "-4px",
-  textDecoration: "none",
-  "&:hover": { color: "var(--color-white)" },
-  "& > div:first-child > img + img": { opacity: 0 },
-  "@media (hover: hover)": {
-    "&:hover > div:first-child": {
-      animation: "product-image-bounce 520ms var(--ease-snap)",
-    },
-    "&:hover > div:first-child > img:first-child:not(:last-child)": {
-      opacity: 0,
-    },
-    "&:hover > div:first-child > img:last-child:not(:first-child)": {
-      opacity: 1,
-    },
-  },
-});
 const imageRegionStyle = css({
   alignItems: "center",
   aspectRatio: "1 / 1",
@@ -145,51 +195,4 @@ const imageRegionStyle = css({
     position: "absolute",
     width: "100%",
   },
-});
-const placeholderStyle = css({
-  aspectRatio: "1 / 1",
-  background:
-    "radial-gradient(circle, rgba(255,255,255,.12) 0%, rgba(255,255,255,.025) 55%, transparent 75%)",
-  borderRadius: "50%",
-  width: "90%",
-});
-const textStyle = css({
-  alignItems: "center",
-  display: "flex",
-  flexDirection: "column",
-  gap: "10px",
-  justifyContent: "center",
-  minHeight: "64px",
-  padding: "0 12px",
-  textAlign: "center",
-  "& h3": {
-    fontSize: "1rem",
-    fontWeight: 700,
-    lineHeight: 1,
-    margin: 0,
-    textWrap: "balance",
-  },
-});
-const skeletonLayoutStyle = css({
-  alignItems: "center",
-  display: "flex",
-  flexDirection: "column",
-});
-const skeletonImageStyle = css({
-  animation: "product-skeleton-pulse 1800ms ease-in-out infinite alternate",
-  aspectRatio: "1 / 1",
-  background:
-    "radial-gradient(circle, rgba(255,255,255,.12), rgba(0,0,0,.1) 70%)",
-  borderRadius: "50%",
-  filter: "blur(16px)",
-  width: "90%",
-});
-const skeletonTextStyle = css({ height: "64px" });
-const priceStyle = css({ lineHeight: 1, margin: 0 });
-const salePriceStyle = css({
-  display: "flex",
-  gap: "6px",
-  lineHeight: 1,
-  margin: 0,
-  "& span": { color: "var(--color-red-brand)", fontWeight: 700 },
 });

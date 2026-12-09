@@ -42,17 +42,66 @@ export function Navbar(handle: Handle<NavbarProps>) {
             sale={handle.props.storeWideSale}
           />
         ) : null}
-        <header mix={navbarStyle}>
+        <header
+          mix={css({
+            alignItems: "center",
+            background:
+              "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%)",
+            display: "grid",
+            gridTemplateColumns: "auto minmax(0, 1fr) auto",
+            left: 0,
+            maxHeight: "var(--header-height)",
+            padding: "16px",
+            position: "fixed",
+            right: 0,
+            top: "var(--store-wide-sale-height)",
+            width: "100%",
+            zIndex: 10,
+            "@media (min-width: 810px)": {
+              gridTemplateColumns: "1fr auto 1fr",
+              padding: "36px",
+            },
+          })}
+        >
           <a
             href={marketPath("/", handle.props.market.pathPrefix)}
             aria-label="Remix Store home"
             data-rmx-prefetch="intent"
-            mix={homeLinkStyle}
+            mix={css({
+              display: "flex",
+              justifyContent: "flex-start",
+              maxWidth: "fit-content",
+            })}
           >
             <RemixLogo />
           </a>
 
-          <nav aria-label="Main navigation" mix={desktopNavStyle}>
+          <nav
+            aria-label="Main navigation"
+            mix={css({
+              display: "none",
+              justifyContent: "center",
+              "& ul": {
+                alignItems: "center",
+                display: "flex",
+                flexWrap: "nowrap",
+                gap: "20px",
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+              },
+              "& a": {
+                fontSize: "1rem",
+                fontWeight: 600,
+                lineHeight: 1.25,
+                textDecoration: "none",
+                whiteSpace: "nowrap",
+              },
+              "@media (min-width: 810px)": { display: "flex" },
+              "@media (min-width: 1400px)": { "& ul": { gap: "28px" } },
+              "@media (min-width: 1640px)": { "& ul": { gap: "36px" } },
+            })}
+          >
             <ul>
               {menu.items.map((item) => (
                 <li key={item.id}>
@@ -72,7 +121,15 @@ export function Navbar(handle: Handle<NavbarProps>) {
             </ul>
           </nav>
 
-          <div mix={actionsStyle}>
+          <div
+            mix={css({
+              alignItems: "center",
+              display: "flex",
+              gap: "8px",
+              justifyContent: "flex-end",
+              "@media (min-width: 810px)": { gap: "12px" },
+            })}
+          >
             <MobileMenu currentPath={handle.props.currentPath} menu={menu} />
             <CartShell
               initialData={handle.props.cartInitialData}
@@ -108,60 +165,3 @@ function isCatalogLink(href: string): boolean {
   url.pathname = resolution.pathname;
   return catalogRoutes.match(url) != null;
 }
-
-const navbarStyle = css({
-  alignItems: "center",
-  background: "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%)",
-  display: "grid",
-  gridTemplateColumns: "auto minmax(0, 1fr) auto",
-  left: 0,
-  maxHeight: "var(--header-height)",
-  padding: "16px",
-  position: "fixed",
-  right: 0,
-  top: "var(--store-wide-sale-height)",
-  width: "100%",
-  zIndex: 10,
-  "@media (min-width: 810px)": {
-    gridTemplateColumns: "1fr auto 1fr",
-    padding: "36px",
-  },
-});
-
-const homeLinkStyle = css({
-  display: "flex",
-  justifyContent: "flex-start",
-  maxWidth: "fit-content",
-});
-
-const desktopNavStyle = css({
-  display: "none",
-  justifyContent: "center",
-  "& ul": {
-    alignItems: "center",
-    display: "flex",
-    flexWrap: "nowrap",
-    gap: "20px",
-    listStyle: "none",
-    margin: 0,
-    padding: 0,
-  },
-  "& a": {
-    fontSize: "1rem",
-    fontWeight: 600,
-    lineHeight: 1.25,
-    textDecoration: "none",
-    whiteSpace: "nowrap",
-  },
-  "@media (min-width: 810px)": { display: "flex" },
-  "@media (min-width: 1400px)": { "& ul": { gap: "28px" } },
-  "@media (min-width: 1640px)": { "& ul": { gap: "36px" } },
-});
-
-const actionsStyle = css({
-  alignItems: "center",
-  display: "flex",
-  gap: "8px",
-  justifyContent: "flex-end",
-  "@media (min-width: 810px)": { gap: "12px" },
-});

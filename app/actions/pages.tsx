@@ -55,7 +55,7 @@ export function HomePage(
             heading="Remix 3 Racing Team Collection"
             cta="Shop New Items"
           />
-          <div mix={editorialStyle}>
+          <div mix={css({ position: "relative" })}>
             {firstEntry ? (
               <LookbookEntry entry={firstEntry} market={handle.props.market} />
             ) : null}
@@ -68,7 +68,18 @@ export function HomePage(
               />
             ))}
             {handle.props.products.length ? (
-              <div data-home-catalog="true" mix={homeCatalogStyle}>
+              <div
+                data-home-catalog="true"
+                mix={css({
+                  background:
+                    "linear-gradient(180deg, #2d2d38, var(--color-black))",
+                  containIntrinsicSize: "auto none auto 1200px",
+                  contentVisibility: "auto",
+                  padding: "36px 0",
+                  "@media (min-width: 810px)": { padding: "48px 0" },
+                  "@media (min-width: 1400px)": { padding: "64px 0" },
+                })}
+              >
                 <CollectionProducts
                   collectionHandle="all"
                   pathPrefix={handle.props.market.pathPrefix}
@@ -95,8 +106,32 @@ function LookbookEntry(
       : null;
 
     return (
-      <section aria-label={product?.title ?? "Coming soon"} mix={lookbookStyle}>
-        <div aria-hidden="true" mix={lookbookImageStyle}>
+      <section
+        aria-label={product?.title ?? "Coming soon"}
+        mix={css({
+          background: "var(--color-black)",
+          containIntrinsicSize: "auto none auto 640px",
+          contentVisibility: "auto",
+          height: "640px",
+          position: "relative",
+          "@media (min-width: 810px)": {
+            containIntrinsicSize: "auto none auto 800px",
+            height: "800px",
+          },
+        })}
+      >
+        <div
+          aria-hidden="true"
+          mix={css({
+            inset: 0,
+            position: "absolute",
+            "& img": {
+              height: "100%",
+              objectFit: "cover",
+              width: "100%",
+            },
+          })}
+        >
           <ShopifyImage
             image={entry.image}
             alt=""
@@ -118,7 +153,10 @@ function LookbookEntry(
             <span aria-hidden="true" data-lookbook-hit-area="true" />
             <PillIcon name="fast-forward" />
             <span>{product.title}</span>
-            <span aria-hidden="true" mix={middleDotStyle}>
+            <span
+              aria-hidden="true"
+              mix={css({ fontSize: "1.75rem", lineHeight: 0 })}
+            >
               ·
             </span>
             <span>{price}</span>
@@ -139,8 +177,40 @@ function LookbookEntry(
 
 function RunnerPanel() {
   return () => (
-    <section aria-label="Remix runner" mix={runnerPanelStyle}>
-      <div mix={runnerImageContainerStyle}>
+    <section
+      aria-label="Remix runner"
+      mix={css({
+        alignItems: "center",
+        animation: "runner-brand-background 14s ease-in-out infinite",
+        background: "var(--color-blue-brand)",
+        display: "flex",
+        height: "390px",
+        justifyContent: "center",
+        "@media (min-width: 810px)": { height: "480px" },
+        "@media (min-width: 1400px)": { height: "800px" },
+        "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+      })}
+    >
+      <div
+        mix={css({
+          height: "100%",
+          position: "relative",
+          width: "65%",
+          "@media (min-width: 1640px)": { width: "60%" },
+          "@media (min-width: 2000px)": { width: "55%" },
+          "@media (min-width: 2700px)": { width: "50%" },
+          "& img": {
+            height: "100%",
+            left: "50%",
+            maxWidth: "90%",
+            objectFit: "contain",
+            position: "absolute",
+            top: 0,
+            transform: "translateX(-50%)",
+            width: "100%",
+          },
+        })}
+      >
         <picture>
           <source
             media="(prefers-reduced-motion: reduce)"
@@ -193,7 +263,7 @@ export function CartPage(
         description="View your shopping cart and checkout"
         noIndex
       >
-        <main mix={cartMainStyle}>
+        <main mix={css({ minHeight: "70dvh" })}>
           <CartPageContent
             initialData={handle.props.initialData}
             automaticDiscountLabel={storeWideSale?.title}
@@ -247,41 +317,6 @@ export function ErrorPage(handle: Handle) {
   };
 }
 
-const cartMainStyle = css({ minHeight: "70dvh" });
-
-const editorialStyle = css({ position: "relative" });
-
-const homeCatalogStyle = css({
-  background: "linear-gradient(180deg, #2d2d38, var(--color-black))",
-  containIntrinsicSize: "auto none auto 1200px",
-  contentVisibility: "auto",
-  padding: "36px 0",
-  "@media (min-width: 810px)": { padding: "48px 0" },
-  "@media (min-width: 1400px)": { padding: "64px 0" },
-});
-
-const lookbookStyle = css({
-  background: "var(--color-black)",
-  containIntrinsicSize: "auto none auto 640px",
-  contentVisibility: "auto",
-  height: "640px",
-  position: "relative",
-  "@media (min-width: 810px)": {
-    containIntrinsicSize: "auto none auto 800px",
-    height: "800px",
-  },
-});
-
-const lookbookImageStyle = css({
-  inset: 0,
-  position: "absolute",
-  "& img": {
-    height: "100%",
-    objectFit: "cover",
-    width: "100%",
-  },
-});
-
 const lookbookLinkStyle = css({
   bottom: "20px",
   left: "20px",
@@ -305,38 +340,5 @@ const lookbookLinkStyle = css({
       height: "800px",
       left: "-36px",
     },
-  },
-});
-
-const middleDotStyle = css({ fontSize: "1.75rem", lineHeight: 0 });
-
-const runnerPanelStyle = css({
-  alignItems: "center",
-  animation: "runner-brand-background 14s ease-in-out infinite",
-  background: "var(--color-blue-brand)",
-  display: "flex",
-  height: "390px",
-  justifyContent: "center",
-  "@media (min-width: 810px)": { height: "480px" },
-  "@media (min-width: 1400px)": { height: "800px" },
-  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-});
-
-const runnerImageContainerStyle = css({
-  height: "100%",
-  position: "relative",
-  width: "65%",
-  "@media (min-width: 1640px)": { width: "60%" },
-  "@media (min-width: 2000px)": { width: "55%" },
-  "@media (min-width: 2700px)": { width: "50%" },
-  "& img": {
-    height: "100%",
-    left: "50%",
-    maxWidth: "90%",
-    objectFit: "contain",
-    position: "absolute",
-    top: 0,
-    transform: "translateX(-50%)",
-    width: "100%",
   },
 });

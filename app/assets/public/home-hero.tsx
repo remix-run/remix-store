@@ -149,7 +149,11 @@ export const HomeHero = clientEntry(
           aria-labelledby={`${handle.id}-title`}
           data-home-hero="true"
           mix={[
-            heroStyle,
+            css({
+              background: "var(--color-black)",
+              height: "200dvh",
+              position: "relative",
+            }),
             ref((element, signal) => {
               section = element;
               pageUrl = location.href;
@@ -183,8 +187,32 @@ export const HomeHero = clientEntry(
             }),
           ]}
         >
-          <div mix={heroStageStyle}>
-            <div aria-hidden="true" mix={heroFramesStyle}>
+          <div
+            mix={css({
+              height: "100dvh",
+              overflow: "hidden",
+              position: "sticky",
+              top: 0,
+            })}
+          >
+            <div
+              aria-hidden="true"
+              mix={css({
+                background:
+                  "radial-gradient(circle at 65% 42%, rgba(32,170,255,.2), transparent 38%), var(--color-black)",
+                inset: 0,
+                position: "absolute",
+                userSelect: "none",
+                "& img": {
+                  height: "100%",
+                  inset: 0,
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  position: "absolute",
+                  width: "100%",
+                },
+              })}
+            >
               {images.map((image, index) =>
                 index === 0 ? (
                   <FirstFrame
@@ -206,12 +234,64 @@ export const HomeHero = clientEntry(
                 ),
               )}
             </div>
-            <div mix={heroContentStyle}>
+            <div
+              mix={css({
+                alignItems: "flex-start",
+                bottom: "32px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "20px",
+                left: "20px",
+                maxWidth: "min(720px, calc(100vw - 40px))",
+                position: "absolute",
+                zIndex: 2,
+                "& h1": {
+                  fontFamily: "var(--font-sans)",
+                  fontSize: "2.25rem",
+                  fontWeight: 700,
+                  letterSpacing: "-.03em",
+                  lineHeight: 1,
+                  margin: 0,
+                  paddingRight: ".03em",
+                  textWrap: "balance",
+                },
+                "@media (min-width: 810px)": {
+                  bottom: "48px",
+                  gap: "28px",
+                  left: "36px",
+                  "& h1": { fontSize: "4rem" },
+                },
+                "@media (min-width: 1400px)": {
+                  bottom: "64px",
+                  "& h1": { fontSize: "4.5rem" },
+                },
+              })}
+            >
               <h1 id={`${handle.id}-title`}>{handle.props.heading}</h1>
               <a
                 href={handle.props.collectionHref}
                 data-rmx-prefetch="intent"
-                mix={[pillLinkStyle, heroLinkStyle]}
+                mix={[
+                  pillLinkStyle,
+                  css({
+                    '& [data-link-hit-area="true"]': {
+                      bottom: "-32px",
+                      height: "100dvh",
+                      left: "-20px",
+                      position: "absolute",
+                      width: "100vw",
+                    },
+                    "@media (min-width: 810px)": {
+                      '& [data-link-hit-area="true"]': {
+                        bottom: "-48px",
+                        left: "-36px",
+                      },
+                    },
+                    "@media (min-width: 1400px)": {
+                      '& [data-link-hit-area="true"]': { bottom: "-64px" },
+                    },
+                  }),
+                ]}
               >
                 <span aria-hidden="true" data-link-hit-area="true" />
                 <PillIcon name="fast-forward" />
@@ -345,83 +425,6 @@ function whenPageIsIdle(signal: AbortSignal): Promise<void> {
     else window.addEventListener("load", afterLoad, { once: true, signal });
   });
 }
-
-const heroStyle = css({
-  background: "var(--color-black)",
-  height: "200dvh",
-  position: "relative",
-});
-
-const heroStageStyle = css({
-  height: "100dvh",
-  overflow: "hidden",
-  position: "sticky",
-  top: 0,
-});
-
-const heroFramesStyle = css({
-  background:
-    "radial-gradient(circle at 65% 42%, rgba(32,170,255,.2), transparent 38%), var(--color-black)",
-  inset: 0,
-  position: "absolute",
-  userSelect: "none",
-  "& img": {
-    height: "100%",
-    inset: 0,
-    objectFit: "cover",
-    objectPosition: "center",
-    position: "absolute",
-    width: "100%",
-  },
-});
-
-const heroContentStyle = css({
-  alignItems: "flex-start",
-  bottom: "32px",
-  display: "flex",
-  flexDirection: "column",
-  gap: "20px",
-  left: "20px",
-  maxWidth: "min(720px, calc(100vw - 40px))",
-  position: "absolute",
-  zIndex: 2,
-  "& h1": {
-    fontFamily: "var(--font-sans)",
-    fontSize: "2.25rem",
-    fontWeight: 700,
-    letterSpacing: "-.03em",
-    lineHeight: 1,
-    margin: 0,
-    paddingRight: ".03em",
-    textWrap: "balance",
-  },
-  "@media (min-width: 810px)": {
-    bottom: "48px",
-    gap: "28px",
-    left: "36px",
-    "& h1": { fontSize: "4rem" },
-  },
-  "@media (min-width: 1400px)": {
-    bottom: "64px",
-    "& h1": { fontSize: "4.5rem" },
-  },
-});
-
-const heroLinkStyle = css({
-  '& [data-link-hit-area="true"]': {
-    bottom: "-32px",
-    height: "100dvh",
-    left: "-20px",
-    position: "absolute",
-    width: "100vw",
-  },
-  "@media (min-width: 810px)": {
-    '& [data-link-hit-area="true"]': { bottom: "-48px", left: "-36px" },
-  },
-  "@media (min-width: 1400px)": {
-    '& [data-link-hit-area="true"]': { bottom: "-64px" },
-  },
-});
 
 function preloadImage(url: string, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {

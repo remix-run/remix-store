@@ -22,7 +22,33 @@ interface ProductPageProps {
 export function CollectionProducts(handle: Handle<ProductPageProps>) {
   return () => (
     <section aria-label="Collection products">
-      <ul mix={productGridStyle}>
+      <ul
+        mix={css({
+          background:
+            "linear-gradient(in oklab, #2d2d38 0%, var(--color-black) 100%)",
+          display: "grid",
+          gap: "36px 0",
+          gridTemplateColumns: "minmax(0, 1fr)",
+          listStyle: "none",
+          margin: 0,
+          padding: 0,
+          "& > li": { minWidth: 0 },
+          // Production ends the last page with one more row gap before the footer.
+          "&:has(> li:last-child > article)": { paddingBottom: "36px" },
+          "@media (min-width: 810px)": {
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+          },
+          "@media (min-width: 1400px)": {
+            gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+          },
+          "@media (min-width: 2000px)": {
+            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          },
+          "@media (min-width: 2700px)": {
+            gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+          },
+        })}
+      >
         <ProductPage {...handle.props} />
       </ul>
     </section>
@@ -54,7 +80,12 @@ export function ProductPage(handle: Handle<ProductPageProps>) {
           <li
             key={product.id}
             mix={
-              index >= firstDeferredIndex ? deferredProductItemStyle : undefined
+              index >= firstDeferredIndex
+                ? css({
+                    containIntrinsicSize: "auto none auto 400px",
+                    contentVisibility: "auto",
+                  })
+                : undefined
             }
           >
             <ProductCard
@@ -119,33 +150,3 @@ export function loadMoreControl(
     />
   );
 }
-
-const deferredProductItemStyle = css({
-  containIntrinsicSize: "auto none auto 400px",
-  contentVisibility: "auto",
-});
-
-const productGridStyle = css({
-  background: "linear-gradient(in oklab, #2d2d38 0%, var(--color-black) 100%)",
-  display: "grid",
-  gap: "36px 0",
-  gridTemplateColumns: "minmax(0, 1fr)",
-  listStyle: "none",
-  margin: 0,
-  padding: 0,
-  "& > li": { minWidth: 0 },
-  // Production ends the last page with one more row gap before the footer.
-  "&:has(> li:last-child > article)": { paddingBottom: "36px" },
-  "@media (min-width: 810px)": {
-    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-  },
-  "@media (min-width: 1400px)": {
-    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-  },
-  "@media (min-width: 2000px)": {
-    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-  },
-  "@media (min-width: 2700px)": {
-    gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
-  },
-});

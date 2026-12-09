@@ -58,7 +58,10 @@ export const LoadMoreProducts = clientEntry(
                 <li
                   key={`loading-product-${index}`}
                   data-loading-skeleton="true"
-                  mix={skeletonItemStyle}
+                  mix={css({
+                    display: "none",
+                    "@media (scripting: enabled)": { display: "block" },
+                  })}
                 >
                   <ProductCardSkeleton />
                 </li>
@@ -66,13 +69,26 @@ export const LoadMoreProducts = clientEntry(
             : null}
           <li
             data-failed={status === "error" ? "true" : undefined}
-            mix={controlStyle}
+            mix={css({
+              // With JavaScript enabled, only show the manual control when a load fails.
+              // Without JavaScript, the GET form stays visible as the pagination fallback.
+              gridColumn: "1 / -1",
+              padding: "36px 20px",
+              "@media (scripting: enabled)": {
+                "&:not([data-failed])": { display: "none" },
+              },
+            })}
           >
             <form
               action={handle.props.action}
               method="get"
               mix={[
-                formStyle,
+                css({
+                  alignItems: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "16px",
+                }),
                 on("submit", async (event, signal) => {
                   event.preventDefault();
                   let form = event.currentTarget;
@@ -109,14 +125,50 @@ export const LoadMoreProducts = clientEntry(
             >
               <input type="hidden" name="cursor" value={handle.props.cursor} />
               {status === "error" ? (
-                <p role="alert" mix={errorStyle}>
+                <p
+                  role="alert"
+                  mix={css({
+                    color: "var(--color-red-brand)",
+                    fontSize: "1rem",
+                    fontWeight: 600,
+                    margin: 0,
+                    textAlign: "center",
+                  })}
+                >
                   Products could not be loaded. Please try again.
                 </p>
               ) : null}
               <button
                 type="submit"
                 disabled={status === "loading"}
-                mix={buttonStyle}
+                mix={css({
+                  alignItems: "center",
+                  background: "var(--color-white)",
+                  border: 0,
+                  borderRadius: "54px",
+                  color: "var(--color-black)",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  fontSize: "1.125rem",
+                  fontWeight: 600,
+                  justifyContent: "center",
+                  lineHeight: 1.4,
+                  minHeight: "56px",
+                  padding: "14px 32px",
+                  textAlign: "center",
+                  transition: "background 180ms ease, color 180ms ease",
+                  "@media (hover: hover)": {
+                    "&:hover": {
+                      background: "var(--color-blue-brand)",
+                      color: "var(--color-white)",
+                    },
+                  },
+                  "&:disabled": {
+                    background: "rgba(255,255,255,.2)",
+                    color: "rgba(255,255,255,.8)",
+                    cursor: "wait",
+                  },
+                })}
               >
                 {status === "loading" ? "Loading…" : "Load more"}
               </button>
@@ -127,62 +179,3 @@ export const LoadMoreProducts = clientEntry(
     };
   },
 );
-
-const skeletonItemStyle = css({
-  display: "none",
-  "@media (scripting: enabled)": { display: "block" },
-});
-
-// With JavaScript enabled, only show the manual control when a load fails.
-// Without JavaScript, the GET form stays visible as the pagination fallback.
-const controlStyle = css({
-  gridColumn: "1 / -1",
-  padding: "36px 20px",
-  "@media (scripting: enabled)": {
-    "&:not([data-failed])": { display: "none" },
-  },
-});
-
-const formStyle = css({
-  alignItems: "center",
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-});
-
-const buttonStyle = css({
-  alignItems: "center",
-  background: "var(--color-white)",
-  border: 0,
-  borderRadius: "54px",
-  color: "var(--color-black)",
-  cursor: "pointer",
-  display: "inline-flex",
-  fontSize: "1.125rem",
-  fontWeight: 600,
-  justifyContent: "center",
-  lineHeight: 1.4,
-  minHeight: "56px",
-  padding: "14px 32px",
-  textAlign: "center",
-  transition: "background 180ms ease, color 180ms ease",
-  "@media (hover: hover)": {
-    "&:hover": {
-      background: "var(--color-blue-brand)",
-      color: "var(--color-white)",
-    },
-  },
-  "&:disabled": {
-    background: "rgba(255,255,255,.2)",
-    color: "rgba(255,255,255,.8)",
-    cursor: "wait",
-  },
-});
-
-const errorStyle = css({
-  color: "var(--color-red-brand)",
-  fontSize: "1rem",
-  fontWeight: 600,
-  margin: 0,
-  textAlign: "center",
-});

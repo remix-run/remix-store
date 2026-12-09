@@ -53,7 +53,10 @@ export function ExpressShopPayButton(
       <div
         innerHTML={unsafeHTML(html)}
         mix={[
-          shopPayStyle,
+          css({
+            width: "100%",
+            "@media (min-width: 1400px)": { gridColumn: "1 / -1" },
+          }),
           ref((element) => {
             container = element;
           }),
@@ -62,8 +65,3 @@ export function ExpressShopPayButton(
     );
   };
 }
-
-const shopPayStyle = css({
-  width: "100%",
-  "@media (min-width: 1400px)": { gridColumn: "1 / -1" },
-});
