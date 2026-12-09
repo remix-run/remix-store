@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "NODE_ENV=development node --env-file-if-exists=.env --watch --import remix/node-tsx server.node.ts",
+    "dev": "NODE_ENV=development node --env-file-if-exists=.env --watch --import remix/node-tsx --import ./blocks-ssr.node.ts server.node.ts",
     "hmr": "NODE_ENV=development node --env-file-if-exists=.env hmr.node.ts",
-    "start": "NODE_ENV=production node --env-file-if-exists=.env --import remix/node-tsx server.node.ts",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env --import remix/node-tsx --import ./blocks-ssr.node.ts server.node.ts",
     "dev:oxygen": "vite dev",
     "build": "pnpm build:oxygen",
     "build:oxygen": "vite build",

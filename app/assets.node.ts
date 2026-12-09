@@ -1,6 +1,29 @@
-import { createAssetServer } from "remix/assets";
+import { fileURLToPath } from "node:url";
+
+import { createAssetServer, type ModuleLoader } from "remix/assets";
+import { compileRemixBlocks } from "remix/component/compiler";
 
 import { browserBoundary } from "./assets.ts";
+
+const remixBlocksLoader: ModuleLoader = (url, context, nextLoad) => {
+  let result = nextLoad(url, context);
+  if (!url.startsWith("file:") || typeof result.source !== "string") {
+    return result;
+  }
+  let filename = fileURLToPath(url);
+  if (
+    filename.includes("/node_modules/") ||
+    (!filename.endsWith(".tsx") && !filename.endsWith(".jsx"))
+  ) {
+    return result;
+  }
+  let compiled = compileRemixBlocks(result.source, {
+    filename: filename.replace(/\.[tj]sx$/, ".js"),
+    target: "client",
+    runtimeImport: "remix/component/block-runtime",
+  });
+  return compiled.changed ? { ...result, source: compiled.code } : result;
+};
 
 const nodeEnv = process.env.NODE_ENV ?? "development";
 const isDevelopment = nodeEnv === "development";
@@ -33,9 +56,12 @@ const assetServerOptions: Parameters<typeof createAssetServer>[0] = {
     define: {
       "process.env.NODE_ENV": JSON.stringify(nodeEnv),
     },
-    loaders: isHmr
-      ? [(await import("remix/component-hmr/assets")).componentHmr()]
-      : undefined,
+    loaders: [
+      ...(isHmr
+        ? [(await import("remix/component-hmr/assets")).componentHmr()]
+        : []),
+      remixBlocksLoader,
+    ],
   },
 };
 export const assets = createAssetServer(assetServerOptions);
