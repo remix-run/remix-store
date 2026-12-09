@@ -25,7 +25,7 @@
   "dependencies": {
     "@pitlane/assets": "0.2.1",
     "@shopify/hydrogen": "2026.10.4",
-    "remix": "3.4.0"
+    "remix": "https://github.com/remix-run/previews/releases/download/v0.0.20261209-pr-12523/remix-e306bcd79441446950f8609f0699645ccba68ea4.tgz"
   },
   "devDependencies": {
     "@pitlane/vite-plugin-remix": "0.9.1",
