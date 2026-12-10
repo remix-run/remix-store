@@ -93,6 +93,12 @@ describe("market routing", () => {
       ca.headers.get("Location"),
       "/en-ca/products/shirt?Color=Blue",
     );
+
+    for (let path of ["/en-us/%2fevil.example", "/en-us/%5cevil.example"]) {
+      let response = await app.fetch(new Request(`https://example.com${path}`));
+      assert.equal(response.status, 308, path);
+      assert.equal(response.headers.get("Location"), "/", path);
+    }
   });
 
   it("returns a real 404 for unsupported locale-like prefixes before Shopify", async () => {

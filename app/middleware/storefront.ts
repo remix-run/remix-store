@@ -29,6 +29,7 @@ import {
 } from "../lib/public/market.ts";
 import { cacheControl } from "../lib/cache-control.ts";
 import { prefersJson } from "../lib/negotiation.ts";
+import { safeSameOriginPath, safeSameOriginUrl } from "../lib/redirect.ts";
 import { routeTemplates } from "../lib/public/route-templates.ts";
 import { routes } from "../routes.ts";
 import { getRuntime, type Env } from "../runtime.ts";
@@ -170,6 +171,17 @@ export function storefront(options: StorefrontOptions = {}): Middleware<
     // run before the app router. Match them against the prefix-free app path
     // while retaining the active market on the request-scoped client.
     let routingRequest = requestWithUrl(context.request, context.url);
+    let restrictedShopifyRoute = isOriginRestrictedShopifyRoute(
+      context.url.pathname,
+    );
+    if (restrictedShopifyRoute) {
+      let rejected = rejectDisallowedShopifyApiRequest(
+        routingRequest,
+        context.url,
+      );
+      if (rejected) return rejected;
+    }
+
     let shopifyRoute = handleShopifyRoutes({
       request: routingRequest,
       requestContext,
@@ -186,6 +198,10 @@ export function storefront(options: StorefrontOptions = {}): Middleware<
         activeMarket,
         context.url,
       );
+      if (restrictedShopifyRoute) {
+        response = isolateSameOriginApiResponse(response);
+      }
+      response = hardenResponseCookies(response, context.url);
       return response.headers.has("Cache-Control")
         ? response
         : noStore(response);
@@ -193,9 +209,11 @@ export function storefront(options: StorefrontOptions = {}): Middleware<
 
     let discount = getDiscountRequest(routingRequest);
     if (discount) {
-      let location = localizeInternalUrl(
-        discount.location,
-        activeMarket.pathPrefix,
+      let fallback = localizeInternalUrl("/", activeMarket.pathPrefix);
+      let location = safeSameOriginPath(
+        context.url,
+        localizeInternalUrl(discount.location, activeMarket.pathPrefix),
+        fallback,
       );
       let headers = new SuperHeaders({
         cacheControl: cacheControl.privateNoStore,
@@ -220,9 +238,12 @@ export function storefront(options: StorefrontOptions = {}): Middleware<
         }
       }
 
-      return applyResponseHeaders(
-        requestContext,
-        redirect(location, { status: 303, headers }),
+      return hardenResponseCookies(
+        applyResponseHeaders(
+          requestContext,
+          redirect(location, { status: 303, headers }),
+        ),
+        context.url,
       );
     }
 
@@ -265,7 +286,10 @@ export function storefront(options: StorefrontOptions = {}): Middleware<
         })) ?? response;
       response = localizeRedirect(response, activeMarket, context.url);
     }
-    return applyResponseHeaders(requestContext, noStoreRedirect(response));
+    return hardenResponseCookies(
+      applyResponseHeaders(requestContext, noStoreRedirect(response)),
+      context.url,
+    );
   };
 }
 
@@ -303,9 +327,14 @@ function localizeRedirect(
   }
   if (target.origin !== requestUrl.origin) return response;
 
-  let localized = localizeInternalUrl(
-    `${target.pathname}${target.search}${target.hash}`,
-    market.pathPrefix,
+  let fallback = localizeInternalUrl("/", market.pathPrefix);
+  let localized = safeSameOriginPath(
+    requestUrl,
+    localizeInternalUrl(
+      `${target.pathname}${target.search}${target.hash}`,
+      market.pathPrefix,
+    ),
+    fallback,
   );
   if (localized === location) return response;
   let mutable = new Response(response.body, response);
@@ -342,8 +371,11 @@ function getDiscountRequest(request: Request): DiscountRequest | null {
 
   if (!url.searchParams.has("discount")) return null;
   let code = normalizeDiscountCode(url.searchParams.get("discount"));
-  url.searchParams.delete("discount");
-  return { code, location: relativeUrl(url) };
+  let target = safeSameOriginUrl(url, url.pathname);
+  target.search = url.search;
+  target.hash = url.hash;
+  target.searchParams.delete("discount");
+  return { code, location: relativeUrl(target) };
 }
 
 function decodePathSegment(value: string): string | null {
@@ -358,19 +390,145 @@ function normalizeDiscountCode(value: string | null): string | null {
   return value && value.length <= 255 ? value : null;
 }
 
-function safeSameOriginUrl(requestUrl: URL, candidate: string): URL {
-  try {
-    let target = new URL(candidate, requestUrl);
-    return target.origin === requestUrl.origin
-      ? target
-      : new URL("/", requestUrl);
-  } catch {
-    return new URL("/", requestUrl);
+function relativeUrl(url: URL): string {
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+const ORIGIN_RESTRICTED_SHOPIFY_PATHS = [
+  /^\/api\/cart$/,
+  /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/cart(?:\.(?:js|json)|\/(?:add|update|change|clear)(?:\.(?:js|json))?)$/i,
+  /^\/api\/(?:unstable|2\d{3}-\d{2})\/graphql\.json$/,
+  /^\/__shopify(?:\/|$)/,
+];
+const PUBLIC_SHOPIFY_MANIFEST_PATH = "/__shopify/hydrogen/manifest.json";
+const CALLBACK_PARAM_RE = /^(?:callback|jsonp)$/i;
+const CORS_RESPONSE_HEADERS = [
+  "Access-Control-Allow-Origin",
+  "Access-Control-Allow-Credentials",
+  "Access-Control-Expose-Headers",
+  "Access-Control-Allow-Methods",
+  "Access-Control-Allow-Headers",
+] as const;
+
+function isOriginRestrictedShopifyRoute(pathname: string): boolean {
+  if (pathname === PUBLIC_SHOPIFY_MANIFEST_PATH) return false;
+  return ORIGIN_RESTRICTED_SHOPIFY_PATHS.some((pattern) =>
+    pattern.test(pathname),
+  );
+}
+
+function rejectDisallowedShopifyApiRequest(
+  request: Request,
+  url: URL,
+): Response | null {
+  let headers = new SuperHeaders({
+    cacheControl: cacheControl.privateNoStore,
+    vary: ["Origin", "Sec-Fetch-Site"],
+  });
+
+  for (let key of url.searchParams.keys()) {
+    if (CALLBACK_PARAM_RE.test(key)) {
+      return Response.json(
+        { error: "JSONP requests are not supported" },
+        { status: 400, headers },
+      );
+    }
+  }
+
+  let requestOrigin = request.headers.get("Origin");
+  if (requestOrigin !== null && requestOrigin !== url.origin) {
+    return Response.json(
+      { error: "Cross-origin requests are not allowed" },
+      { status: 403, headers },
+    );
+  }
+
+  let fetchSite = request.headers.get("Sec-Fetch-Site")?.trim().toLowerCase();
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    return Response.json(
+      { error: "Cross-origin requests are not allowed" },
+      { status: 403, headers },
+    );
+  }
+
+  return null;
+}
+
+function isolateSameOriginApiResponse(response: Response): Response {
+  let mutable = new Response(response.body, response);
+  for (let header of CORS_RESPONSE_HEADERS) {
+    mutable.headers.delete(header);
+  }
+  mutable.headers.set("Cross-Origin-Resource-Policy", "same-origin");
+  appendVary(mutable.headers, ["Origin", "Sec-Fetch-Site"]);
+  return mutable;
+}
+
+function appendVary(headers: Headers, values: readonly string[]): void {
+  let existing = new Set(
+    (headers.get("Vary") ?? "")
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  for (let value of values) {
+    if (!existing.has(value.toLowerCase())) {
+      headers.append("Vary", value);
+      existing.add(value.toLowerCase());
+    }
   }
 }
 
-function relativeUrl(url: URL): string {
-  return `${url.pathname}${url.search}${url.hash}`;
+function hardenResponseCookies(response: Response, requestUrl: URL): Response {
+  let setCookies = response.headers.getSetCookie();
+  if (setCookies.length === 0) return response;
+
+  let updated = setCookies.map((cookie) => hardenSetCookie(cookie, requestUrl));
+  if (updated.every((cookie, index) => cookie === setCookies[index])) {
+    return response;
+  }
+
+  let mutable = new Response(response.body, response);
+  mutable.headers.delete("Set-Cookie");
+  for (let cookie of updated) mutable.headers.append("Set-Cookie", cookie);
+  return mutable;
+}
+
+function hardenSetCookie(cookie: string, requestUrl: URL): string {
+  let parts = cookie
+    .split(";")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return cookie;
+  let [nameValue, ...attributes] = parts;
+  let separator = nameValue!.indexOf("=");
+  let name = (separator >= 0 ? nameValue!.slice(0, separator) : nameValue!)
+    .trim()
+    .toLowerCase();
+  let isExpiring = attributes.some((attr) => /^max-age=0$/i.test(attr));
+  let isCart = name === "cart";
+
+  let filtered = attributes.filter((attr) => {
+    if (/^domain=/i.test(attr)) return !isCart && isExpiring;
+    return true;
+  });
+
+  if (isCart) {
+    if (!filtered.some((attr) => /^httponly$/i.test(attr))) {
+      filtered.push("HttpOnly");
+    }
+    if (!filtered.some((attr) => /^samesite=/i.test(attr))) {
+      filtered.push("SameSite=Lax");
+    }
+    if (
+      requestUrl.protocol === "https:" &&
+      !filtered.some((attr) => /^secure$/i.test(attr))
+    ) {
+      filtered.push("Secure");
+    }
+  }
+
+  return [nameValue!, ...filtered].join("; ");
 }
 
 function noStoreRedirect(response: Response): Response {
