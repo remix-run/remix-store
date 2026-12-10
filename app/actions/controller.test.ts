@@ -69,6 +69,24 @@ describe("platform skeleton", () => {
     assert.ok(directives.includes("base-uri 'none'"), policy);
     assert.match(policy, /https:\/\/example\.myshopify\.com/);
     assert.match(policy, /https:\/\/checkout\.example\.com/);
+    assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.equal(response.headers.get("X-Frame-Options"), "DENY");
+    assert.equal(
+      response.headers.get("Referrer-Policy"),
+      "strict-origin-when-cross-origin",
+    );
+    assert.equal(
+      response.headers.get("Strict-Transport-Security"),
+      "max-age=31536000; includeSubDomains",
+    );
+
+    let httpApp = createTestApp(shellMenuFetch);
+    let httpResponse = await httpApp.fetch(
+      new Request("http://localhost:44100/missing"),
+    );
+    assert.equal(httpResponse.headers.get("Strict-Transport-Security"), null);
+    assert.equal(httpResponse.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.equal(httpResponse.headers.get("X-Frame-Options"), "DENY");
   });
 
   it("inlines every sprite symbol the page references", async () => {

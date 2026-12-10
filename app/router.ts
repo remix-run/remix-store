@@ -38,6 +38,7 @@ export interface AppOptions {
 
 function createAppMiddleware(options: AppOptions) {
   return createMiddleware(
+    securityHeaders(),
     ...(options.platform ?? []),
     // The renderer reads the nonce when it is installed, so CSP runs first.
     csp(options.csp),
@@ -47,6 +48,40 @@ function createAppMiddleware(options: AppOptions) {
     market(),
     storefront(options.storefront),
   );
+}
+
+function securityHeaders(): Middleware {
+  return async (context, next) => {
+    let response = await next();
+    let isHttps = context.url.protocol === "https:";
+    let apply = (headers: Headers) => {
+      if (!headers.has("X-Content-Type-Options")) {
+        headers.set("X-Content-Type-Options", "nosniff");
+      }
+      if (!headers.has("X-Frame-Options")) {
+        headers.set("X-Frame-Options", "DENY");
+      }
+      if (!headers.has("Referrer-Policy")) {
+        headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      }
+      if (isHttps && !headers.has("Strict-Transport-Security")) {
+        headers.set(
+          "Strict-Transport-Security",
+          "max-age=31536000; includeSubDomains",
+        );
+      }
+    };
+
+    try {
+      apply(response.headers);
+      return response;
+    } catch (error) {
+      if (!(error instanceof TypeError)) throw error;
+      let mutable = new Response(response.body, response);
+      apply(mutable.headers);
+      return mutable;
+    }
+  };
 }
 
 function errorPages(renderer: AppOptions["renderer"]): Middleware {

@@ -20,11 +20,13 @@ FROM base AS runtime
 ENV NODE_ENV="production"
 ENV PORT="44100"
 
-COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
-COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc tsconfig.json ./
-COPY --chown=node:node app ./app
-COPY --chown=node:node public ./public
-COPY --chown=node:node server.node.ts ./server.node.ts
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc tsconfig.json ./
+COPY app ./app
+COPY public ./public
+COPY server.node.ts ./server.node.ts
+
+RUN chmod -R a-w /app
 
 USER node
 EXPOSE 44100

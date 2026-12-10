@@ -3,6 +3,7 @@ import type { FetchHandler } from "remix/node-fetch-server";
 
 import {
   CDN_ORIGIN_SECRET_HEADER,
+  normalizeNodeRequest,
   resolveNodeBuyerIp,
 } from "./app/buyer-ip.ts";
 import { app, closeNodeApp } from "./app/node.ts";
@@ -17,9 +18,10 @@ const port = parsePort("PORT", process.env.PORT ?? "44100");
 
 const handler: FetchHandler = (request, client) => {
   let buyerIp = resolveNodeBuyerIp(request, process.env, client.address);
+  let normalizedRequest = normalizeNodeRequest(request, process.env);
   // Shopify's generic API proxy forwards most request headers upstream.
-  request.headers.delete(CDN_ORIGIN_SECRET_HEADER);
-  return app.fetch(request, { buyerIp, env: process.env });
+  normalizedRequest.headers.delete(CDN_ORIGIN_SECRET_HEADER);
+  return app.fetch(normalizedRequest, { buyerIp, env: process.env });
 };
 
 const server = await serve({

@@ -326,6 +326,181 @@ describe("Shopify compatibility routes", () => {
     assert.equal(response.headers.get("Retry-After"), "30");
     assert.match(response.headers.get("Cache-Control") ?? "", /\bno-store\b/);
   });
+
+  it("isolates cart and proxy endpoints to the exact storefront origin", async (t) => {
+    let upstreamFetch: typeof globalThis.fetch = async () => {
+      throw new Error(
+        "Disallowed cross-origin requests must not reach upstream",
+      );
+    };
+    t.mock.method(globalThis, "fetch", upstreamFetch);
+    let app = createTestApp(upstreamFetch);
+    let shopOrigin = "https://shop.remix.example";
+
+    let disallowedHeaders: Array<Record<string, string>> = [
+      { Origin: "https://remix.example" },
+      { Origin: "https://evil.shop.remix.example" },
+      { Origin: "https://shop.remix.example.evil.example" },
+      { Origin: "http://shop.remix.example" },
+      { Origin: "null" },
+      { "Sec-Fetch-Site": "same-site" },
+      { "Sec-Fetch-Site": "cross-site" },
+    ];
+    let restrictedPaths = [
+      "/api/cart",
+      "/en-ca/api/cart",
+      "/cart.js",
+      "/cart.json",
+      "/__shopify/cart.js",
+      "/api/2026-07/graphql.json",
+    ];
+
+    for (let path of restrictedPaths) {
+      for (let headers of disallowedHeaders) {
+        let response = await app.fetch(
+          new Request(`${shopOrigin}${path}`, { headers }),
+        );
+        assert.equal(
+          response.status,
+          403,
+          `${path} with ${JSON.stringify(headers)}`,
+        );
+        assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+        assert.equal(
+          response.headers.get("Access-Control-Allow-Credentials"),
+          null,
+        );
+        assert.match(
+          response.headers.get("Cache-Control") ?? "",
+          /\bno-store\b/,
+        );
+      }
+    }
+
+    let postRejected = await app.fetch(
+      new Request(`${shopOrigin}/api/cart`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: "https://remix.example",
+          "Sec-Fetch-Site": "same-site",
+        },
+        body: JSON.stringify({ intent: "add", lines: [] }),
+      }),
+    );
+    assert.equal(postRejected.status, 403);
+
+    let sameOrigin = await app.fetch(
+      new Request(`${shopOrigin}/api/cart`, {
+        headers: {
+          Origin: shopOrigin,
+          "Sec-Fetch-Site": "same-origin",
+        },
+      }),
+    );
+    assert.equal(sameOrigin.status, 200);
+    assert.equal(
+      sameOrigin.headers.get("Cross-Origin-Resource-Policy"),
+      "same-origin",
+    );
+    assert.equal(sameOrigin.headers.get("Access-Control-Allow-Origin"), null);
+  });
+
+  it("rejects callback and JSONP query parameters case-insensitively on cart and proxy routes", async (t) => {
+    let upstreamFetch: typeof globalThis.fetch = async () => {
+      throw new Error("Callback requests must not reach upstream");
+    };
+    t.mock.method(globalThis, "fetch", upstreamFetch);
+    let app = createTestApp(upstreamFetch);
+
+    for (let query of [
+      "callback=steal",
+      "CALLBACK=steal",
+      "Callback=steal",
+      "jsonp=steal",
+      "JSONP=steal",
+    ]) {
+      for (let path of [
+        "/api/cart",
+        "/cart.js",
+        "/cart.json",
+        "/__shopify/cart.js",
+      ]) {
+        let response = await app.fetch(
+          new Request(`${origin}${path}?${query}`),
+        );
+        assert.equal(response.status, 400, `${path}?${query}`);
+        assert.match(
+          response.headers.get("Cache-Control") ?? "",
+          /\bno-store\b/,
+        );
+      }
+    }
+  });
+
+  it("strips upstream CORS headers and Domain attributes from proxied cart responses", async (t) => {
+    let upstreamFetch: typeof globalThis.fetch = async () =>
+      new Response(JSON.stringify({ token: "abc" }), {
+        headers: {
+          "Access-Control-Allow-Credentials": "true",
+          "Access-Control-Allow-Origin": "https://remix.example",
+          "Content-Type": "application/json",
+          "Set-Cookie": "cart=abc; Domain=.remix.example; Path=/; SameSite=Lax",
+        },
+      });
+    t.mock.method(globalThis, "fetch", upstreamFetch);
+    let app = createTestApp(unexpectedStorefrontFetch());
+
+    let response = await app.fetch(
+      new Request(`${origin}/cart.js`, {
+        headers: { "Sec-Fetch-Site": "same-origin" },
+      }),
+    );
+
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
+    assert.equal(
+      response.headers.get("Access-Control-Allow-Credentials"),
+      null,
+    );
+    assert.equal(
+      response.headers.get("Cross-Origin-Resource-Policy"),
+      "same-origin",
+    );
+  });
+
+  it("sets host-only HttpOnly cart cookies with Secure on HTTPS", async () => {
+    let app = createTestApp(
+      createStorefrontFetch({
+        RemixDiscountCartCreate: () => ({
+          cartCreate: {
+            cart: { id: CART_ID },
+            userErrors: [],
+            warnings: [],
+          },
+        }),
+      }),
+    );
+
+    let httpsResponse = await app.fetch(
+      new Request(`${origin}/discount/LAUNCH`),
+    );
+    let httpsCookie = httpsResponse.headers.get("Set-Cookie") ?? "";
+    assert.match(httpsCookie, /\bcart=/);
+    assert.match(httpsCookie, /\bHttpOnly\b/);
+    assert.match(httpsCookie, /\bSameSite=Lax\b/);
+    assert.match(httpsCookie, /\bSecure\b/);
+    assert.doesNotMatch(httpsCookie, /\bDomain=/i);
+
+    let httpResponse = await app.fetch(
+      new Request("http://localhost:44100/discount/LAUNCH"),
+    );
+    let httpCookie = httpResponse.headers.get("Set-Cookie") ?? "";
+    assert.match(httpCookie, /\bcart=/);
+    assert.match(httpCookie, /\bHttpOnly\b/);
+    assert.doesNotMatch(httpCookie, /\bSecure\b/);
+    assert.doesNotMatch(httpCookie, /\bDomain=/i);
+  });
 });
 
 describe("discount compatibility links", () => {
@@ -488,6 +663,71 @@ describe("discount compatibility links", () => {
       "/products/remix-cap?size=M",
     );
     assert.equal(response.headers.get("Set-Cookie"), null);
+  });
+
+  it("rejects external, protocol-relative, backslash, and encoded redirect targets", async () => {
+    let app = createTestApp(
+      createStorefrontFetch({
+        RemixDiscountCartCreate: () => ({
+          cartCreate: {
+            cart: { id: CART_ID },
+            userErrors: [],
+            warnings: [],
+          },
+        }),
+      }),
+    );
+
+    let rejectedTargets = [
+      "https://evil.example/path",
+      "http://storefront.example/products/remix-cap",
+      "//evil.example",
+      "//evil.example/path",
+      "///evil.example",
+      "/\\evil.example",
+      "\\/evil.example",
+      `${origin}//evil.example`,
+      `${origin}/\\evil.example`,
+      "/%2fevil.example",
+      "/%2Fevil.example",
+      "/%5cevil.example",
+      "/%5Cevil.example",
+      "%2f%2fevil.example",
+      " //evil.example",
+      "/\t/evil.example",
+      "javascript:alert(1)",
+    ];
+
+    for (let target of rejectedTargets) {
+      let encoded = encodeURIComponent(target);
+      let us = await app.fetch(
+        new Request(`${origin}/discount/LAUNCH?redirect=${encoded}`),
+      );
+      assert.equal(us.status, 303, target);
+      assert.equal(us.headers.get("Location"), "/", target);
+
+      let ca = await app.fetch(
+        new Request(`${origin}/en-ca/discount/LAUNCH?return_to=${encoded}`),
+      );
+      assert.equal(ca.status, 303, target);
+      assert.equal(ca.headers.get("Location"), "/en-ca/", target);
+    }
+
+    for (let unsafePath of [
+      "//evil.example",
+      "/%2fevil.example",
+      "/%5cevil.example",
+    ]) {
+      let queryDiscount = await app.fetch(
+        new Request(`${origin}${unsafePath}?discount=LAUNCH&utm_source=test`),
+      );
+      assert.equal(queryDiscount.status, 303, unsafePath);
+      assert.equal(
+        queryDiscount.headers.get("Location"),
+        "/?utm_source=test",
+        unsafePath,
+      );
+    }
   });
 });
 

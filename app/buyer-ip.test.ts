@@ -1,7 +1,11 @@
 import * as assert from "remix/assert";
 import { describe, it } from "remix/test";
 
-import { resolveNodeBuyerIp, resolveOxygenBuyerIp } from "./buyer-ip.ts";
+import {
+  normalizeNodeRequest,
+  resolveNodeBuyerIp,
+  resolveOxygenBuyerIp,
+} from "./buyer-ip.ts";
 
 describe("trusted buyer IP adapters", () => {
   it("reads only Oxygen's platform header in the Oxygen adapter", () => {
@@ -90,6 +94,37 @@ describe("trusted buyer IP adapters", () => {
     assert.equal(
       resolveNodeBuyerIp(request, { NODE_ENV: "production" }),
       undefined,
+    );
+  });
+
+  it("ignores untrusted forwarding host headers on direct Fly requests", () => {
+    let fly = { CDN_ORIGIN_SECRET: "s3cret", FLY_APP_NAME: "remix-store" };
+    let direct = new Request("https://spoofed.example/discount/LAUNCH", {
+      headers: {
+        Host: "remix-store.fly.dev",
+        "X-Forwarded-Host": "spoofed.example",
+        Forwarded: "host=spoofed.example;proto=https",
+      },
+    });
+    let normalizedDirect = normalizeNodeRequest(direct, fly);
+    assert.equal(
+      normalizedDirect.url,
+      "https://remix-store.fly.dev/discount/LAUNCH",
+    );
+    assert.equal(normalizedDirect.headers.get("x-forwarded-host"), null);
+    assert.equal(normalizedDirect.headers.get("forwarded"), null);
+
+    let viaCdn = new Request("https://shop.remix.example/discount/LAUNCH", {
+      headers: {
+        Host: "remix-store.fly.dev",
+        "X-CDN-Origin-Secret": "s3cret",
+        "X-Forwarded-Host": "shop.remix.example",
+      },
+    });
+    let normalizedCdn = normalizeNodeRequest(viaCdn, fly);
+    assert.equal(
+      normalizedCdn.url,
+      "https://shop.remix.example/discount/LAUNCH",
     );
   });
 });
