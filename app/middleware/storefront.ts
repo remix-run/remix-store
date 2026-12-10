@@ -29,11 +29,7 @@ import {
 } from "../lib/public/market.ts";
 import { cacheControl } from "../lib/cache-control.ts";
 import { prefersJson } from "../lib/negotiation.ts";
-import {
-  formatSameOriginRedirectLocation,
-  isSafeSameOriginPathname,
-  safeSameOriginRedirectUrl,
-} from "../lib/redirect.ts";
+import { safeSameOriginPath, safeSameOriginUrl } from "../lib/redirect.ts";
 import { routeTemplates } from "../lib/public/route-templates.ts";
 import { routes } from "../routes.ts";
 import { getRuntime, type Env } from "../runtime.ts";
@@ -214,7 +210,7 @@ export function storefront(options: StorefrontOptions = {}): Middleware<
     let discount = getDiscountRequest(routingRequest);
     if (discount) {
       let fallback = localizeInternalUrl("/", activeMarket.pathPrefix);
-      let location = formatSameOriginRedirectLocation(
+      let location = safeSameOriginPath(
         context.url,
         localizeInternalUrl(discount.location, activeMarket.pathPrefix),
         fallback,
@@ -332,7 +328,7 @@ function localizeRedirect(
   if (target.origin !== requestUrl.origin) return response;
 
   let fallback = localizeInternalUrl("/", market.pathPrefix);
-  let localized = formatSameOriginRedirectLocation(
+  let localized = safeSameOriginPath(
     requestUrl,
     localizeInternalUrl(
       `${target.pathname}${target.search}${target.hash}`,
@@ -362,7 +358,7 @@ function getDiscountRequest(request: Request): DiscountRequest | null {
       url.searchParams.get("redirect") ??
       url.searchParams.get("return_to") ??
       "/";
-    let target = safeSameOriginRedirectUrl(url, candidate);
+    let target = safeSameOriginUrl(url, candidate);
 
     for (let [name, value] of url.searchParams) {
       if (name !== "redirect" && name !== "return_to" && name !== "discount") {
@@ -370,22 +366,16 @@ function getDiscountRequest(request: Request): DiscountRequest | null {
       }
     }
 
-    return {
-      code,
-      location: formatSameOriginRedirectLocation(url, relativeUrl(target)),
-    };
+    return { code, location: relativeUrl(target) };
   }
 
   if (!url.searchParams.has("discount")) return null;
   let code = normalizeDiscountCode(url.searchParams.get("discount"));
-  let target = isSafeSameOriginPathname(url.pathname)
-    ? new URL(url.href)
-    : new URL(`/${url.search}${url.hash}`, url);
+  let target = safeSameOriginUrl(url, url.pathname);
+  target.search = url.search;
+  target.hash = url.hash;
   target.searchParams.delete("discount");
-  return {
-    code,
-    location: formatSameOriginRedirectLocation(url, relativeUrl(target)),
-  };
+  return { code, location: relativeUrl(target) };
 }
 
 function decodePathSegment(value: string): string | null {

@@ -9,7 +9,7 @@ import {
   US_MARKET,
   type ActiveMarket,
 } from "../lib/public/market.ts";
-import { formatSameOriginRedirectLocation } from "../lib/redirect.ts";
+import { safeSameOriginPath } from "../lib/redirect.ts";
 
 export const MarketConfig = createContextKey<ActiveMarket>(US_MARKET);
 const marketProperty = { property: "market" } as const;
@@ -23,7 +23,7 @@ export function market(): Middleware<{
     let resolution = resolveMarketPath(context.url.pathname);
 
     if (resolution.kind === "redirect") {
-      let location = formatSameOriginRedirectLocation(
+      let location = safeSameOriginPath(
         context.url,
         `${resolution.pathname}${context.url.search}${context.url.hash}`,
       );
