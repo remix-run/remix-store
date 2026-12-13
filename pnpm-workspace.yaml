@@ -10,6 +10,7 @@ minimumReleaseAgeStrict: true
 # Remix's git-hosted preview already contains built dist files, but its package
 # lifecycle scripts otherwise try to prepare the fetched monorepo package.
 ignoreScripts: true
+blockExoticSubdeps: false
 trustPolicy: no-downgrade
 # Security floor for a dev-only transitive dependency of @shopify/mini-oxygen.
 # Miniflare 4 pins undici 7.28.0, which has open advisories fixed in 7.30.1.

@@ -32,6 +32,8 @@ try {
         "--import",
         "remix/node-tsx",
         "--import",
+        "./blocks-ssr.node.ts",
+        "--import",
         "remix/component-hmr/node",
       ],
       browserHmrChannel: { port: hmrEventPort },
