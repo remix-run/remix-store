@@ -54,25 +54,36 @@ describe("storefront analytics", () => {
     let url = "https://storefront.example/";
     let controller = new AbortController();
     t.after(() => controller.abort());
-    publishPageViewsOnNavigation(
-      createPageViewPublisher(() => url),
-      controller.signal,
-    );
+    let firstPublished = Promise.withResolvers<void>();
+    let secondPublished = Promise.withResolvers<void>();
+    let publishPageViewed = createPageViewPublisher(() => url);
+    publishPageViewsOnNavigation(() => {
+      publishPageViewed();
+      if (events.length === 1) firstPublished.resolve();
+      if (events.length === 2) secondPublished.resolve();
+    }, controller.signal);
 
     url = "https://storefront.example/collections/all";
     navigation(Promise.resolve(new AbortController().signal));
-    await nextTask();
+    await firstPublished.promise;
+
     url = "https://storefront.example/products/failed";
     navigation(Promise.reject(new Error("Server error")));
-    await nextTask();
     url = "https://storefront.example/products/cancelled";
     navigation(Promise.resolve(AbortSignal.abort()));
-    await nextTask();
+
+    url = "https://storefront.example/products/final";
+    navigation(Promise.resolve(new AbortController().signal));
+    await secondPublished.promise;
 
     assert.deepEqual(events, [
       {
         event: AnalyticsEvent.PAGE_VIEWED,
         payload: { url: "https://storefront.example/collections/all" },
+      },
+      {
+        event: AnalyticsEvent.PAGE_VIEWED,
+        payload: { url: "https://storefront.example/products/final" },
       },
     ]);
   });
@@ -132,17 +143,32 @@ describe("storefront analytics", () => {
     ]);
   });
 
-  it("publishes a cart view from confirmed store state", (t) => {
+  it("publishes a cart view from confirmed store state and nulls pending or unconfirmed carts", (t) => {
     let events = installAnalytics(t);
     let cart = createCart();
-    let store = testCartStore(() => cartState(cart));
+    let confirmedStore = testCartStore(() => cartState(cart));
+    let pendingStore = testCartStore(() => pendingCartState(cart));
+    let withoutTimestamp = { ...createCart(), updatedAt: "" };
+    let unconfirmedStore = testCartStore(() => cartState(withoutTimestamp));
 
-    publishCartViewed(store);
+    assert.equal(publishCartViewed(confirmedStore), true);
+    assert.equal(publishCartViewed(pendingStore), true);
+    assert.equal(publishCartViewed(unconfirmedStore), true);
 
-    assert.equal(events[0]?.event, AnalyticsEvent.CART_VIEWED);
-    let payload = events[0]?.payload;
-    assert.ok(payload && "cart" in payload);
-    assert.equal(payload.cart?.updatedAt, cart.updatedAt);
+    assert.deepEqual(events, [
+      {
+        event: AnalyticsEvent.CART_VIEWED,
+        payload: { cart: expectedAnalyticsCart(cart) },
+      },
+      {
+        event: AnalyticsEvent.CART_VIEWED,
+        payload: { cart: null },
+      },
+      {
+        event: AnalyticsEvent.CART_VIEWED,
+        payload: { cart: null },
+      },
+    ]);
   });
 
   it("defers a cart view until pending cart work settles", (t) => {
@@ -177,11 +203,12 @@ describe("storefront analytics", () => {
     currentState = cartState(currentCart);
     listener?.(currentState);
 
-    assert.equal(events.length, 1);
-    assert.equal(events[0]?.event, AnalyticsEvent.CART_VIEWED);
-    let payload = events[0]?.payload;
-    assert.ok(payload && "cart" in payload);
-    assert.equal(payload.cart?.updatedAt, currentCart.updatedAt);
+    assert.deepEqual(events, [
+      {
+        event: AnalyticsEvent.CART_VIEWED,
+        payload: { cart: expectedAnalyticsCart(currentCart) },
+      },
+    ]);
     assert.equal(listener, undefined);
   });
 
@@ -201,15 +228,46 @@ describe("storefront analytics", () => {
     publishCartViewedWhenSettled(store);
     assert.equal(listeners.size, 1);
 
-    currentState = cartState(createCart());
+    let settledCart = createCart(3);
+    settledCart.updatedAt = "2026-01-01T00:00:02.000Z";
+    currentState = cartState(settledCart);
     for (let listener of listeners) listener(currentState);
 
-    assert.deepEqual(
-      events.map(({ event }) => event),
-      [AnalyticsEvent.CART_VIEWED],
-    );
+    assert.deepEqual(events, [
+      {
+        event: AnalyticsEvent.CART_VIEWED,
+        payload: { cart: expectedAnalyticsCart(settledCart) },
+      },
+    ]);
   });
 });
+
+function expectedAnalyticsCart(cart: ReturnType<typeof createCart>) {
+  return {
+    id: cart.id,
+    updatedAt: cart.updatedAt,
+    cost: cart.cost,
+    lines: {
+      nodes: cart.lines.nodes.map((line) => ({
+        id: line.id,
+        quantity: line.quantity,
+        merchandise: {
+          id: line.merchandise.id,
+          title: line.merchandise.title,
+          price: line.cost.amountPerQuantity,
+          sku: line.merchandise.sku,
+          product: {
+            id: line.merchandise.product.id,
+            title: line.merchandise.product.title,
+            vendor: line.merchandise.product.vendor,
+            productType: line.merchandise.product.productType,
+            handle: line.merchandise.product.handle,
+          },
+        },
+      })),
+    },
+  };
+}
 
 function analyticsProduct(productId: string, variantId: string) {
   return {
@@ -291,13 +349,8 @@ function navigation(finished: Promise<AbortSignal>) {
   );
 }
 
-function nextTask() {
-  return new Promise((resolve) => setTimeout(resolve));
-}
-
 function installAnalytics(t: TestContext): PublishedEvent[] {
   let events: PublishedEvent[] = [];
-  let originalShopify = window.Shopify;
   let analytics: StorefrontAnalytics = {
     publish(event, ...[payload = {}]) {
       events.push({ event, payload });
@@ -317,15 +370,23 @@ function installAnalytics(t: TestContext): PublishedEvent[] {
     },
   };
 
-  Object.defineProperty(window, "Shopify", {
-    configurable: true,
-    value: { ...originalShopify, analytics },
-  });
-  t.after(() => {
+  let hadShopify = Object.hasOwn(window, "Shopify");
+  let value = { ...window.Shopify, analytics };
+  if (hadShopify) {
+    t.mock.property(
+      window,
+      "Shopify",
+      value as unknown as typeof window.Shopify,
+    );
+  } else {
     Object.defineProperty(window, "Shopify", {
       configurable: true,
-      value: originalShopify,
+      value,
+      writable: true,
     });
-  });
+    t.after(() => {
+      delete window.Shopify;
+    });
+  }
   return events;
 }

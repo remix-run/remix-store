@@ -6,8 +6,8 @@ import { SubscribeForm } from "./public/subscribe-form.tsx";
 import { waitFor } from "../../test/wait-for.ts";
 
 describe("subscribe form", () => {
-  it("renders progressive fields and verified product identifiers", async (t) => {
-    let { $, act, cleanup } = render(
+  it("renders progressive fields and verified product identifiers", (t) => {
+    let { $, cleanup } = render(
       <SubscribeForm
         action="/subscribe"
         mode="back-in-stock"
@@ -16,7 +16,6 @@ describe("subscribe form", () => {
       />,
     );
     t.after(cleanup);
-    await flushAsync(act);
 
     assert.equal($("form")?.getAttribute("method"), "post");
     assert.equal($("form")?.getAttribute("action"), "/subscribe");
@@ -35,21 +34,27 @@ describe("subscribe form", () => {
 
   it("posts the hydrated form and renders pending then success", async (t) => {
     let deferred = Promise.withResolvers<Response>();
-    let requests: Array<{ body: URLSearchParams; input: string }> = [];
+    let requests: Array<{
+      accept: string | null;
+      body: URLSearchParams;
+      input: string;
+      method: string | undefined;
+    }> = [];
     t.mock.method(
       globalThis,
       "fetch",
       async (input: RequestInfo | URL, init?: RequestInit) => {
         requests.push({
+          accept: new Headers(init?.headers).get("Accept"),
           body: parseUrlEncodedBody(init?.body),
           input: String(input),
+          method: init?.method,
         });
         return deferred.promise;
       },
     );
     let view = render(<SubscribeForm action="/subscribe" mode="newsletter" />);
     t.after(view.cleanup);
-    await flushAsync(view.act);
     fillForm(view.$);
 
     await view.act(() => submit(view.$));
@@ -57,8 +62,12 @@ describe("subscribe form", () => {
     assert.ok(button instanceof HTMLButtonElement);
     assert.equal(requests.length, 1);
     assert.equal(new URL(requests[0]!.input).pathname, "/subscribe");
-    assert.equal(requests[0]?.body.get("email"), "member@example.com");
-    assert.equal(requests[0]?.body.get("consent"), "yes");
+    assert.equal(requests[0]!.method, "POST");
+    assert.equal(requests[0]!.accept, "application/json");
+    assert.deepEqual(Object.fromEntries(requests[0]!.body), {
+      consent: "yes",
+      email: "member@example.com",
+    });
     assert.equal(button.textContent, "Subscribing…");
     assert.equal(button.disabled, true);
     assert.equal(view.$("form")?.getAttribute("aria-busy"), "true");
@@ -74,6 +83,7 @@ describe("subscribe form", () => {
       view.$('[role="status"]')?.textContent,
       "Thanks for subscribing!",
     );
+    assert.equal(view.$("form")?.getAttribute("aria-busy"), null);
     assert.equal(button.querySelector("svg") instanceof SVGElement, true);
     assert.equal(button.disabled, true);
   });
@@ -90,7 +100,6 @@ describe("subscribe form", () => {
       />,
     );
     t.after(view.cleanup);
-    await flushAsync(view.act);
 
     assert.equal(view.$('[role="status"]')?.textContent, "Already subscribed");
     let button = view.$("button");
@@ -105,7 +114,6 @@ describe("subscribe form", () => {
     let fetch = t.mock.method(globalThis, "fetch", () => deferred.promise);
     let view = render(<SubscribeForm action="/subscribe" mode="newsletter" />);
     t.after(view.cleanup);
-    await flushAsync(view.act);
     fillForm(view.$);
 
     await view.act(() => {
@@ -128,6 +136,30 @@ describe("subscribe form", () => {
     let button = view.$("button");
     assert.ok(button instanceof HTMLButtonElement);
     assert.equal(button.disabled, false);
+    assert.equal(view.$('[role="status"]'), null);
+  });
+
+  it("aborts an in-flight submission when unmounted", async (t) => {
+    let deferred = Promise.withResolvers<Response>();
+    let fetchSignal: AbortSignal | undefined;
+    t.mock.method(
+      globalThis,
+      "fetch",
+      (_input: RequestInfo | URL, init?: RequestInit) => {
+        fetchSignal = init?.signal ?? undefined;
+        return deferred.promise;
+      },
+    );
+    let view = render(<SubscribeForm action="/subscribe" mode="newsletter" />);
+    t.after(view.cleanup);
+    fillForm(view.$);
+
+    await view.act(() => submit(view.$));
+    assert.equal(fetchSignal?.aborted, false);
+
+    view.cleanup();
+    assert.equal(fetchSignal?.aborted, true);
+    deferred.reject(new DOMException("Aborted", "AbortError"));
   });
 
   it("renders server and network failures and restores controls", async (t) => {
@@ -146,7 +178,6 @@ describe("subscribe form", () => {
     });
     let view = render(<SubscribeForm action="/subscribe" mode="newsletter" />);
     t.after(view.cleanup);
-    await flushAsync(view.act);
     fillForm(view.$);
 
     await view.act(() => submit(view.$));
@@ -156,26 +187,23 @@ describe("subscribe form", () => {
     let button = view.$("button");
     assert.ok(button instanceof HTMLButtonElement);
     assert.equal(button.disabled, false);
+    assert.equal(view.$("form")?.getAttribute("aria-busy"), null);
 
     await view.act(() => submit(view.$));
     await waitFor(t, view.act, () =>
-      assert.match(
-        view.$('[role="alert"]')?.textContent ?? "",
-        /Something went wrong/,
+      assert.equal(
+        view.$('[role="alert"]')?.textContent,
+        "Something went wrong. Please try again.",
       ),
-    );
-    assert.doesNotMatch(
-      view.$('[role="alert"]')?.textContent ?? "",
-      /network detail/,
     );
     button = view.$("button");
     assert.ok(button instanceof HTMLButtonElement);
     assert.equal(button.disabled, false);
+    assert.equal(view.$("form")?.getAttribute("aria-busy"), null);
   });
 });
 
 type Query = ReturnType<typeof render>["$"];
-type Act = ReturnType<typeof render>["act"];
 
 function parseUrlEncodedBody(
   body: BodyInit | null | undefined,
@@ -196,11 +224,4 @@ function submit($: Query) {
   form.dispatchEvent(
     new SubmitEvent("submit", { bubbles: true, cancelable: true }),
   );
-}
-
-async function flushAsync(act: Act) {
-  await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-  });
 }

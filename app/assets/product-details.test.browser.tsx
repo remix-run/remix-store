@@ -1,13 +1,14 @@
 import * as assert from "remix/assert";
-import { describe, it } from "remix/test";
+import { describe, it, type TestContext } from "remix/test";
 import { render } from "remix/component/test";
 
+import type { ProductData } from "../data/storefront.ts";
 import {
   BLUE_VARIANT_ID,
   RED_VARIANT_ID,
   createProduct,
 } from "../../test/product-fixtures.ts";
-import { CA_MARKET } from "../lib/public/market.ts";
+import { CA_MARKET, type ActiveMarket } from "../lib/public/market.ts";
 import { resetBrowserCartStore } from "./public/cart-store.ts";
 import { ProductDetails, variantHref } from "./public/product-details.tsx";
 import { waitFor } from "../../test/wait-for.ts";
@@ -21,6 +22,8 @@ type ProductCartUpdatePayload = {
 
 type ProductCartUpdateResult = {
   cart: null;
+  userErrors?: Array<{ message: string }>;
+  warnings?: Array<{ message: string }>;
 };
 
 type UpdateCartConfig = {
@@ -32,55 +35,25 @@ type UpdateCartConfig = {
 };
 
 const shopPayStoreUrl = "https://example.myshopify.com";
-
-let updateCartConfig: UpdateCartConfig | undefined;
-
-async function updateCart(
-  payload: ProductCartUpdatePayload,
-): Promise<ProductCartUpdateResult> {
-  if (!updateCartConfig) throw new Error("updateCart was not configured");
-  return updateCartConfig.handler(async () => ({ cart: null }), payload);
-}
-
-Object.assign(updateCart, {
-  configure(config: UpdateCartConfig) {
-    updateCartConfig = config;
-    return true;
-  },
-  isDefault() {
-    return false;
-  },
-});
-
-Object.defineProperty(window, "Shopify", {
-  configurable: true,
-  value: {
-    actions: {
-      getCart: async () => ({ cart: null }),
-      updateCart,
-    },
-  },
-});
+const NO_IMAGE =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const RED_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E";
+const PRODUCT_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'/%3E";
 
 describe("product form", () => {
   it("updates variant media and price immediately while preserving URL state", async (t) => {
     let product = createProduct();
-    let navigatedTo = "";
-    t.after(resetBrowserCartStore);
-    t.mock.method(window.navigation, "navigate", (url: string | URL) => {
-      navigatedTo = String(url);
-      return { committed: Promise.resolve(), finished: Promise.resolve() };
-    });
+    let navigateSpy = t.mock.method(window.navigation, "navigate", () => ({
+      committed: Promise.resolve(),
+      finished: Promise.resolve(),
+    }));
 
-    let { $, act, cleanup, container } = render(
-      <ProductDetails
-        product={product}
-        search="?ref=campaign&Color=Red"
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let { $, act, container } = await renderProductDetails(t, {
+      product,
+      search: "?ref=campaign&Color=Red",
+    });
 
     let redButton = $('a[href*="Color=Red"]');
     let blueButton = $('a[href*="Color=Blue"]');
@@ -96,7 +69,7 @@ describe("product form", () => {
     assert.equal(checkoutUrl.origin, shopPayStoreUrl);
     assert.equal(checkoutUrl.pathname, "/cart/111:1");
     assert.equal(getComputedStyle(shopPayLink).height, "64px");
-    assert.match(blueButton.textContent ?? "", /Sold out/);
+    assert.equal(blueButton.textContent, "Blue — Sold out");
     assert.equal(missingButton.disabled, true);
 
     let optionTrigger = findOptionButton(container, /^Color: Red$/);
@@ -150,14 +123,23 @@ describe("product form", () => {
       $('input[name="merchandiseId"]')?.getAttribute("value"),
       BLUE_VARIANT_ID,
     );
-    assert.match(
-      $('img[alt="Blue product"]')?.getAttribute("src") ?? "",
-      /blue\.jpg\?width=1200/,
+    assert.equal(
+      $('img[alt="Blue product"]')?.getAttribute("src"),
+      "https://cdn.shopify.com/blue.jpg?width=1200",
     );
     assert.match($("h1")?.closest("section")?.textContent ?? "", /\$15\.00/);
     assert.equal($('button[name="add-to-cart"]')?.textContent, "Sold out");
     assert.equal(getShopPayLink($), null);
-    assert.equal(navigatedTo, "/products/test-product?ref=campaign&Color=Blue");
+    assert.equal(navigateSpy.mock.callCount(), 1);
+    assert.equal(
+      navigateSpy.mock.calls[0]?.arguments[0],
+      "/products/test-product?ref=campaign&Color=Blue",
+    );
+    assert.equal(
+      (navigateSpy.mock.calls[0]?.arguments[1] as { history?: string })
+        ?.history,
+      "replace",
+    );
 
     let combinedListing = $('a[href*="related-product"]');
     assert.ok(combinedListing instanceof HTMLAnchorElement);
@@ -171,20 +153,17 @@ describe("product form", () => {
       $('input[name="merchandiseId"]')?.getAttribute("value"),
       RED_VARIANT_ID,
     );
-    assert.equal(getShopPayLink($)?.hasAttribute("href"), true);
+    let restoredShopPay = getShopPayLink($);
+    assert.ok(restoredShopPay);
+    assert.equal(new URL(restoredShopPay.href).pathname, "/cart/111:1");
   });
 
   it("loads each gallery's first image first, and nothing for the hidden copy", async (t) => {
-    t.after(resetBrowserCartStore);
-    let { act, cleanup, container } = render(
-      <ProductDetails
-        product={createProduct()}
-        search=""
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let product = createProduct();
+    product.selectedOrFirstAvailableVariant!.image!.url = RED_SVG;
+    product.images.nodes[0]!.url = PRODUCT_SVG;
+
+    let { container } = await renderProductDetails(t, { product, search: "" });
 
     let imagesNamed = (alt: string) => [
       ...container.querySelectorAll<HTMLImageElement>(`img[alt="${alt}"]`),
@@ -206,14 +185,12 @@ describe("product form", () => {
       ],
     );
 
-    await Promise.all(
-      firstImages.map((image) => image.decode().catch(() => {})),
-    );
+    await Promise.all(firstImages.map((image) => image.decode()));
     let hidden = firstImages.find((image) => !image.checkVisibility());
     let shown = firstImages.find((image) => image.checkVisibility());
     assert.ok(hidden && shown);
-    assert.match(hidden.currentSrc, /^data:/);
-    assert.match(shown.currentSrc, /^https:\/\/cdn\.shopify\.com\//);
+    assert.equal(hidden.currentSrc, NO_IMAGE);
+    assert.equal(shown.currentSrc, RED_SVG);
   });
 
   it("preserves the Shop Pay height when changing available variants", async (t) => {
@@ -223,21 +200,12 @@ describe("product form", () => {
     )?.firstSelectableVariant;
     assert.ok(blueVariant);
     blueVariant.availableForSale = true;
-    t.after(resetBrowserCartStore);
     t.mock.method(window.navigation, "navigate", () => ({
       committed: Promise.resolve(),
       finished: Promise.resolve(),
     }));
 
-    let { $, act, cleanup } = render(
-      <ProductDetails
-        product={product}
-        search=""
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let { $, act } = await renderProductDetails(t, { product, search: "" });
 
     let blueButton = $('a[href*="Color=Blue"]');
     assert.ok(blueButton instanceof HTMLAnchorElement);
@@ -249,10 +217,87 @@ describe("product form", () => {
     assert.equal(getComputedStyle(shopPayLink).height, "64px");
   });
 
+  it("submits add-to-cart with a 2s confirmation state and surfaces errors inline", async (t) => {
+    let timers = t.useFakeTimers();
+    let requests: Array<{
+      body: ProductCartUpdatePayload;
+      method: string;
+      url: string;
+    }> = [];
+    let pendingMutation = Promise.withResolvers<Response>();
+    t.mock.method(
+      globalThis,
+      "fetch",
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        requests.push({
+          body: JSON.parse(String(init?.body)) as ProductCartUpdatePayload,
+          method: init?.method ?? "GET",
+          url: String(input),
+        });
+        return pendingMutation.promise;
+      },
+    );
+
+    let { $, act } = await renderProductDetails(t, {
+      product: createProduct(),
+      search: "?Color=Red",
+    });
+
+    let addButton = $('button[name="add-to-cart"]');
+    let form = addButton?.closest("form");
+    assert.ok(addButton instanceof HTMLButtonElement);
+    assert.ok(form instanceof HTMLFormElement);
+
+    await act(() => addButton.click());
+    await waitFor(t, act, () => assert.equal(requests.length, 1));
+    assert.deepEqual(requests[0], {
+      body: { lines: [{ merchandiseId: RED_VARIANT_ID, quantity: 1 }] },
+      method: "POST",
+      url: "/api/cart",
+    });
+    assert.equal(form.getAttribute("aria-busy"), "true");
+    assert.equal(addButton.disabled, true);
+    assert.equal(addButton.getAttribute("aria-label"), "Adding to cart");
+
+    pendingMutation.resolve(
+      Response.json({ cart: null, userErrors: [], warnings: [] }),
+    );
+    await waitFor(t, act, () =>
+      assert.equal(addButton.getAttribute("aria-label"), "Added to cart"),
+    );
+    assert.equal(addButton.disabled, true);
+
+    await timers.advanceAsync(1999);
+    await act(() => {});
+    assert.equal(addButton.getAttribute("aria-label"), "Added to cart");
+
+    await timers.advanceAsync(1);
+    await waitFor(t, act, () => {
+      assert.equal(form.getAttribute("aria-busy"), null);
+      assert.equal(addButton.disabled, false);
+    });
+    assert.equal(addButton.getAttribute("aria-label"), null);
+    assert.equal(addButton.textContent, "Add to cart");
+
+    pendingMutation = Promise.withResolvers<Response>();
+    await act(() => addButton.click());
+    await waitFor(t, act, () => assert.equal(requests.length, 2));
+    pendingMutation.reject(new Error("Cart service unavailable"));
+    await waitFor(t, act, () => {
+      assert.equal(addButton.disabled, false);
+      assert.equal(
+        form.querySelector('[role="alert"]')?.textContent,
+        "Cart service unavailable",
+      );
+    });
+    assert.equal(addButton.textContent, "Add to cart");
+  });
+
   it("hydrates and submits only verified identifiers for the selected sold-out variant", async (t) => {
     let product = createProduct();
-    let requestBody: URLSearchParams | undefined;
-    t.after(resetBrowserCartStore);
+    let capturedRequest:
+      | { body: URLSearchParams; method: string; url: string }
+      | undefined;
     t.mock.method(window.navigation, "navigate", () => ({
       committed: Promise.resolve(),
       finished: Promise.resolve(),
@@ -260,21 +305,20 @@ describe("product form", () => {
     t.mock.method(
       globalThis,
       "fetch",
-      async (_input: RequestInfo | URL, init?: RequestInit) => {
-        requestBody = parseUrlEncodedBody(init?.body);
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        capturedRequest = {
+          body: parseUrlEncodedBody(init?.body),
+          method: init?.method ?? "GET",
+          url: String(input),
+        };
         return Response.json({ message: "Notification saved", success: true });
       },
     );
 
-    let { $, act, cleanup } = render(
-      <ProductDetails
-        product={product}
-        search="?Color=Red"
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let { $, act } = await renderProductDetails(t, {
+      product,
+      search: "?Color=Red",
+    });
     assert.equal($("#back-in-stock-email"), null);
 
     let blue = $('a[href*="Color=Blue"]');
@@ -286,7 +330,7 @@ describe("product form", () => {
     );
     assert.equal(
       $('input[name="variant-id"]')?.getAttribute("value"),
-      "gid://shopify/ProductVariant/222",
+      BLUE_VARIANT_ID,
     );
     assert.equal($('input[name="variant-title"]'), null);
 
@@ -302,34 +346,23 @@ describe("product form", () => {
     );
     await waitFor(t, act, () => assert.ok($('[role="status"]')));
 
-    assert.ok(requestBody);
-    assert.deepEqual([...requestBody.keys()].sort(), [
-      "consent",
-      "email",
-      "product-handle",
-      "variant-id",
-    ]);
-    assert.equal(requestBody?.get("product-handle"), "test-product");
-    assert.equal(
-      requestBody?.get("variant-id"),
-      "gid://shopify/ProductVariant/222",
-    );
+    assert.ok(capturedRequest);
+    assert.equal(new URL(capturedRequest.url).pathname, "/subscribe");
+    assert.equal(capturedRequest.method, "POST");
+    assert.deepEqual(Object.fromEntries(capturedRequest.body.entries()), {
+      consent: "yes",
+      email: "member@example.com",
+      "product-handle": "test-product",
+      "variant-id": BLUE_VARIANT_ID,
+    });
     assert.equal($('[role="status"]')?.textContent, "Notification saved");
   });
 
   it("hides Shopify’s default-only variant selector", async (t) => {
-    let product = createDefaultVariantProduct();
-    t.after(resetBrowserCartStore);
-
-    let { $, act, cleanup } = render(
-      <ProductDetails
-        product={product}
-        search=""
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let { $ } = await renderProductDetails(t, {
+      product: createDefaultVariantProduct(),
+      search: "",
+    });
 
     assert.equal($("button[popovertarget]"), null);
     assert.equal($("[popover]"), null);
@@ -345,22 +378,14 @@ describe("product form", () => {
   });
 
   it("hides options that have only one value, but keeps them in variant URLs", async (t) => {
-    let product = createProductWithSingleValueOption();
-    t.after(resetBrowserCartStore);
-
-    let { $, $$, act, cleanup } = render(
-      <ProductDetails
-        product={product}
-        search=""
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let { $, $$ } = await renderProductDetails(t, {
+      product: createProductWithSingleValueOption(),
+      search: "",
+    });
 
     let optionButtons = $$("button[popovertarget]");
     assert.equal(optionButtons.length, 1);
-    assert.match(optionButtons[0]?.textContent ?? "", /^Color: Red/);
+    assert.equal(optionButtons[0]?.textContent, "Color: Red");
     assert.equal(
       $('a[href*="Color=Blue"]')?.getAttribute("href"),
       "/products/test-product?Fit=Classic&Color=Blue",
@@ -368,18 +393,10 @@ describe("product form", () => {
   });
 
   it("gives each option menu on a multi-option product a distinct native popover", async (t) => {
-    let product = createProductWithMultipleOptions();
-    t.after(resetBrowserCartStore);
-
-    let { $$, act, cleanup, container } = render(
-      <ProductDetails
-        product={product}
-        search=""
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let { $$, container } = await renderProductDetails(t, {
+      product: createProductWithMultipleOptions(),
+      search: "",
+    });
 
     let triggers = [...$$("button[popovertarget]")];
     assert.equal(triggers.length, 2);
@@ -399,17 +416,8 @@ describe("product form", () => {
   it("disables add-to-cart until a variant is resolved", async (t) => {
     let product = createProduct();
     product.selectedOrFirstAvailableVariant = null;
-    t.after(resetBrowserCartStore);
 
-    let { $, act, cleanup } = render(
-      <ProductDetails
-        product={product}
-        search=""
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let { $ } = await renderProductDetails(t, { product, search: "" });
 
     let addButton = $('button[name="add-to-cart"]');
     assert.ok(addButton instanceof HTMLButtonElement);
@@ -421,37 +429,20 @@ describe("product form", () => {
   });
 
   it("retains the Canadian prefix in variant and form navigation", async (t) => {
-    let product = createProduct();
-    t.after(resetBrowserCartStore);
-    let { $, act, cleanup } = render(
-      <ProductDetails
-        market={CA_MARKET}
-        product={product}
-        search="?ref=campaign&Color=Red"
-        shopPayStoreUrl={shopPayStoreUrl}
-      />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let { $ } = await renderProductDetails(t, {
+      market: CA_MARKET,
+      product: createProduct(),
+      search: "?ref=campaign&Color=Red",
+    });
 
-    assert.match(
-      $('a[href*="Color=Blue"]')?.getAttribute("href") ?? "",
-      /^\/en-ca\/products\/test-product\?/,
+    assert.equal(
+      $('a[href*="Color=Blue"]')?.getAttribute("href"),
+      "/en-ca/products/test-product?ref=campaign&Color=Blue",
     );
     assert.equal($("form")?.getAttribute("action"), "/en-ca/api/cart");
-    assert.equal(
-      variantHref(
-        "test-product",
-        [{ name: "Color", value: "Blue" }],
-        [{ name: "Color" }],
-        "",
-        "/en-ca",
-      ),
-      "/en-ca/products/test-product?Color=Blue",
-    );
   });
 
-  it("builds variant URLs by replacing only product option parameters", () => {
+  it("builds variant URLs by replacing only product option parameters and preserving market prefixes", () => {
     assert.equal(
       variantHref(
         "other-product",
@@ -464,8 +455,87 @@ describe("product form", () => {
       ),
       "/products/other-product?ref=campaign&Size=Large&Color=Green",
     );
+    assert.equal(
+      variantHref(
+        "test-product",
+        [{ name: "Color", value: "Blue" }],
+        [{ name: "Color" }],
+        "",
+        "/en-ca",
+      ),
+      "/en-ca/products/test-product?Color=Blue",
+    );
   });
 });
+
+async function renderProductDetails(
+  t: TestContext,
+  props: {
+    market?: ActiveMarket;
+    product: ProductData;
+    search: string;
+  },
+) {
+  installShopifyActions(t);
+  t.after(resetBrowserCartStore);
+
+  let view = render(
+    <ProductDetails
+      market={props.market}
+      product={props.product}
+      search={props.search}
+      shopPayStoreUrl={shopPayStoreUrl}
+    />,
+  );
+  t.after(view.cleanup);
+  await view.act(() => {});
+  return view;
+}
+
+function installShopifyActions(t: TestContext) {
+  let updateCartConfig: UpdateCartConfig | undefined;
+
+  async function updateCart(
+    payload: ProductCartUpdatePayload,
+  ): Promise<ProductCartUpdateResult> {
+    if (!updateCartConfig) throw new Error("updateCart was not configured");
+    return updateCartConfig.handler(async () => ({ cart: null }), payload);
+  }
+
+  Object.assign(updateCart, {
+    configure(config: UpdateCartConfig) {
+      updateCartConfig = config;
+      return true;
+    },
+    isDefault() {
+      return false;
+    },
+  });
+
+  let value = {
+    ...window.Shopify,
+    actions: {
+      getCart: async () => ({ cart: null }),
+      updateCart,
+    },
+  };
+  if (Object.hasOwn(window, "Shopify")) {
+    t.mock.property(
+      window,
+      "Shopify",
+      value as unknown as typeof window.Shopify,
+    );
+  } else {
+    Object.defineProperty(window, "Shopify", {
+      configurable: true,
+      value,
+      writable: true,
+    });
+    t.after(() => {
+      delete window.Shopify;
+    });
+  }
+}
 
 function parseUrlEncodedBody(
   body: BodyInit | null | undefined,
@@ -567,13 +637,4 @@ function createProductWithSingleValueOption() {
   product.encodedVariantExistence = "v1_0:0 2 3";
   product.encodedVariantAvailability = "v1_0:0 3";
   return product;
-}
-
-type Act = ReturnType<typeof render>["act"];
-
-async function flushAsync(act: Act) {
-  await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-  });
 }

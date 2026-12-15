@@ -9,6 +9,7 @@ import { render } from "remix/component/test";
 import type { SerializedCartData } from "../data/cart.ts";
 import { CA_MARKET } from "../lib/public/market.ts";
 import {
+  CART_LINE_ID,
   createCart,
   createCartInitialData,
   VARIANT_ID,
@@ -79,62 +80,16 @@ type OpenCartConfig = {
   handler?(defaultHandler: () => Promise<void>): Promise<void>;
 };
 
-let updateCartConfig: UpdateCartConfig | undefined;
+// `configureOpenCartAction()` is page-lifetime configuration in `cart.tsx`, so
+// this single function preserves the registered DOM handler across tests while
+// throwing if it was never configured.
 let openCartConfig: OpenCartConfig | undefined;
 
-async function updateCart(
-  payload: CartUpdatePayload,
-  options?: UpdateCartOptions,
-): Promise<CartEndpointResult> {
-  if (!updateCartConfig) throw new Error("updateCart was not configured");
-
-  let resultPromise = updateCartConfig.handler(
-    async () => {
-      throw new Error("The test Standard Action requires an app cart handler");
-    },
-    payload,
-    options,
-  );
-
-  let line = payload.lines?.[0];
-  if (line) {
-    let action: "add" | "remove" | "update" = line.merchandiseId
-      ? "add"
-      : line.quantity === 0
-        ? "remove"
-        : "update";
-    let eventPromise = resultPromise.then((result) => ({
-      ...result,
-      cart: result.cart ? toStandardCart(result.cart) : null,
-    }));
-    let event = new Event("shopify:cart:lines-update");
-    Object.assign(event, {
-      action,
-      context: options?.event?.context ?? "standard-action",
-      detail: options?.event?.detail,
-      lines: payload.lines,
-      promise: eventPromise,
-    });
-    updateCartConfig
-      .eventTarget({ type: "shopify:cart:lines-update", action })
-      ?.dispatchEvent(event);
-  }
-
-  return resultPromise;
-}
-
-Object.assign(updateCart, {
-  configure(config: UpdateCartConfig) {
-    updateCartConfig = config;
-    return true;
-  },
-  isDefault() {
-    return false;
-  },
-});
-
 async function openCart(): Promise<void> {
-  if (openCartConfig?.handler) return openCartConfig.handler(async () => {});
+  if (!openCartConfig?.handler) {
+    throw new Error("openCart was not configured");
+  }
+  return openCartConfig.handler(async () => {});
 }
 
 Object.assign(openCart, {
@@ -147,27 +102,15 @@ Object.assign(openCart, {
   },
 });
 
-Object.defineProperty(window, "Shopify", {
-  configurable: true,
-  value: {
-    actions: {
-      getCart: async () => ({ cart: null }),
-      openCart,
-      updateCart,
-    },
-  },
-});
-
 describe("cart interactions", () => {
   it("publishes a cart view for each actual drawer opening", async (t) => {
     useDesktopCartViewport(t);
-    let events = useAnalyticsSpy(t);
+    let { events } = setupCartTest(t);
     let initialData = createCartInitialData();
-    t.after(resetBrowserCartStore);
 
     let { $, act, cleanup } = render(<CartShell initialData={initialData} />);
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     let trigger = $('button[aria-controls="cart-drawer"]');
     let drawer = $("#cart-drawer");
@@ -179,25 +122,35 @@ describe("cart interactions", () => {
     await act(() => trigger.click());
 
     assert.deepEqual(
-      events.map(({ event }) => event),
-      [AnalyticsEvent.CART_VIEWED, AnalyticsEvent.CART_VIEWED],
-    );
-    assert.equal(
-      events[0]?.payload.cart?.updatedAt,
-      initialData.cart?.updatedAt,
+      events.map(({ event, payload }) => ({
+        cartId: payload.cart?.id ?? null,
+        event,
+        updatedAt: payload.cart?.updatedAt ?? null,
+      })),
+      [
+        {
+          cartId: initialData.cart?.id ?? null,
+          event: AnalyticsEvent.CART_VIEWED,
+          updatedAt: initialData.cart?.updatedAt ?? null,
+        },
+        {
+          cartId: initialData.cart?.id ?? null,
+          event: AnalyticsEvent.CART_VIEWED,
+          updatedAt: initialData.cart?.updatedAt ?? null,
+        },
+      ],
     );
   });
 
   it("defers a drawer view opened mid-mutation until the cart settles", async (t) => {
     useDesktopCartViewport(t);
-    let events = useAnalyticsSpy(t);
+    let { events } = setupCartTest(t);
     let api = createCartApiMock(t);
     let initialData = createCartInitialData();
-    t.after(resetBrowserCartStore);
 
     let { $, act, cleanup } = render(<CartShell initialData={initialData} />);
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     let trigger = $('button[aria-controls="cart-drawer"]');
     let drawer = $("#cart-drawer");
@@ -216,6 +169,11 @@ describe("cart interactions", () => {
     assert.ok(increase instanceof HTMLButtonElement);
     await act(() => increase.click());
     await waitFor(t, act, () => assert.equal(api.requests.length, 1));
+    assert.equal(api.requests[0]?.url, "/api/cart");
+    assert.equal(api.requests[0]?.method, "POST");
+    assert.deepEqual(api.requests[0]?.body, {
+      lines: [{ id: CART_LINE_ID, quantity: 2 }],
+    });
 
     // Reopening while the mutation is in flight waits for the confirmed
     // cart instead of publishing `cart: null`.
@@ -234,45 +192,35 @@ describe("cart interactions", () => {
     );
   });
 
-  it("publishes a full cart page view with its confirmed cart", async (t) => {
-    let events = useAnalyticsSpy(t);
+  it("publishes a full cart page view for confirmed and empty carts", async (t) => {
+    let { events } = setupCartTest(t);
     let initialData = createCartInitialData();
-    t.after(resetBrowserCartStore);
 
-    let { act, cleanup } = render(
-      <CartPageContent initialData={initialData} />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
+    let populated = render(<CartPageContent initialData={initialData} />);
+    await populated.act(() => {});
+    populated.cleanup();
+    resetBrowserCartStore();
 
+    let empty = render(<CartPageContent initialData={{ cart: null }} />);
+    t.after(empty.cleanup);
+    await empty.act(() => {});
+
+    assert.equal(events.length, 2);
     assert.equal(events[0]?.event, AnalyticsEvent.CART_VIEWED);
+    assert.equal(events[0]?.payload.cart?.id, initialData.cart?.id);
     assert.equal(
       events[0]?.payload.cart?.updatedAt,
       initialData.cart?.updatedAt,
     );
-  });
-
-  it("publishes an empty full cart page view as a null cart", async (t) => {
-    let events = useAnalyticsSpy(t);
-    t.after(resetBrowserCartStore);
-
-    let { act, cleanup } = render(
-      <CartPageContent initialData={{ cart: null }} />,
-    );
-    t.after(cleanup);
-    await flushAsync(act);
-
-    assert.deepEqual(events, [
-      {
-        event: AnalyticsEvent.CART_VIEWED,
-        payload: { cart: null },
-      },
-    ]);
+    assert.deepEqual(events[1], {
+      event: AnalyticsEvent.CART_VIEWED,
+      payload: { cart: null },
+    });
   });
 
   it("reveals the cart trigger label by width without fading it", (t) => {
     useDesktopCartViewport(t);
-    t.after(resetBrowserCartStore);
+    setupCartTest(t);
 
     let { $, cleanup } = render(
       <CartShell initialData={createCartInitialData()} />,
@@ -292,9 +240,9 @@ describe("cart interactions", () => {
 
   it("uses server data without fetching and supports every dialog trigger", async (t) => {
     useDesktopCartViewport(t);
+    setupCartTest(t);
     let api = createCartApiMock(t);
     let initialData = createCartInitialData();
-    t.after(resetBrowserCartStore);
 
     let { $, act, cleanup } = render(
       <>
@@ -312,7 +260,7 @@ describe("cart interactions", () => {
     assert.match(initialTrigger.textContent ?? "", /1Item in cart/);
     assert.equal(initialTrigger.getAttribute("aria-expanded"), "false");
 
-    await flushAsync(act);
+    await act(() => {});
     assert.equal(api.requests.length, 0);
 
     let drawer = $("#cart-drawer");
@@ -352,10 +300,10 @@ describe("cart interactions", () => {
   });
 
   it("renders Canadian cart links, forms, and money with the active market", (t) => {
+    setupCartTest(t);
     let cart = createCart();
     // en-CA disambiguates the USD fixture with a US prefix; this proves the
     // formatter is using the active market locale rather than converting money.
-    t.after(resetBrowserCartStore);
 
     let { container, cleanup } = render(
       <CartPageContent initialData={{ cart }} market={CA_MARKET} />,
@@ -370,11 +318,11 @@ describe("cart interactions", () => {
   });
 
   it("updates USD shipping progress in the drawer and page without promising free shipping", async (t) => {
+    setupCartTest(t);
     let api = createCartApiMock(t);
     let cart = createCart();
     cart.cost.subtotalAmount.amount = "50";
     let initialData = { cart };
-    t.after(resetBrowserCartStore);
 
     let { $$, act, container, cleanup } = render(
       <>
@@ -383,15 +331,16 @@ describe("cart interactions", () => {
       </>,
     );
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     for (let progress of $$('progress[aria-label="Free shipping progress"]')) {
       assert.ok(progress instanceof HTMLProgressElement);
       assert.equal(progress.value, 66);
       assert.equal(progress.max, 100);
+      assert.equal(progress.hasAttribute("data-complete"), false);
     }
     assert.equal($$('progress[aria-label="Free shipping progress"]').length, 2);
-    assert.match(container.textContent, /Add \$25\.00 more/);
+    assert.match(container.textContent, /Add \$25\.00 more for free shipping/);
     assert.match(
       container.textContent,
       /Shipping options confirmed at checkout/,
@@ -399,11 +348,11 @@ describe("cart interactions", () => {
     assert.doesNotMatch(container.textContent, /Free shipping with a US\$75/);
 
     let quantity = 1;
-    for (let [amount, percentage] of [
-      ["74.99", "99"],
-      ["75", "100"],
-      ["150", "100"],
-      ["0", "0"],
+    for (let [amount, percentage, remaining] of [
+      ["74.99", "99", "$0.01"],
+      ["75", "100", null],
+      ["150", "100", null],
+      ["0", "0", "$75.00"],
     ] as const) {
       let mutation = api.enqueue();
       let increase = $$('button[aria-label="Increase quantity"]')[1];
@@ -426,19 +375,28 @@ describe("cart interactions", () => {
         );
       });
 
+      assert.deepEqual(
+        Array.from(
+          $$('progress[aria-label="Free shipping progress"]'),
+          (progress) => progress.hasAttribute("data-complete"),
+        ),
+        [remaining === null, remaining === null],
+      );
       assert.doesNotMatch(
         container.textContent,
         /Your shipping is free|Free shipping unlocked/,
       );
-      if (Number(amount) >= 75) {
+      if (remaining === null) {
         assert.match(
           container.textContent,
           /You've reached the US\$75 free shipping minimum/,
         );
       } else {
-        assert.match(
-          container.textContent,
-          /Add \$[\d.]+ more for free shipping/,
+        assert.ok(
+          container.textContent.includes(
+            `Add ${remaining} more for free shipping`,
+          ),
+          `Expected remaining prompt for ${remaining}`,
         );
         assert.doesNotMatch(container.textContent, /You've reached/);
       }
@@ -446,11 +404,11 @@ describe("cart interactions", () => {
   });
 
   it("keeps the USD minimum explanation when Canadian cart money changes to CAD", async (t) => {
+    setupCartTest(t);
     let api = createCartApiMock(t);
     let cart = createCart();
     cart.cost.subtotalAmount.amount = "50";
     let initialData = { cart };
-    t.after(resetBrowserCartStore);
 
     let { $$, act, container, cleanup } = render(
       <>
@@ -459,7 +417,7 @@ describe("cart interactions", () => {
       </>,
     );
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     assert.equal($$('progress[aria-label="Free shipping progress"]').length, 2);
     for (let progress of $$('progress[aria-label="Free shipping progress"]')) {
@@ -515,13 +473,13 @@ describe("cart interactions", () => {
 
   it("closes after removing the final line without rendering an empty dialog", async (t) => {
     useDesktopCartViewport(t);
+    setupCartTest(t);
     let api = createCartApiMock(t);
     let initialData = createCartInitialData();
-    t.after(resetBrowserCartStore);
 
     let { $, act, cleanup } = render(<CartShell initialData={initialData} />);
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     let drawer = $("#cart-drawer");
     let trigger = $('button[aria-controls="cart-drawer"]');
@@ -538,11 +496,14 @@ describe("cart interactions", () => {
     assert.equal(drawer.open, false);
     assert.doesNotMatch(drawer.textContent ?? "", /empty/i);
     assert.match(drawer.textContent ?? "", /Test Product/);
-    assert.equal(api.requests[0]?.body.lines?.[0]?.quantity, 0);
+    assert.deepEqual(api.requests[0]?.body, {
+      lines: [{ id: CART_LINE_ID, quantity: 0 }],
+    });
 
     mutation.resolve({ cart: createCart(0), userErrors: [], warnings: [] });
-    await flushAsync(act);
+    await waitFor(t, act, () => assert.ok($('a[href="/collections/all"]')));
     assert.match($('a[href="/collections/all"]')?.textContent ?? "", /ShopAll/);
+    assert.equal(drawer.dataset.cartEmpty, "true");
     assert.doesNotMatch(drawer.textContent ?? "", /empty/i);
 
     assert.equal(configureOpenCartAction(), true);
@@ -550,38 +511,87 @@ describe("cart interactions", () => {
     assert.equal(drawer.open, false);
   });
 
-  it("renders compare-at pricing and server-provided automatic discounts", (t) => {
-    let cart = createCart();
-    cart.lines.nodes[0]!.cost.compareAtAmountPerQuantity = {
+  it("renders compare-at pricing and automatic discount labels without mislabeling code discounts", (t) => {
+    setupCartTest(t);
+
+    let defaultAutomatic = createCart();
+    defaultAutomatic.lines.nodes[0]!.cost.compareAtAmountPerQuantity = {
       amount: "15",
       currencyCode: "USD",
     };
-    cart.lines.nodes[0]!.discountAllocations = [
+    defaultAutomatic.lines.nodes[0]!.discountAllocations = [
       {
         __typename: "CartAutomaticDiscountAllocation",
         discountedAmount: { amount: "5", currencyCode: "USD" },
       },
     ];
-    cart.cost.subtotalAmount.amount = "15";
-    cart.cost.totalAmount.amount = "10";
-    t.after(resetBrowserCartStore);
+    defaultAutomatic.cost.subtotalAmount.amount = "15";
+    defaultAutomatic.cost.totalAmount.amount = "10";
 
-    let { container, cleanup } = render(
-      <CartPageContent initialData={{ cart }} />,
+    let first = render(
+      <CartPageContent initialData={{ cart: defaultAutomatic }} />,
     );
-    t.after(cleanup);
+    try {
+      assert.equal(
+        first.container.querySelector("[data-line-price] s")?.textContent,
+        "$15.00 each",
+      );
+      assert.match(first.container.textContent, /Automatic discount-\$5\.00/);
+      assert.match(first.container.textContent, /Total\$10\.00/);
+      assert.match(
+        first.container.textContent,
+        /Taxes & Shipping details at checkout/,
+      );
+    } finally {
+      first.cleanup();
+      resetBrowserCartStore();
+    }
 
-    assert.equal(
-      container.querySelector("[data-line-price] s")?.textContent,
-      "$15.00 each",
+    let namedAutomatic = createCart();
+    namedAutomatic.cost.totalAmount.amount = "8";
+    namedAutomatic.lines.nodes[0]!.discountAllocations = [
+      {
+        __typename: "CartAutomaticDiscountAllocation",
+        discountedAmount: { amount: "2", currencyCode: "USD" },
+      },
+    ];
+    let second = render(
+      <CartPageContent
+        initialData={{ cart: namedAutomatic }}
+        automaticDiscountLabel="Summer Sale"
+      />,
     );
-    assert.match(container.textContent, /Automatic discount-\$5\.00/);
-    assert.match(container.textContent, /Total\$10\.00/);
-    assert.match(container.textContent, /Taxes & Shipping details at checkout/);
+    try {
+      assert.match(second.container.textContent, /Summer Sale-\$2\.00/);
+      assert.doesNotMatch(second.container.textContent, /Automatic discount/);
+    } finally {
+      second.cleanup();
+      resetBrowserCartStore();
+    }
+
+    let codeDiscount = createCart();
+    codeDiscount.cost.totalAmount.amount = "7";
+    codeDiscount.lines.nodes[0]!.discountAllocations = [
+      {
+        __typename: "CartCodeDiscountAllocation",
+        discountedAmount: { amount: "3", currencyCode: "USD" },
+      },
+    ];
+    let third = render(
+      <CartPageContent
+        initialData={{ cart: codeDiscount }}
+        automaticDiscountLabel="Summer Sale"
+      />,
+    );
+    t.after(third.cleanup);
+
+    assert.match(third.container.textContent, /Total\$7\.00/);
+    assert.doesNotMatch(third.container.textContent, /Summer Sale/);
+    assert.doesNotMatch(third.container.textContent, /Automatic discount/);
   });
 
   it("names cart page variants by title and omits Shopify's default title", (t) => {
-    t.after(resetBrowserCartStore);
+    setupCartTest(t);
     let lineText = (title: string, size: string) => {
       let cart = createCart();
       let merchandise = cart.lines.nodes[0]!.merchandise;
@@ -590,10 +600,12 @@ describe("cart interactions", () => {
       let { container, cleanup } = render(
         <CartPageContent initialData={{ cart }} />,
       );
-      let text = container.querySelector("li")?.textContent ?? "";
-      cleanup();
-      resetBrowserCartStore();
-      return text;
+      try {
+        return container.querySelector("li")?.textContent ?? "";
+      } finally {
+        cleanup();
+        resetBrowserCartStore();
+      }
     };
 
     let sized = lineText("Medium", "Medium");
@@ -606,57 +618,10 @@ describe("cart interactions", () => {
     );
   });
 
-  it("labels automatic line allocations with the sale title", (t) => {
-    let cart = createCart();
-    cart.cost.totalAmount.amount = "8";
-    cart.lines.nodes[0]!.discountAllocations = [
-      {
-        __typename: "CartAutomaticDiscountAllocation",
-        discountedAmount: { amount: "2", currencyCode: "USD" },
-      },
-    ];
-    t.after(resetBrowserCartStore);
-
-    let { container, cleanup } = render(
-      <CartPageContent
-        initialData={{ cart }}
-        automaticDiscountLabel="Summer Sale"
-      />,
-    );
-    t.after(cleanup);
-
-    assert.match(container.textContent, /Summer Sale-\$2\.00/);
-    assert.doesNotMatch(container.textContent, /Automatic discount/);
-  });
-
-  it("does not label code discounts as the store-wide sale", (t) => {
-    let cart = createCart();
-    cart.cost.totalAmount.amount = "7";
-    cart.lines.nodes[0]!.discountAllocations = [
-      {
-        __typename: "CartCodeDiscountAllocation",
-        discountedAmount: { amount: "3", currencyCode: "USD" },
-      },
-    ];
-    t.after(resetBrowserCartStore);
-
-    let { container, cleanup } = render(
-      <CartPageContent
-        initialData={{ cart }}
-        automaticDiscountLabel="Summer Sale"
-      />,
-    );
-    t.after(cleanup);
-
-    assert.match(container.textContent, /Total\$7\.00/);
-    assert.doesNotMatch(container.textContent, /Summer Sale/);
-    assert.doesNotMatch(container.textContent, /Automatic discount/);
-  });
-
   it("keeps one live cart across an empty-cart add and stale server props", async (t) => {
+    setupCartTest(t);
     let api = createCartApiMock(t);
     let initialData = { cart: null };
-    t.after(resetBrowserCartStore);
 
     let { $, act, cleanup } = render(
       <>
@@ -669,7 +634,7 @@ describe("cart interactions", () => {
       </>,
     );
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     let drawer = $("#cart-drawer");
     let add = $('button[type="submit"]');
@@ -681,7 +646,11 @@ describe("cart interactions", () => {
     await waitFor(t, act, () => assert.equal(api.requests.length, 1));
     assert.equal(drawer.open, false);
     assert.equal(add.textContent, "Adding…");
-    assert.equal(api.requests[0]?.body.lines?.[0]?.merchandiseId, VARIANT_ID);
+    assert.equal(api.requests[0]?.url, "/api/cart");
+    assert.equal(api.requests[0]?.method, "POST");
+    assert.deepEqual(api.requests[0]?.body, {
+      lines: [{ merchandiseId: VARIANT_ID, quantity: 1 }],
+    });
 
     mutation.resolve({ cart: createCart(), userErrors: [], warnings: [] });
     await waitFor(t, act, () => assert.equal(add.textContent, "Add to cart"));
@@ -694,12 +663,12 @@ describe("cart interactions", () => {
 
     let cartPage = render(<CartPageContent initialData={initialData} />);
     t.after(cartPage.cleanup);
-    await flushAsync(cartPage.act);
+    await cartPage.act(() => {});
     assert.match(cartPage.container.textContent, /Test Product/);
   });
 
   it("hydrates frame markup without a mismatch when the cart has already loaded", async (t) => {
-    t.after(resetBrowserCartStore);
+    setupCartTest(t);
     // Frame responses skip the cart query, so the server renders the shell's
     // loading state. Render that markup before any cart data exists.
     let html = await renderToString(<CartShell />);
@@ -729,9 +698,9 @@ describe("cart interactions", () => {
   });
 
   it("keeps the dialog closed and reports rejected add-to-cart errors inline", async (t) => {
+    setupCartTest(t);
     let api = createCartApiMock(t);
     let initialData = createCartInitialData(0);
-    t.after(resetBrowserCartStore);
 
     let { $, act, cleanup } = render(
       <>
@@ -744,7 +713,7 @@ describe("cart interactions", () => {
       </>,
     );
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     let drawer = $("#cart-drawer");
     let add = $('button[type="submit"]');
@@ -762,22 +731,22 @@ describe("cart interactions", () => {
     await waitFor(t, act, () => assert.equal(add.textContent, "Add to cart"));
 
     assert.equal(drawer.open, false);
-    assert.match(
-      add.closest("form")?.querySelector('[role="alert"]')?.textContent ?? "",
-      /This variant is sold out\./,
+    assert.equal(
+      add.closest("form")?.querySelector('[role="alert"]')?.textContent,
+      "This variant is sold out.",
     );
   });
 
   it("keeps rapid controls and checkout interactive while values are pending", async (t) => {
+    setupCartTest(t);
     let api = createCartApiMock(t);
     let initialData = createCartInitialData();
-    t.after(resetBrowserCartStore);
 
     let { $, act, cleanup } = render(
       <CartPageContent initialData={initialData} />,
     );
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     let firstMutation = api.enqueue();
     let secondMutation = api.enqueue();
@@ -788,6 +757,9 @@ describe("cart interactions", () => {
 
     await act(() => increase.click());
     await waitFor(t, act, () => assert.equal(api.requests.length, 1));
+    assert.deepEqual(api.requests[0]?.body, {
+      lines: [{ id: CART_LINE_ID, quantity: 2 }],
+    });
     assert.equal(quantity.value, "2");
     assert.equal(getComputedStyle(quantity).transitionDuration, "0s");
     assert.equal(
@@ -805,6 +777,9 @@ describe("cart interactions", () => {
 
     await act(() => increase.click());
     await waitFor(t, act, () => assert.equal(api.requests.length, 2));
+    assert.deepEqual(api.requests[1]?.body, {
+      lines: [{ id: CART_LINE_ID, quantity: 3 }],
+    });
     assert.equal(quantity.value, "3");
     assert.equal(firstMutation.aborted, true);
 
@@ -828,15 +803,15 @@ describe("cart interactions", () => {
   });
 
   it("rolls back a rejected quantity and renders its error beside the line", async (t) => {
+    setupCartTest(t);
     let api = createCartApiMock(t);
     let initialData = createCartInitialData();
-    t.after(resetBrowserCartStore);
 
     let { $, act, cleanup } = render(
       <CartPageContent initialData={initialData} />,
     );
     t.after(cleanup);
-    await flushAsync(act);
+    await act(() => {});
 
     let mutation = api.enqueue();
     let increase = $('button[aria-label="Increase quantity"]');
@@ -864,29 +839,121 @@ describe("cart interactions", () => {
     assert.equal(quantity.getAttribute("aria-invalid"), "true");
     let errorId = quantity.getAttribute("aria-describedby");
     assert.ok(errorId);
-    assert.match(
-      document.getElementById(errorId)?.textContent ?? "",
-      /Only one item is available\./,
+    assert.equal(
+      document.getElementById(errorId)?.textContent,
+      "Only one item is available.",
     );
     assert.equal(
       document.getElementById(errorId)?.getAttribute("role"),
       "alert",
     );
   });
+
+  it("renders a dismissible banner for cart-level errors", async (t) => {
+    setupCartTest(t);
+    let api = createCartApiMock(t);
+    let initialData = createCartInitialData();
+
+    let { $, act, cleanup } = render(
+      <CartPageContent initialData={initialData} />,
+    );
+    t.after(cleanup);
+    await act(() => {});
+
+    let mutation = api.enqueue();
+    let increase = $('button[aria-label="Increase quantity"]');
+    assert.ok(increase instanceof HTMLButtonElement);
+    await act(() => increase.click());
+    await waitFor(t, act, () => assert.equal(api.requests.length, 1));
+
+    mutation.resolve({
+      cart: createCart(1),
+      userErrors: [{ message: "Cart could not be updated right now." }],
+      warnings: [],
+    });
+    await waitFor(t, act, () => assert.ok($('[role="alert"]')));
+
+    let banner = $('[role="alert"]');
+    assert.ok(banner instanceof HTMLElement);
+    assert.equal(
+      banner.querySelector("p")?.textContent,
+      "Cart could not be updated right now.",
+    );
+    let dismiss = banner.querySelector("button");
+    assert.ok(dismiss instanceof HTMLButtonElement);
+    assert.equal(dismiss.textContent, "Dismiss");
+
+    await act(() => dismiss.click());
+    assert.equal($('[role="alert"]'), null);
+  });
 });
 
 type PublishedCartView = {
   event: string;
   payload: {
-    cart: { updatedAt: string } | null;
+    cart: { id: string; updatedAt: string } | null;
   };
 };
 
-function useAnalyticsSpy(t: TestContext): PublishedCartView[] {
+function setupCartTest(t: TestContext): { events: PublishedCartView[] } {
+  t.after(resetBrowserCartStore);
+
   let events: PublishedCartView[] = [];
-  let shopify = window.Shopify;
-  assert.ok(shopify);
-  let originalAnalytics = shopify.analytics;
+  let updateCartConfig: UpdateCartConfig | undefined;
+
+  async function updateCart(
+    payload: CartUpdatePayload,
+    options?: UpdateCartOptions,
+  ): Promise<CartEndpointResult> {
+    if (!updateCartConfig) throw new Error("updateCart was not configured");
+
+    let resultPromise = updateCartConfig.handler(
+      async () => {
+        throw new Error(
+          "The test Standard Action requires an app cart handler",
+        );
+      },
+      payload,
+      options,
+    );
+
+    let line = payload.lines?.[0];
+    if (line) {
+      let action: "add" | "remove" | "update" = line.merchandiseId
+        ? "add"
+        : line.quantity === 0
+          ? "remove"
+          : "update";
+      let eventPromise = resultPromise.then((result) => ({
+        ...result,
+        cart: result.cart ? toStandardCart(result.cart) : null,
+      }));
+      let event = new Event("shopify:cart:lines-update");
+      Object.assign(event, {
+        action,
+        context: options?.event?.context ?? "standard-action",
+        detail: options?.event?.detail,
+        lines: payload.lines,
+        promise: eventPromise,
+      });
+      updateCartConfig
+        .eventTarget({ type: "shopify:cart:lines-update", action })
+        ?.dispatchEvent(event);
+    }
+
+    return resultPromise;
+  }
+
+  Object.assign(updateCart, {
+    configure(config: UpdateCartConfig) {
+      updateCartConfig = config;
+      return true;
+    },
+    isDefault() {
+      return false;
+    },
+  });
+
   let analytics = {
     publish(event: string, payload: PublishedCartView["payload"]) {
       events.push({ event, payload });
@@ -905,53 +972,52 @@ function useAnalyticsSpy(t: TestContext): PublishedCartView[] {
       };
     },
   };
-  Object.defineProperty(shopify, "analytics", {
-    configurable: true,
-    value: analytics,
-    writable: true,
-  });
-  t.after(() => {
-    if (originalAnalytics) {
-      Object.defineProperty(shopify, "analytics", {
-        configurable: true,
-        value: originalAnalytics,
-        writable: true,
-      });
-    } else {
-      delete shopify.analytics;
-    }
-  });
-  return events;
+
+  let value = {
+    actions: {
+      getCart: async () => ({ cart: null }),
+      openCart,
+      updateCart,
+    },
+    analytics,
+  };
+  if (Object.hasOwn(window, "Shopify")) {
+    t.mock.property(
+      window,
+      "Shopify",
+      value as unknown as typeof window.Shopify,
+    );
+  } else {
+    Object.defineProperty(window, "Shopify", {
+      configurable: true,
+      value,
+      writable: true,
+    });
+    t.after(() => {
+      delete window.Shopify;
+    });
+  }
+
+  return { events };
 }
 
 function useDesktopCartViewport(t: TestContext): void {
-  let matchMedia = window.matchMedia;
-  Object.defineProperty(window, "matchMedia", {
-    configurable: true,
-    value: (query: string) => {
-      let result = matchMedia.call(window, query);
-      if (query !== "(max-width: 809px)") return result;
-      return {
-        matches: false,
-        media: result.media,
-        onchange: result.onchange,
-        addEventListener: result.addEventListener.bind(result),
-        addListener: result.addListener.bind(result),
-        dispatchEvent: result.dispatchEvent.bind(result),
-        removeEventListener: result.removeEventListener.bind(result),
-        removeListener: result.removeListener.bind(result),
-      };
-    },
-  });
-  t.after(() => {
-    Object.defineProperty(window, "matchMedia", {
-      configurable: true,
-      value: matchMedia,
-    });
+  let originalMatchMedia = window.matchMedia.bind(window);
+  t.mock.method(window, "matchMedia", (query: string) => {
+    let result = originalMatchMedia(query);
+    if (query !== "(max-width: 809px)") return result;
+    return {
+      matches: false,
+      media: result.media,
+      onchange: result.onchange,
+      addEventListener: result.addEventListener.bind(result),
+      addListener: result.addListener.bind(result),
+      dispatchEvent: result.dispatchEvent.bind(result),
+      removeEventListener: result.removeEventListener.bind(result),
+      removeListener: result.removeListener.bind(result),
+    };
   });
 }
-
-type Act = ReturnType<typeof render>["act"];
 
 type DeferredMutation = {
   readonly aborted: boolean;
@@ -959,7 +1025,12 @@ type DeferredMutation = {
 };
 
 function createCartApiMock(t: TestContext) {
-  let requests: Array<{ body: CartUpdatePayload; signal?: AbortSignal }> = [];
+  let requests: Array<{
+    body: CartUpdatePayload;
+    method: string;
+    signal?: AbortSignal;
+    url: string;
+  }> = [];
   let queued: Array<
     PromiseWithResolvers<CartEndpointResult> & { signal?: AbortSignal }
   > = [];
@@ -967,7 +1038,7 @@ function createCartApiMock(t: TestContext) {
   t.mock.method(
     globalThis,
     "fetch",
-    async (_input: RequestInfo | URL, init?: RequestInit) => {
+    async (input: RequestInfo | URL, init?: RequestInit) => {
       let deferred = queued.shift();
       if (!deferred) throw new Error("Unexpected cart API request");
 
@@ -977,7 +1048,12 @@ function createCartApiMock(t: TestContext) {
       );
       let signal = init?.signal ?? undefined;
       deferred.signal = signal;
-      requests.push({ body, signal });
+      requests.push({
+        body,
+        method: init?.method ?? "GET",
+        signal,
+        url: String(input),
+      });
 
       let result = await withAbort(deferred.promise, signal);
       return new Response(JSON.stringify(result), {
@@ -1027,11 +1103,4 @@ function withAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
       },
     );
   });
-}
-
-async function flushAsync(act: Act) {
-  for (let index = 0; index < 5; index++) {
-    await Promise.resolve();
-    await act(() => {});
-  }
 }
