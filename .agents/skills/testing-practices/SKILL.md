@@ -43,7 +43,9 @@ For UI, interact through the rendered DOM. Prefer role/name/label, then stable t
 
 ## Keep real code inside the boundary
 
-- Do not mock code owned by the unit under test merely to make setup easier.
+- Prefer real implementations first, minimal local fakes second, and mocks last.
+- Do not mock code owned by the unit under test merely to make setup easier, and do not mock dependencies just to assert internal call counts without verifying observable output or state.
+- Never manually monkey-patch globals or module methods—use `t.mock.method()` / `t.mock.fn()` from `remix/test` so restoration is automatic and reliable.
 - Substitute external, destructive, nondeterministic, slow, or unavailable boundaries: payment, email, clocks, random values, third-party APIs.
 - Prefer a small fake server, in-memory adapter, or injected dependency over module-level mock webs.
 - Model both success and meaningful failure responses at the boundary.
@@ -51,14 +53,29 @@ For UI, interact through the rendered DOM. Prefer role/name/label, then stable t
 
 A mock interaction assertion is valid only when the interaction is the public contract. Otherwise assert the resulting behavior.
 
+## Assert exact contracts and avoid false positives
+
+- Assert exact contracts over weak proxies: prefer exact parsed values, headers, URLs, DOM/response contents, and error shapes/messages over truthiness, `.length`/`.size`, `'prop' in obj`, or `.includes()` substrings.
+- Make sure every test can fail on a real regression. Watch for tautological or false-positive setups where a precondition makes the assertion pass trivially (for example, testing an option on a fixture where that feature is already disabled, verifying a tampered value with the wrong key, or returning identical output from middleware and handler).
+- For compile-time `@ts-expect-error` tests, verify the error comes from the intended type constraint rather than an unrelated typo or undeclared identifier.
+- Prefer behavioral invariants (round-trips, idempotency, isolation, delete-and-re-read persistence) over repetitive happy-path examples when the API obeys a general rule.
+- Never delete, skip, or weaken an existing assertion just to turn a run green. If a test exposes a real bug in production code, fix or report the bug.
+
 ## Make failures trustworthy
 
 Tests must be deterministic, isolated, and independently runnable:
 
 - control time, randomness, network, external data, and environment;
-- create state per test and clean it up;
+- create state per test and clean it up (close servers, watchers, processes, and DOM mounts in cleanup);
 - never depend on execution order or another test’s output;
-- synchronize on promises, events, or observable state—not arbitrary delays;
+- keep async tests awaited all the way through—never resolve a test before the behavior under test has completed;
+- never sleep (`setTimeout(resolve, ms)`, `page.waitForTimeout()`, `sleep`/`delay` helpers), flush “a tick” (`setTimeout(resolve, 0)`, `setImmediate`, repeated `await Promise.resolve()`), or assert on durations from `Date.now()`/`performance.now()`;
+- synchronize on the exact signal that proves the behavior happened: a returned promise, an emitted event, a deferred resolved by the fixture, or a real condition (`MutationObserver`, Playwright web-first assertions, `waitForFunction`/`waitForResponse`/`waitForEvent`, or a predicate over actual state);
+- timeouts may only bound failure on an awaited condition, never make a test pass;
+- to prove something did *not* happen, first await a later observable event that must follow it, then assert the absence;
+- for timer-based code (debounce, retry, timeouts, expiry), use `t.useFakeTimers()` with `advance`/`advanceAsync` (and `{ now }` for wall-clock code);
+- fake timers do not hold animation frames—when code races its own events against frames, mock `requestAnimationFrame` so frames only run when the test runs them;
+- if code cannot be tested without sleeping, add a deterministic hook (a returned promise, an event, an injected clock or scheduler);
 - keep live-service smoke tests separate from required deterministic tests;
 - never perform real destructive or billable actions without explicit approval.
 
@@ -66,14 +83,22 @@ Do not skip or quarantine tests as routine maintenance. Do not keep placeholder 
 
 ## Keep the suite small and readable
 
-- One test should express one behavior, though it may contain several assertions proving that behavior.
-- Name tests as use cases: action/condition → observable result.
+- Use `remix/test` (`describe`/`it`) and `remix/assert` for server and browser tests, and Playwright (`e2e/test.ts`) for E2E tests.
+- Do not generate tests inside `describe()` with loops or conditionals; this breaks per-test IDE execution.
+- Name `describe()` blocks after the public API or behavior owner, and name `it()` tests as use cases: action/condition → observable result.
+- Test each behavior once at its owning boundary. Scope wrapper, integration, and E2E suites to boundary-specific behavior instead of re-testing core logic already proven lower down, and do not repeat shared mechanisms across every variant or market unless behavior diverges.
+- Group closely related assertions that share the same contract and fixture into one `it()` block instead of fragmenting into single-property or single-input tests.
 - Prefer Arrange–Act–Assert without nested ceremony.
-- Share mechanics (app creation, valid fixture builders, external boundary adapters), not the facts central to the scenario.
+- Share mechanics (app creation, valid fixture builders, external boundary adapters) locally when sibling tests repeat setup, not the facts central to the scenario.
 - Keep scenario-specific values and overrides in the test.
 - Accept small duplication when abstraction would hide intent.
 - Do not add tests for trivial framework/library behavior already guaranteed elsewhere.
 - Do not use code-coverage targets as a goal. Review important **use-case coverage** instead.
+
+## Suite hygiene and trimming pass
+
+- Every new test must earn its place by proving a distinct requirement, boundary, invariant, contract, or bug reproduction—no coverage filler.
+- Before finishing, run a trimming pass on your diff and ask: *“What distinct bug does this catch that no other test catches?”* Remove duplicate tests, collapse fragmented single-input tests sharing a fixture, extract small file-local builders when sibling tests repeat setup, and delete stray debug output (`console.log`, scratch reproducers).
 
 ## Required review
 
