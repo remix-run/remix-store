@@ -56,7 +56,7 @@ A mock interaction assertion is valid only when the interaction is the public co
 ## Assert exact contracts and avoid false positives
 
 - Assert exact contracts over weak proxies: prefer exact parsed values, headers, URLs, DOM/response contents, and error shapes/messages over truthiness, `.length`/`.size`, `'prop' in obj`, or `.includes()` substrings.
-- Make sure every test can fail on a real regression. Watch for tautological or false-positive setups where a precondition makes the assertion pass trivially (for example, testing an option on a fixture where that feature is already disabled, verifying a tampered value with the wrong key, or returning identical output from middleware and handler).
+- Make sure every test can fail on a real regression. Watch for tautological or false-positive setups where a precondition makes the assertion pass trivially (for example, testing an option on a fixture where that feature is already disabled, verifying a tampered value with the wrong key, or returning identical output from middleware and handler). For bug fixes and high-risk regressions, verify the test actually fails when the fix is reverted or the core condition is mutated.
 - For compile-time `@ts-expect-error` tests, verify the error comes from the intended type constraint rather than an unrelated typo or undeclared identifier.
 - Prefer behavioral invariants (round-trips, idempotency, isolation, delete-and-re-read persistence) over repetitive happy-path examples when the API obeys a general rule.
 - Never delete, skip, or weaken an existing assertion just to turn a run green. If a test exposes a real bug in production code, fix or report the bug.
@@ -98,7 +98,11 @@ Do not skip or quarantine tests as routine maintenance. Do not keep placeholder 
 ## Suite hygiene and trimming pass
 
 - Every new test must earn its place by proving a distinct requirement, boundary, invariant, contract, or bug reproduction—no coverage filler.
-- Before finishing, run a trimming pass on your diff and ask: *“What distinct bug does this catch that no other test catches?”* Remove duplicate tests, collapse fragmented single-input tests sharing a fixture, extract small file-local builders when sibling tests repeat setup, and delete stray debug output (`console.log`, scratch reproducers).
+- Prefer adding assertions to an existing realistic scenario over building a new fixture. Avoid generic test harnesses and scenario matrices that obscure what a test is proving.
+- Before deleting a test, name the behavior it uniquely detects and the surviving test that preserves it. Similar-looking tests often cover distinct lifecycle, race, cancellation, traversal, native-browser, type, or cleanup paths; deletion requires a concrete replacement.
+- Do not trim to hit a test-count, line-count, or runtime target.
+- When refactoring or auditing a suite, collapse fragmented single-input tests sharing a fixture, extract small file-local builders only when sibling tests repeat setup, and delete stray debug output (`console.log`, scratch reproducers).
+- For straightforward CI or build glue scripts, prefer a smoke test or dry run over extensive unit suites.
 
 ## Required review
 
