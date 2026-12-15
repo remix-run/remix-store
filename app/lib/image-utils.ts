@@ -24,8 +24,8 @@ export function getFocalPoint(
   let focalPoint = presentation.focalPoint;
   if (!isPresentationObject(focalPoint)) return undefined;
 
-  let x = Number(focalPoint.x);
-  let y = Number(focalPoint.y);
+  let x = parseCoordinate(focalPoint.x);
+  let y = parseCoordinate(focalPoint.y);
   if (
     !Number.isFinite(x) ||
     !Number.isFinite(y) ||
@@ -45,6 +45,12 @@ export function focalPointPosition(
 ): string | undefined {
   if (!focalPoint) return undefined;
   return `${focalPoint.x * 100}% ${focalPoint.y * 100}%`;
+}
+
+function parseCoordinate(value: PresentationJson | undefined): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") return Number(value);
+  return Number.NaN;
 }
 
 function isPresentationObject(
