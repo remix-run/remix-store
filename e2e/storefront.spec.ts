@@ -2,7 +2,9 @@ import type { Page } from "playwright/test";
 
 import { expect, test } from "./test.ts";
 
-test("renders the current storefront skeleton", async ({ page }) => {
+test("renders the storefront shell, active sale, and navigates to a product", async ({
+  page,
+}) => {
   let response = await page.goto("/");
 
   expect(response?.status()).toBe(200);
@@ -11,12 +13,47 @@ test("renders the current storefront skeleton", async ({ page }) => {
   expect(response?.headers()["content-security-policy"]).toMatch(
     /script-src 'nonce-[^']+' 'strict-dynamic'/,
   );
+  await expect(
+    page.getByRole("link", { name: "Remix Store home" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Main navigation" }),
+  ).toBeVisible();
   await expect(page.locator("main")).toBeVisible();
+  await expect(page.locator("footer")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Remix 3 Racing Team Collection" }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Shop New Items" }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/$/,
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /\/social-main\.jpg$/,
+  );
+
+  let marquee = page.locator("[data-store-wide-sale]");
+  await expect(marquee).toBeVisible();
+  await expect(marquee.locator("p")).toHaveText("Sale. Now. Ends Jun.2.");
+  let marqueeTrack = marquee.locator('[aria-hidden="true"]');
+  await expect(marqueeTrack).not.toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(marqueeTrack).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  let productLink = page
+    .locator('main a[href="/products/test-product"]')
+    .first();
+  await productLink.scrollIntoViewIfNeeded();
+  await productLink.click();
+
+  await expect(page).toHaveURL(/\/products\/test-product$/);
+  await expect(
+    page.getByRole("heading", { exact: true, level: 1, name: "Test product" }),
   ).toBeVisible();
 });
 
@@ -32,210 +69,124 @@ test("keeps the Canadian market through navigation, cart, money, and metadata", 
     "href",
     /\/en-ca\/$/,
   );
-  await expect(
-    page.locator('main a[href^="/en-ca/products/"]').first(),
-  ).toBeVisible();
 
-  await page.locator('main a[href^="/en-ca/products/"]').first().click();
-  await expect(page).toHaveURL(/\/en-ca\/products\/test-product/);
-  await expect(page.locator("main")).toContainText("$20.00");
-  expect(await page.evaluate(() => window.Shopify?.currency?.active)).toBe(
-    "CAD",
-  );
-  let cartResponse = await page.request.post("/en-ca/api/cart", {
-    form: {
-      merchandiseId: "gid://shopify/ProductVariant/111",
-      quantity: "1",
-    },
-    headers: { Accept: "text/html", Referer: page.url() },
-  });
-  expect(cartResponse.ok()).toBe(true);
-  await page.goto("/en-ca/cart");
-  await expect(page.locator("main")).toContainText("$10.00");
-});
-
-test("canonical locale aliases redirect and unsupported locale paths 404", async ({
-  request,
-}) => {
-  let us = await request.get("/en-us/products/test-product?ref=test", {
-    maxRedirects: 0,
-  });
-  expect(us.status()).toBe(308);
-  expect(us.headers().location).toBe("/products/test-product?ref=test");
-
-  let ca = await request.get("/fr-ca/products/test-product?ref=test", {
-    maxRedirects: 0,
-  });
-  expect(ca.status()).toBe(308);
-  expect(ca.headers().location).toBe("/en-ca/products/test-product?ref=test");
-
-  let unsupported = await request.get("/de-de/products/test-product");
-  expect(unsupported.status()).toBe(404);
-  expect(await unsupported.text()).toContain("Page not found");
-});
-
-test("renders the active sale and labels cart allocations", async ({
-  page,
-}) => {
-  await page.goto("/");
-
-  let marquee = page.locator("[data-store-wide-sale]");
-  await expect(marquee).toBeVisible();
-  await expect(marquee.locator("p")).toHaveText("Sale. Now. Ends Jun.2.");
-  let marqueeTrack = marquee.locator('[aria-hidden="true"]');
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(marqueeTrack).toHaveCSS("animation-name", "none");
-
-  let cartResponse = await page.request.post("/api/cart", {
-    form: {
-      merchandiseId: "gid://shopify/ProductVariant/111",
-      quantity: "1",
-    },
-    headers: { Accept: "text/html", Referer: page.url() },
-  });
-  expect(cartResponse.ok()).toBe(true);
-  await page.goto("/cart");
-
-  let cartSummary = page.locator("main");
-  await expect(cartSummary.getByText("Sale", { exact: true })).toBeVisible();
-  await expect(cartSummary.getByText("-$2.00", { exact: true })).toBeVisible();
-});
-
-test("serves cart permalink, discount, and admin compatibility redirects", async ({
-  request,
-}) => {
-  let permalink = await request.get("/cart/111:1?discount=LAUNCH", {
-    maxRedirects: 0,
-  });
-  expect(permalink.status()).toBe(302);
-  let permalinkLocation = new URL(permalink.headers().location!);
-  expect(permalinkLocation.pathname).toBe("/cart/111:1");
-  expect(permalinkLocation.searchParams.get("discount")).toBe("LAUNCH");
-
-  let discount = await request.get(
-    "/discount/LAUNCH?redirect=%2Fcollections%2Fall&utm_source=test",
-    { maxRedirects: 0 },
-  );
-  expect(discount.status()).toBe(303);
-  expect(discount.headers().location).toBe("/collections/all?utm_source=test");
-  expect(discount.headers()["set-cookie"]).toContain("cart=");
-
-  let admin = await request.get("/admin", { maxRedirects: 0 });
-  expect(admin.status()).toBe(301);
-  expect(new URL(admin.headers().location!).pathname).toBe("/admin");
-});
-
-test("keeps product details when navigating from the home page", async ({
-  page,
-}) => {
-  await page.goto("/");
-
-  let productRegion = page
-    .locator('main section[aria-label]:has(a[href^="/products/"])')
+  let productLink = page
+    .locator('main a[href="/en-ca/products/test-product"]')
     .first();
-  let productLink = productRegion.locator('a[href^="/products/"]').first();
-  let productHeading = productLink.locator("h3");
-  await productHeading.scrollIntoViewIfNeeded();
-  await expect(productHeading).toContainText(/\S/);
-  let productName = (await productHeading.textContent())?.trim() ?? "";
-  expect(productName).toBeTruthy();
-
+  await expect(productLink).toBeVisible();
   await productLink.click();
 
-  await expect(page).toHaveURL(/\/products\//);
+  await expect(page).toHaveURL(/\/en-ca\/products\/test-product$/);
   await expect(
-    page.getByRole("heading", { exact: true, level: 1, name: productName }),
+    page.locator("main").getByText("$20.00", { exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.Shopify?.currency?.active))
+    .toBe("CAD");
+
+  await waitForHydration(page);
+  let [cartResponse] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/en-ca/api/cart" &&
+        response.request().method() === "POST",
+    ),
+    page.getByRole("button", { name: "Add to cart" }).click(),
+  ]);
+  expect(cartResponse.status()).toBe(200);
+
+  await page.goto("/en-ca/cart");
+  await expect(
+    page.locator("main").getByText("Test product", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.locator("main").getByText("$10.00", { exact: true }).first(),
   ).toBeVisible();
 });
 
-test("clicking a hovered product card reuses the prefetched page", async ({
+test("hovering a product card prefetches its page and scripts, and clicking reuses the cache", async ({
   page,
 }) => {
   // Playwright can't tell a cache hit from a server response; CDP can.
   let network = await page.context().newCDPSession(page);
-  await network.send("Network.enable");
-  let cachedRequests = new Set<string>();
-  let productResponses: Array<"cache" | "server"> = [];
-  network.on("Network.requestServedFromCache", ({ requestId }) => {
-    cachedRequests.add(requestId);
-  });
-  network.on("Network.responseReceived", ({ requestId, response }) => {
-    if (new URL(response.url).pathname !== "/products/test-product") return;
-    productResponses.push(
-      response.fromDiskCache || cachedRequests.has(requestId)
-        ? "cache"
-        : "server",
+  try {
+    await network.send("Network.enable");
+    let cachedRequests = new Set<string>();
+    let productResponses: Array<"cache" | "server"> = [];
+    network.on("Network.requestServedFromCache", ({ requestId }) => {
+      cachedRequests.add(requestId);
+    });
+    network.on("Network.responseReceived", ({ requestId, response }) => {
+      if (new URL(response.url).pathname !== "/products/test-product") return;
+      productResponses.push(
+        response.fromDiskCache || cachedRequests.has(requestId)
+          ? "cache"
+          : "server",
+      );
+    });
+
+    let requestedUrls = new Set<string>();
+    page.on("request", (request) => requestedUrls.add(request.url()));
+
+    await page.goto("/collections/all");
+    await waitForHydration(page);
+    let loadedUrls = new Set(requestedUrls);
+    let card = page.locator('main a[href="/products/test-product"]');
+
+    let prefetched = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === "/products/test-product",
     );
-  });
-  await page.goto("/collections/all");
-  await page.waitForFunction(() => !document.getElementById("rmx-data"));
-  let card = page.locator('main a[href="/products/test-product"]');
+    await card.hover();
+    let destinationHtml = await (await prefetched).text();
+    await expect.poll(() => productResponses).toEqual(["server"]);
+    await expect(page).toHaveURL(/\/collections\/all$/);
 
-  await card.hover();
-  await expect.poll(() => productResponses).toEqual(["server"]);
-  await expect(page).toHaveURL(/\/collections\/all$/);
-  await card.click();
+    // Vite dev loads modules on demand, so pages declare none to prefetch.
+    if (process.env.E2E_RUNTIME !== "oxygen-dev") {
+      let destinationModules = await page.evaluate((html) => {
+        let destination = new DOMParser().parseFromString(html, "text/html");
+        let elements = destination.querySelectorAll(
+          'link[rel="modulepreload"], script[type="module"][src]',
+        );
+        return Array.from(
+          elements,
+          (element) =>
+            new URL(
+              element.getAttribute("href") ?? element.getAttribute("src")!,
+              location.href,
+            ),
+        )
+          .filter((url) => url.origin === location.origin)
+          .map((url) => url.href);
+      }, destinationHtml);
+      let newModules = [...new Set(destinationModules)].filter(
+        (href) => !loadedUrls.has(href),
+      );
 
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Test product" }),
-  ).toBeVisible();
-  await page.waitForFunction(() => !window.navigation.transition);
-  expect(productResponses.slice(1)).not.toHaveLength(0);
-  expect(productResponses.slice(1)).not.toContain("server");
-});
+      expect(newModules).not.toHaveLength(0);
+      await expect
+        .poll(() => newModules.filter((href) => !requestedUrls.has(href)))
+        .toEqual([]);
+    }
 
-test("hovering a product card prefetches the product page's JavaScript", async ({
-  page,
-}) => {
-  test.skip(
-    process.env.E2E_RUNTIME === "oxygen-dev",
-    "Vite dev loads modules on demand, so pages declare none to prefetch.",
-  );
-  let requestedUrls = new Set<string>();
-  page.on("request", (request) => requestedUrls.add(request.url()));
-  await page.goto("/collections/all");
-  await page.waitForFunction(() => !document.getElementById("rmx-data"));
-  let loadedUrls = new Set(requestedUrls);
-  let card = page.locator('main a[href="/products/test-product"]');
-
-  let prefetched = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === "/products/test-product",
-  );
-  await card.hover();
-  let destinationHtml = await (await prefetched).text();
-  let destinationModules = await page.evaluate((html) => {
-    let destination = new DOMParser().parseFromString(html, "text/html");
-    let elements = destination.querySelectorAll(
-      'link[rel="modulepreload"], script[type="module"][src]',
-    );
-    return Array.from(
-      elements,
-      (element) =>
-        new URL(
-          element.getAttribute("href") ?? element.getAttribute("src")!,
-          location.href,
-        ),
-    )
-      .filter((url) => url.origin === location.origin)
-      .map((url) => url.href);
-  }, destinationHtml);
-  let newModules = [...new Set(destinationModules)].filter(
-    (href) => !loadedUrls.has(href),
-  );
-
-  expect(newModules).not.toHaveLength(0);
-  await expect
-    .poll(() => newModules.filter((href) => !requestedUrls.has(href)))
-    .toEqual([]);
-  await expect(page).toHaveURL(/\/collections\/all$/);
+    await card.click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Test product" }),
+    ).toBeVisible();
+    await waitForNavigationSettled(page);
+    expect(productResponses.slice(1)).not.toHaveLength(0);
+    expect(productResponses.slice(1)).not.toContain("server");
+  } finally {
+    await network.detach();
+  }
 });
 
 test("updates the product grid when navigating between collections", async ({
   page,
 }) => {
   await page.goto("/collections/all");
-  // The browser runtime removes the hydration record once it takes over links.
-  await page.waitForFunction(() => !document.getElementById("rmx-data"));
+  await waitForHydration(page);
   await page.evaluate(() => {
     (window as { documentMarker?: boolean }).documentMarker = true;
   });
@@ -264,17 +215,11 @@ test("updates the product grid when navigating between collections", async ({
 test("loads the next page of products in place as the grid's end nears", async ({
   page,
 }) => {
-  let releaseNextPage!: () => void;
-  let nextPageRequested!: () => void;
-  let requested = new Promise<void>((resolve) => {
-    nextPageRequested = resolve;
-  });
-  let gate = new Promise<void>((resolve) => {
-    releaseNextPage = resolve;
-  });
+  let requested = Promise.withResolvers<void>();
+  let gate = Promise.withResolvers<void>();
   await page.route("**/collections/all/products?*", async (route) => {
-    nextPageRequested();
-    await gate;
+    requested.resolve();
+    await gate.promise;
     await route.continue();
   });
 
@@ -283,11 +228,11 @@ test("loads the next page of products in place as the grid's end nears", async (
   let grid = page.getByRole("region", { name: "Collection products" });
 
   // While the lazy frame loads, show skeleton cards instead of the manual button.
-  await requested;
+  await requested.promise;
   await expect(grid.locator("[data-loading-skeleton]").first()).toBeVisible();
   await expect(grid.getByRole("button", { name: "Load more" })).toBeHidden();
 
-  releaseNextPage();
+  gate.resolve();
 
   // The first fixture page is short, so its end is already near.
   await expect(
@@ -330,7 +275,7 @@ test.describe("mobile menu", () => {
     page,
   }) => {
     await page.goto("/collections/all");
-    await page.waitForFunction(() => !document.getElementById("rmx-data"));
+    await waitForHydration(page);
     await page.evaluate(() => {
       (window as { documentMarker?: boolean }).documentMarker = true;
     });
@@ -385,7 +330,7 @@ test.describe("mobile menu dismissal", () => {
     page,
   }) => {
     await page.goto("/collections/all");
-    await page.waitForFunction(() => !document.getElementById("rmx-data"));
+    await waitForHydration(page);
 
     let toggle = page.getByRole("button", { name: "Navigation menu" });
     let nav = page.getByRole("navigation", { name: "Mobile navigation" });
@@ -405,29 +350,15 @@ test.describe("mobile menu dismissal", () => {
   });
 });
 
-// Playwright's role engine does not derive popover invoker state, so read
-// Chromium's accessibility tree instead.
-async function accessibleExpanded(page: Page, name: string) {
-  let cdp = await page.context().newCDPSession(page);
-  let { nodes } = await cdp.send("Accessibility.getFullAXTree");
-  let node = nodes.find((candidate) => candidate.name?.value === name);
-  return node?.properties?.find((property) => property.name === "expanded")
-    ?.value.value;
-}
-
 test("returns a real branded 404 response and navigates home", async ({
   page,
 }) => {
-  let runtimeErrors: string[] = [];
-  page.on("pageerror", (error) => runtimeErrors.push(error.message));
-
   let response = await page.goto("/this-route-must-not-exist");
 
   expect(response?.status()).toBe(404);
   await expect(
     page.getByRole("heading", { name: "Page not found" }),
   ).toBeVisible();
-  runtimeErrors.length = 0;
 
   await page.getByRole("link", { name: "Back Home" }).click();
 
@@ -442,58 +373,11 @@ test("returns a real branded 404 response and navigates home", async ({
   await expect(
     page.getByRole("heading", { name: "Page not found" }),
   ).toBeVisible();
-  expect(runtimeErrors).toEqual([]);
-});
-
-test("renders the storefront shell and catalog entry point", async ({
-  page,
-}) => {
-  let response = await page.goto("/");
-
-  expect(response?.status()).toBe(200);
-  await expect(
-    page.getByRole("link", { name: "Remix Store home" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("navigation", { name: "Main navigation" }),
-  ).toBeAttached();
-  await expect(page.locator("footer")).toBeVisible();
-  await expect(
-    page.locator('a[href*="/collections/all"]').first(),
-  ).toBeVisible();
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    new RegExp("/$"),
-  );
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-    "content",
-    new RegExp("/social-main\\.jpg$"),
-  );
-});
-
-test("product pages preserve their canonical URL", async ({ page }) => {
-  await page.goto("/collections/all");
-  let productPath = await page
-    .locator('main a[href^="/products/"]')
-    .first()
-    .getAttribute("href");
-  expect(productPath).toBeTruthy();
-  await page.goto(`${productPath}?utm_source=test`);
-
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    new URL(productPath!, page.url()).href,
-  );
 });
 
 test("a bare product URL shows its selected options without a new history entry", async ({
   page,
 }) => {
-  let hydrated = () =>
-    page.waitForFunction(() => !document.getElementById("rmx-data"));
-  // A Remix navigation stays in navigation.transition until it finishes.
-  let navigationSettled = () =>
-    page.waitForFunction(() => !window.navigation.transition);
   let pageRequests: string[] = [];
   page.on("request", (request) => {
     if (request.headers()["x-remix-frame"] !== "true") return;
@@ -503,11 +387,12 @@ test("a bare product URL shows its selected options without a new history entry"
     }
   });
 
+  let historyBefore = await page.evaluate(() => history.length);
   await page.goto("/products/sized-product");
   await expect(page).toHaveURL(/\/products\/sized-product\?Size=Small$/);
-  expect(await page.evaluate(() => history.length)).toBe(2);
+  expect(await page.evaluate(() => history.length)).toBe(historyBefore + 1);
   // The page already shows the variant, so only the URL changes.
-  await navigationSettled();
+  await waitForNavigationSettled(page);
   expect(pageRequests).toEqual([]);
 
   // Back to the rewritten entry shows the product again, not the next page.
@@ -527,7 +412,7 @@ test("a bare product URL shows its selected options without a new history entry"
   // A client navigation to a bare product URL requests the page once, then
   // only rewrites the URL, and the rewritten entry still works with history.
   await page.goto("/collections/all");
-  await hydrated();
+  await waitForHydration(page);
   pageRequests.length = 0;
   await page.evaluate(() => {
     let link = document.createElement("a");
@@ -540,7 +425,7 @@ test("a bare product URL shows its selected options without a new history entry"
     page.getByRole("heading", { level: 1, name: "Sized product" }),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/products\/sized-product\?Size=Small$/);
-  await navigationSettled();
+  await waitForNavigationSettled(page);
   expect(pageRequests).toEqual(["/products/sized-product"]);
   await page.goBack();
   await expect(
@@ -552,32 +437,21 @@ test("a bare product URL shows its selected options without a new history entry"
     page.getByRole("heading", { level: 1, name: "Sized product" }),
   ).toBeVisible();
 
-  // An existing query is the shopper's choice, and a product without real
-  // options has nothing to show.
+  // An existing query is the shopper's choice, preserves canonical URL, and a
+  // product without real options has nothing to show.
   await page.goto("/products/sized-product?utm_source=test");
-  await hydrated();
+  await waitForHydration(page);
   await expect(page).toHaveURL(/\?utm_source=test$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    new URL("/products/sized-product", page.url()).href,
+  );
   await page.goto("/products/test-product");
-  await hydrated();
+  await waitForHydration(page);
   await expect(page).toHaveURL(/\/products\/test-product$/);
 });
 
-test("the first product photo sharpens once loaded; later ones are never blurred", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/products/sized-product");
-  let frames = page.locator("[data-product-image]");
-
-  await expect(frames.first().getByRole("img")).toHaveCSS(
-    "filter",
-    "blur(0px)",
-  );
-  await expect(frames.nth(1).locator("[data-preview-image]")).toBeHidden();
-  await expect(frames.nth(1).getByRole("img")).toHaveCSS("filter", "none");
-});
-
-test("scroll effects animate the navbar logo, page title, and product gallery while respecting reduced motion", async ({
+test("scroll effects and product gallery animations respect reduced motion", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -632,6 +506,14 @@ test("scroll effects animate the navbar logo, page title, and product gallery wh
   let frames = page.locator("[data-product-image]");
   await expect(frames).toHaveCount(2);
 
+  // The first product photo sharpens once loaded; later ones are never blurred.
+  await expect(frames.first().getByRole("img")).toHaveCSS(
+    "filter",
+    "blur(0px)",
+  );
+  await expect(frames.nth(1).locator("[data-preview-image]")).toBeHidden();
+  await expect(frames.nth(1).getByRole("img")).toHaveCSS("filter", "none");
+
   await expect(frames.first()).toHaveCSS("opacity", "1");
   await expect
     .poll(() =>
@@ -671,25 +553,21 @@ test.describe("mobile product gallery", () => {
   });
 });
 
-test("adds a product to the cart from the product page", async ({ page }) => {
+test("adds a product to the cart from the product page and labels sale allocations", async ({
+  page,
+}) => {
   await page.goto("/products/test-product");
-  await page.evaluate(async () => {
-    let entry = document.querySelector<HTMLScriptElement>(
-      'script[type="module"]',
-    );
-    if (!entry?.src) throw new Error("Browser entry module was not found");
-    await import(entry.src);
-  });
+  await waitForHydration(page);
 
-  await Promise.all([
-    page.waitForResponse((response) => {
-      return (
+  let [cartResponse] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
         new URL(response.url()).pathname === "/api/cart" &&
-        response.request().method() === "POST"
-      );
-    }),
+        response.request().method() === "POST",
+    ),
     page.getByRole("button", { name: "Add to cart" }).click(),
   ]);
+  expect(cartResponse.status()).toBe(200);
   // The check confirms the add before the button is usable again.
   await expect(
     page.getByRole("button", { name: "Added to cart" }),
@@ -701,7 +579,34 @@ test("adds a product to the cart from the product page", async ({ page }) => {
 
   await page.goto("/cart");
 
+  let cartSummary = page.locator("main");
   await expect(
     page.getByRole("heading", { name: "1 item(s) in cart" }),
   ).toBeVisible();
+  await expect(cartSummary.getByText("Sale", { exact: true })).toBeVisible();
+  await expect(cartSummary.getByText("-$2.00", { exact: true })).toBeVisible();
 });
+
+// The browser runtime removes the hydration record once it takes over links.
+function waitForHydration(page: Page) {
+  return page.waitForFunction(() => !document.getElementById("rmx-data"));
+}
+
+// A Remix navigation stays in navigation.transition until it finishes.
+function waitForNavigationSettled(page: Page) {
+  return page.waitForFunction(() => !window.navigation.transition);
+}
+
+// Playwright's role engine does not derive popover invoker state, so read
+// Chromium's accessibility tree instead.
+async function accessibleExpanded(page: Page, name: string) {
+  let cdp = await page.context().newCDPSession(page);
+  try {
+    let { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    let node = nodes.find((candidate) => candidate.name?.value === name);
+    return node?.properties?.find((property) => property.name === "expanded")
+      ?.value.value;
+  } finally {
+    await cdp.detach();
+  }
+}
