@@ -7,6 +7,8 @@ import { describe, it } from "remix/test";
 
 import { i18n } from "../lib/public/market.ts";
 import {
+  FALLBACK_FOOTER_MENU,
+  FALLBACK_NAVIGATION_MENU,
   queryCollection,
   queryHome,
   queryProduct,
@@ -14,6 +16,7 @@ import {
   queryShellMenus,
   queryShop,
   toActiveStoreWideSale,
+  verifyBackInStockSubscription,
 } from "./storefront.ts";
 
 describe("Storefront data", () => {
@@ -26,8 +29,10 @@ describe("Storefront data", () => {
 
     let result = await queryShop(client);
 
-    assert.equal(result.ok, true);
-    if (result.ok) assert.equal(result.data.name, "Remix Store");
+    assert.deepEqual(result, {
+      ok: true,
+      data: { name: "Remix Store", description: "Soft" },
+    });
   });
 
   it("returns GraphQL errors instead of throwing", async () => {
@@ -37,18 +42,47 @@ describe("Storefront data", () => {
 
     let result = await queryShop(client);
 
-    assert.equal(result.ok, false);
-    if (!result.ok) {
-      assert.equal(
-        result.message,
-        "The Storefront API did not return shop data.",
-      );
-    }
+    assert.deepEqual(result, {
+      ok: false,
+      message: "The Storefront API did not return shop data.",
+      errors: [{ message: "Upstream failure" }],
+    });
   });
 
-  it("maps valid home editorial data and skips malformed entries", async () => {
-    let client = createTestClient(async () =>
-      storefrontResponse({
+  it("maps valid home editorial data, catalog products, and skips malformed entries", async () => {
+    let client = createTestClient(async (_input, init) => {
+      let body = JSON.parse(String(init?.body)) as { query?: string };
+      if (body.query?.includes("RemixCollection")) {
+        return storefrontResponse({
+          collection: {
+            id: "collection-all",
+            handle: "all",
+            title: "All",
+            description: "All products",
+            seo: { title: null },
+            products: {
+              nodes: [
+                {
+                  id: "product-1",
+                  handle: "racing-shirt",
+                  title: "Racing Shirt",
+                  images: { nodes: [] },
+                  selectedOrFirstAvailableVariant: {
+                    price: { amount: "42.00", currencyCode: "USD" },
+                    compareAtPrice: null,
+                  },
+                  priceRange: {
+                    maxVariantPrice: { amount: "42.00", currencyCode: "USD" },
+                  },
+                },
+              ],
+              pageInfo: { hasNextPage: true, endCursor: "cursor-1" },
+            },
+          },
+        });
+      }
+
+      return storefrontResponse({
         shop: { name: "Remix Store", description: "Soft" },
         hero: {
           assetImages: {
@@ -120,8 +154,8 @@ describe("Storefront data", () => {
             },
           },
         },
-      }),
-    );
+      });
+    });
 
     let result = await queryHome(client);
 
@@ -143,6 +177,21 @@ describe("Storefront data", () => {
       result.data.lookbookEntries[0]?.product?.handle,
       "racing-shirt",
     );
+    assert.deepEqual(result.data.products, [
+      {
+        compareAtPrice: null,
+        handle: "racing-shirt",
+        id: "product-1",
+        images: [],
+        isOnSale: false,
+        price: "$42.00",
+        title: "Racing Shirt",
+      },
+    ]);
+    assert.deepEqual(result.data.pageInfo, {
+      hasNextPage: true,
+      endCursor: "cursor-1",
+    });
   });
 
   it("returns safe empty editorial fallbacks when metaobjects are missing", async () => {
@@ -458,13 +507,99 @@ describe("Storefront data", () => {
       assert.ok(result.errors instanceof Error);
     }
   });
+
+  it("localizes fallback shell menus when navigation fails for a prefixed market", async (t) => {
+    t.mock.method(console, "error", () => {});
+    let client = createTestClient(async () => {
+      throw new TypeError("connection lost");
+    }, "https://storefront.example/en-ca/");
+
+    let result = await queryShellMenus(client, "example.myshopify.com");
+
+    assert.deepEqual(
+      result.navigationMenu.items.map((item) => item.url),
+      FALLBACK_NAVIGATION_MENU.items.map((item) => `/en-ca${item.url}`),
+    );
+    assert.deepEqual(
+      result.footerMenu.items.map((item) => item.url),
+      FALLBACK_FOOTER_MENU.items.map((item) => `/en-ca${item.url}`),
+    );
+    assert.equal(result.storeWideSale, null);
+  });
+
+  it("verifies back-in-stock eligibility only for sold-out opted-in variants", async () => {
+    let variantId = "gid://shopify/ProductVariant/1";
+    let validNode = {
+      id: variantId,
+      title: "Medium",
+      availableForSale: false,
+      product: {
+        handle: "racing-shirt",
+        subscribeIfBackInStock: { value: " True " },
+      },
+    };
+
+    let validClient = createTestClient(async () =>
+      storefrontResponse({ node: validNode }),
+    );
+    assert.deepEqual(
+      await verifyBackInStockSubscription(
+        validClient,
+        "racing-shirt",
+        variantId,
+      ),
+      { productHandle: "racing-shirt", variantTitle: "Medium" },
+    );
+
+    for (let response of [
+      storefrontResponse({ node: { ...validNode, availableForSale: true } }),
+      storefrontResponse({
+        node: {
+          ...validNode,
+          product: { ...validNode.product, handle: "other-shirt" },
+        },
+      }),
+      storefrontResponse({
+        node: {
+          ...validNode,
+          product: {
+            ...validNode.product,
+            subscribeIfBackInStock: { value: "false" },
+          },
+        },
+      }),
+      storefrontResponse({ node: null }),
+      storefrontResponse(null, [{ message: "Upstream error" }]),
+    ]) {
+      let client = createTestClient(async () => response);
+      assert.equal(
+        await verifyBackInStockSubscription(client, "racing-shirt", variantId),
+        null,
+      );
+    }
+
+    let failingClient = createTestClient(async () => {
+      throw new TypeError("connection lost");
+    });
+    assert.equal(
+      await verifyBackInStockSubscription(
+        failingClient,
+        "racing-shirt",
+        variantId,
+      ),
+      null,
+    );
+  });
 });
 
-function createTestClient(fetch: typeof globalThis.fetch) {
+function createTestClient(
+  fetch: typeof globalThis.fetch,
+  url = "https://storefront.example/",
+) {
   return createStorefrontClient({
     type: "public",
     requestContext: createShopifyRequestContext({
-      request: new Request("https://storefront.example/"),
+      request: new Request(url),
       i18n,
     }),
     config: {

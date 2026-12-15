@@ -46,7 +46,20 @@ describe("navbar", () => {
       /<nav aria-label="Main navigation"[\s\S]*?<\/nav>/,
       /<nav id="mobile-navigation"[\s\S]*?<\/nav>/,
     ]) {
-      let links = html.match(nav)?.[0].match(/<a [^>]*>[^<]*/g) ?? [];
+      let navHtml = html.match(nav)?.[0];
+      assert.ok(navHtml, `Expected nav matching ${nav}`);
+      let links = navHtml.match(/<a [^>]*>[^<]*/g) ?? [];
+      let allLabels = links.map((link) => link.slice(link.indexOf(">") + 1));
+      assert.deepEqual(allLabels, [
+        "All",
+        "Canada",
+        "Tee",
+        "Policy",
+        "Sale",
+        "Cart",
+        "Blog",
+        "Malformed",
+      ]);
       let prefetched = links
         .filter((link) => link.includes('data-rmx-prefetch="intent"'))
         .map((link) => link.slice(link.indexOf(">") + 1));
