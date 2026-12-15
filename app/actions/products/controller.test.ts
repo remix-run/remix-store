@@ -7,16 +7,19 @@ import {
   createStorefrontFetch,
   createTestApp,
   navigationData,
+  type StorefrontHandler,
   type StorefrontRequestBody,
 } from "../../testing/storefront.ts";
 
 describe("product routes", () => {
   it("resolves URL options and renders safe, no-JS variant and cart controls", async () => {
     let variables: StorefrontRequestBody["variables"] | undefined;
-    let app = createTestApp(
-      createStorefrontFetch({
-        RemixAnalyticsShop: analyticsShopData,
-        RemixNavigation: navigationData,
+    let app = productApp(
+      (body) => {
+        variables = body.variables;
+        return { product: productData() };
+      },
+      {
         RemixProductNavigation: () => ({
           menu: {
             items: [
@@ -29,11 +32,7 @@ describe("product routes", () => {
           },
           shop: { primaryDomain: { url: "https://example.com" } },
         }),
-        RemixProduct(body) {
-          variables = body.variables;
-          return { product: productData() };
-        },
-      }),
+      },
     );
     let href = `${routes.products.show.href({ handle: "test-product" })}?Color=Red&ref=campaign`;
 
@@ -102,19 +101,17 @@ describe("product routes", () => {
       amount: "20.00",
       currencyCode: "CAD",
     };
-    let app = createTestApp(
-      createStorefrontFetch({
+    let app = productApp(
+      (body) => {
+        variables = body.variables;
+        return { product: data };
+      },
+      {
         RemixAnalyticsShop: () => ({
           shop: { id: "gid://shopify/Shop/test" },
           localization: { country: { currency: { isoCode: "CAD" } } },
         }),
-        RemixNavigation: navigationData,
-        RemixProductNavigation: () => ({ menu: null, shop: null }),
-        RemixProduct(body) {
-          variables = body.variables;
-          return { product: data };
-        },
-      }),
+      },
     );
 
     let response = await app.fetch(
@@ -132,20 +129,14 @@ describe("product routes", () => {
     assert.match(html, /action="\/en-ca\/api\/cart" method="post"/);
     assert.match(html, /action="\/en-ca\/subscribe" method="post"/);
     assert.match(html, /href="\/en-ca\/products\/test-product\?/);
-    assert.match(html, /currencyCode.{0,20}CAD/);
+    assert.match(html, /<span>\$20\.00<\/span>/);
+    assert.match(html, /"currencyCode":"CAD"/);
   });
 
   it("server-renders a verified-input back-in-stock form for an enabled sold-out variant", async () => {
     let data = productData();
     data.selectedOrFirstAvailableVariant = data.adjacentVariants[0]!;
-    let app = createTestApp(
-      createStorefrontFetch({
-        RemixAnalyticsShop: analyticsShopData,
-        RemixNavigation: navigationData,
-        RemixProductNavigation: () => ({ menu: null, shop: null }),
-        RemixProduct: () => ({ product: data }),
-      }),
-    );
+    let app = productApp(() => ({ product: data }));
 
     let response = await app.fetch(
       new Request("https://example.com/products/test-product?Color=Blue"),
@@ -168,14 +159,7 @@ describe("product routes", () => {
   });
 
   it("renders the branded 404 when a product is missing", async () => {
-    let app = createTestApp(
-      createStorefrontFetch({
-        RemixAnalyticsShop: analyticsShopData,
-        RemixNavigation: navigationData,
-        RemixProductNavigation: () => ({ menu: null, shop: null }),
-        RemixProduct: () => ({ product: null }),
-      }),
-    );
+    let app = productApp(() => ({ product: null }));
 
     let response = await app.fetch(
       new Request("https://example.com/products/not-a-product"),
@@ -189,20 +173,14 @@ describe("product routes", () => {
     let timers = t.useFakeTimers({ now: new Date("2026-06-01T00:00:00Z") });
     t.mock.method(console, "error", () => {});
     let shopifyAvailable = true;
-    let app = createTestApp(
-      createStorefrontFetch({
-        RemixAnalyticsShop: analyticsShopData,
-        RemixNavigation: navigationData,
-        RemixProductNavigation: () => ({ menu: null, shop: null }),
-        RemixProduct() {
-          if (!shopifyAvailable) throw new TypeError("Shopify unavailable");
-          return { product: productData() };
-        },
-      }),
-    );
+    let app = productApp(() => {
+      if (!shopifyAvailable) throw new TypeError("Shopify unavailable");
+      return { product: productData() };
+    });
     let url = "https://example.com/products/test-product";
 
     let first = await app.fetch(new Request(url));
+    assert.equal(first.status, 200);
     await first.text();
     shopifyAvailable = false;
     timers.advance(12 * 60 * 60 * 1000);
@@ -219,33 +197,50 @@ describe("product routes", () => {
     // A sequential implementation never requests the product until the shell
     // finishes, so release it eventually and let the order fail the test.
     let fallback = setTimeout(releaseShell, 500);
-    let app = createTestApp(
-      createStorefrontFetch({
-        RemixAnalyticsShop: analyticsShopData,
+    let app = productApp(
+      () => {
+        events.push("product requested");
+        releaseShell();
+        return { product: productData() };
+      },
+      {
         async RemixNavigation() {
           await shellReleased;
           events.push("shell loaded");
           return navigationData();
         },
-        RemixProductNavigation: () => ({ menu: null, shop: null }),
-        RemixProduct() {
-          events.push("product requested");
-          releaseShell();
-          return { product: productData() };
-        },
-      }),
+      },
     );
 
-    let response = await app.fetch(
-      new Request("https://example.com/products/test-product"),
-    );
-    clearTimeout(fallback);
+    let response: Response;
+    try {
+      response = await app.fetch(
+        new Request("https://example.com/products/test-product"),
+      );
+    } finally {
+      clearTimeout(fallback);
+    }
 
     assert.deepEqual(events, ["product requested", "shell loaded"]);
     assert.equal(response.status, 200);
     assert.match(await response.text(), /<h1[^>]*>Test Product<\/h1>/);
   });
 });
+
+function productApp(
+  product: StorefrontHandler,
+  overrides: Record<string, StorefrontHandler> = {},
+) {
+  return createTestApp(
+    createStorefrontFetch({
+      RemixAnalyticsShop: analyticsShopData,
+      RemixNavigation: navigationData,
+      RemixProductNavigation: () => ({ menu: null, shop: null }),
+      RemixProduct: product,
+      ...overrides,
+    }),
+  );
+}
 
 function productData() {
   let red = variant({

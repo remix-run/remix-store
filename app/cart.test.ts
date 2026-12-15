@@ -13,14 +13,13 @@ import {
 import { CART_ID, createCart } from "../test/cart-fixtures.ts";
 
 const origin = "https://storefront.example";
+const cartCookie = createCartCookie(CART_ID).split(";", 1)[0] ?? "";
 
 describe("cart routes", () => {
-  it("serves an empty cart API response before app routing", async (t) => {
-    let mockFetch: typeof globalThis.fetch = async () => {
+  it("serves an empty cart API response before app routing", async () => {
+    let app = createTestApp(async () => {
       throw new Error("The empty cart API must not query Shopify");
-    };
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
+    });
 
     let response = await app.fetch(new Request(new URL(CART_API_PATH, origin)));
 
@@ -32,24 +31,23 @@ describe("cart routes", () => {
     assert.deepEqual(await response.json(), { cart: null });
   });
 
-  it("server-renders an existing cart with progressive line forms", async (t) => {
+  it("server-renders an existing cart with progressive line forms", async () => {
     let cart = createCart();
     let cartRequest: StorefrontRequestBody | undefined;
-    let mockFetch = createStorefrontFetch({
-      Cart(body) {
-        cartRequest = body;
-        return { cart };
-      },
-      RemixAnalyticsShop: analyticsShopData,
-      RemixNavigation: navigationData,
-    });
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0];
+    let app = createTestApp(
+      createStorefrontFetch({
+        Cart(body) {
+          cartRequest = body;
+          return { cart };
+        },
+        RemixAnalyticsShop: analyticsShopData,
+        RemixNavigation: navigationData,
+      }),
+    );
 
     let response = await app.fetch(
       new Request(new URL(routes.cart.href(), origin), {
-        headers: { Cookie: cookie ?? "" },
+        headers: { Cookie: cartCookie },
       }),
     );
     let html = await response.text();
@@ -71,31 +69,30 @@ describe("cart routes", () => {
     );
   });
 
-  it("server-renders a localized Canadian cart with contextual queries", async (t) => {
+  it("server-renders a localized Canadian cart with contextual queries", async () => {
     let cart = createCart();
     let cartRequest: StorefrontRequestBody | undefined;
     cart.cost.subtotalAmount.currencyCode = "CAD";
     cart.cost.totalAmount.currencyCode = "CAD";
     cart.lines.nodes[0]!.cost.amountPerQuantity.currencyCode = "CAD";
     cart.lines.nodes[0]!.cost.totalAmount.currencyCode = "CAD";
-    let mockFetch = createStorefrontFetch({
-      Cart(body) {
-        cartRequest = body;
-        return { cart };
-      },
-      RemixAnalyticsShop: () => ({
-        shop: { id: "gid://shopify/Shop/test" },
-        localization: { country: { currency: { isoCode: "CAD" } } },
+    let app = createTestApp(
+      createStorefrontFetch({
+        Cart(body) {
+          cartRequest = body;
+          return { cart };
+        },
+        RemixAnalyticsShop: () => ({
+          shop: { id: "gid://shopify/Shop/test" },
+          localization: { country: { currency: { isoCode: "CAD" } } },
+        }),
+        RemixNavigation: navigationData,
       }),
-      RemixNavigation: navigationData,
-    });
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0];
+    );
 
     let response = await app.fetch(
       new Request(`${origin}/en-ca/cart`, {
-        headers: { Cookie: cookie ?? "" },
+        headers: { Cookie: cartCookie },
       }),
     );
     let html = await response.text();
@@ -103,12 +100,13 @@ describe("cart routes", () => {
     assert.equal(response.status, 200);
     assert.equal(cartRequest?.variables.country, "CA");
     assert.equal(cartRequest?.variables.language, "EN");
+    assert.match(html, /<html lang="en-CA" data-market-prefix="\/en-ca"/);
     assert.match(html, /action="\/en-ca\/api\/cart"/);
     assert.match(html, /href="\/en-ca\/products\/test-product"/);
-    assert.match(html, /currencyCode.{0,20}CAD/);
+    assert.match(html, /"currencyCode":"CAD"/);
   });
 
-  it("labels automatic line allocations with the active sale title", async (t) => {
+  it("labels automatic line allocations with the active sale title", async () => {
     let cart = createCart();
     cart.cost.totalAmount.amount = "8";
     cart.lines.nodes[0]!.discountAllocations = [
@@ -117,34 +115,34 @@ describe("cart routes", () => {
         discountedAmount: { amount: "2", currencyCode: "USD" },
       },
     ];
-    let mockFetch = createStorefrontFetch({
-      Cart: () => ({ cart }),
-      RemixAnalyticsShop: analyticsShopData,
-      RemixNavigation: saleNavigationData,
-    });
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0];
+    let app = createTestApp(
+      createStorefrontFetch({
+        Cart: () => ({ cart }),
+        RemixAnalyticsShop: analyticsShopData,
+        RemixNavigation: saleNavigationData,
+      }),
+    );
 
     let response = await app.fetch(
       new Request(new URL(routes.cart.href(), origin), {
-        headers: { Cookie: cookie ?? "" },
+        headers: { Cookie: cartCookie },
       }),
     );
     let html = await response.text();
 
+    assert.equal(response.status, 200);
     assert.match(html, /Summer Sale/);
     assert.match(html, /-\$2\.00/);
     assert.doesNotMatch(html, /Automatic discount/);
   });
 
-  it("renders /cart with an empty branded state and a private cache policy", async (t) => {
-    let mockFetch = createStorefrontFetch({
-      RemixAnalyticsShop: analyticsShopData,
-      RemixNavigation: navigationData,
-    });
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
+  it("renders /cart with an empty branded state and a private cache policy", async () => {
+    let app = createTestApp(
+      createStorefrontFetch({
+        RemixAnalyticsShop: analyticsShopData,
+        RemixNavigation: navigationData,
+      }),
+    );
 
     let response = await app.fetch(
       new Request(new URL(routes.cart.href(), origin)),
@@ -167,17 +165,17 @@ describe("cart routes", () => {
     );
   });
 
-  it("accepts a no-JavaScript add-to-cart POST and redirects with a cart cookie", async (t) => {
+  it("accepts a no-JavaScript add-to-cart POST and redirects with a cart cookie", async () => {
     let cart = createCart();
     let storefrontBody: StorefrontRequestBody | undefined;
-    let mockFetch = createStorefrontFetch({
-      CartCreate(body) {
-        storefrontBody = body;
-        return { cartCreate: { cart, userErrors: [], warnings: [] } };
-      },
-    });
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
+    let app = createTestApp(
+      createStorefrontFetch({
+        CartCreate(body) {
+          storefrontBody = body;
+          return { cartCreate: { cart, userErrors: [], warnings: [] } };
+        },
+      }),
+    );
 
     let formData = new FormData();
     formData.set("merchandiseId", "gid://shopify/ProductVariant/test-variant");
@@ -194,10 +192,15 @@ describe("cart routes", () => {
         body: formData,
       }),
     );
+    let setCookie = response.headers.get("Set-Cookie") ?? "";
 
     assert.equal(response.status, 303);
     assert.equal(response.headers.get("Location"), referer.href);
-    assert.match(response.headers.get("Set-Cookie") ?? "", /cart=/);
+    assert.match(setCookie, /\bcart=/);
+    assert.match(setCookie, /\bHttpOnly\b/);
+    assert.match(setCookie, /\bSameSite=Lax\b/);
+    assert.match(setCookie, /\bSecure\b/);
+    assert.doesNotMatch(setCookie, /\bDomain=/i);
     assert.match(
       storefrontBody?.query ?? "",
       /fragment CartFragment on Cart\s*\{\s*updatedAt/,
@@ -212,17 +215,17 @@ describe("cart routes", () => {
     });
   });
 
-  it("accepts a localized no-JavaScript cart POST and keeps its Canadian referer", async (t) => {
+  it("accepts a localized no-JavaScript cart POST and keeps its Canadian referer", async () => {
     let cart = createCart();
     let storefrontBody: StorefrontRequestBody | undefined;
-    let mockFetch = createStorefrontFetch({
-      CartCreate(body) {
-        storefrontBody = body;
-        return { cartCreate: { cart, userErrors: [], warnings: [] } };
-      },
-    });
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
+    let app = createTestApp(
+      createStorefrontFetch({
+        CartCreate(body) {
+          storefrontBody = body;
+          return { cartCreate: { cart, userErrors: [], warnings: [] } };
+        },
+      }),
+    );
     let formData = new FormData();
     formData.set("merchandiseId", "gid://shopify/ProductVariant/test-variant");
     formData.set("quantity", "1");
@@ -234,6 +237,7 @@ describe("cart routes", () => {
       body: formData,
     });
     let response = await app.fetch(request);
+    let setCookie = response.headers.get("Set-Cookie") ?? "";
 
     assert.equal(response.status, 303);
     assert.equal(
@@ -241,7 +245,10 @@ describe("cart routes", () => {
       true,
       "The cart handler must consume the incoming body, not leave an unread clone branch",
     );
-    assert.match(response.headers.get("Set-Cookie") ?? "", /cart=/);
+    assert.match(setCookie, /\bcart=/);
+    assert.match(setCookie, /\bHttpOnly\b/);
+    assert.match(setCookie, /\bSecure\b/);
+    assert.doesNotMatch(setCookie, /\bDomain=/i);
     assert.equal(
       response.headers.get("Location"),
       "/en-ca/products/test-product",
@@ -250,22 +257,22 @@ describe("cart routes", () => {
     assert.equal(storefrontBody?.variables.language, "EN");
   });
 
-  it("caches browsing frames briefly, but never documents that embed the cart", async (t) => {
-    let mockFetch = createStorefrontFetch({
-      Cart: () => ({ cart: createCart() }),
-      RemixAnalyticsShop: analyticsShopData,
-      RemixNavigation: navigationData,
-    });
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0] ?? "";
+  it("caches browsing frames briefly, but never documents that embed the cart", async () => {
+    let app = createTestApp(
+      createStorefrontFetch({
+        Cart: () => ({ cart: createCart() }),
+        RemixAnalyticsShop: analyticsShopData,
+        RemixNavigation: navigationData,
+      }),
+    );
     let url = new URL(routes.subscribe.index.href(), origin);
 
     // The cart store trusts embedded cart data until its next mutation, so a
     // reused document would show a stale cart.
     let document = await app.fetch(
-      new Request(url, { headers: { Cookie: cookie } }),
+      new Request(url, { headers: { Cookie: cartCookie } }),
     );
+    assert.equal(document.status, 200);
     assert.equal(
       document.headers.get("Cache-Control"),
       "private, no-store, max-age=0, must-revalidate",
@@ -274,27 +281,27 @@ describe("cart routes", () => {
 
     let frame = await app.fetch(
       new Request(url, {
-        headers: { Cookie: cookie, "X-Remix-Frame": "true" },
+        headers: { Cookie: cartCookie, "X-Remix-Frame": "true" },
       }),
     );
+    assert.equal(frame.status, 200);
     assert.equal(frame.headers.get("Cache-Control"), "private, max-age=5");
     await frame.text();
   });
 
-  it("leaves the cart to the browser store on client navigations, except /cart", async (t) => {
+  it("leaves the cart to the browser store on client navigations, except /cart", async () => {
     let cartQueries = 0;
-    let mockFetch = createStorefrontFetch({
-      Cart() {
-        cartQueries++;
-        return { cart: createCart() };
-      },
-      RemixAnalyticsShop: analyticsShopData,
-      RemixNavigation: navigationData,
-    });
-    t.mock.method(globalThis, "fetch", mockFetch);
-    let app = createTestApp(mockFetch);
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0] ?? "";
-    let clientNavigation = { Cookie: cookie, "X-Remix-Frame": "true" };
+    let app = createTestApp(
+      createStorefrontFetch({
+        Cart() {
+          cartQueries++;
+          return { cart: createCart() };
+        },
+        RemixAnalyticsShop: analyticsShopData,
+        RemixNavigation: navigationData,
+      }),
+    );
+    let clientNavigation = { Cookie: cartCookie, "X-Remix-Frame": "true" };
 
     let subscribePage = await app.fetch(
       new Request(new URL(routes.subscribe.index.href(), origin), {
@@ -310,6 +317,7 @@ describe("cart routes", () => {
         headers: clientNavigation,
       }),
     );
+    assert.equal(cartPage.status, 200);
     assert.match(
       await cartPage.text(),
       /<title>Cart \(1\) \| The Remix Store<\/title>/,
@@ -318,9 +326,10 @@ describe("cart routes", () => {
 
     let document = await app.fetch(
       new Request(new URL(routes.cart.href(), origin), {
-        headers: { Cookie: cookie },
+        headers: { Cookie: cartCookie },
       }),
     );
+    assert.equal(document.status, 200);
     await document.text();
     assert.equal(cartQueries, 2);
   });

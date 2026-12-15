@@ -1,7 +1,6 @@
 import * as assert from "remix/assert";
 import { describe, it } from "remix/test";
 
-import { advanceUntilSettled } from "../../test/advance-until-settled.ts";
 import { routes } from "../routes.ts";
 import {
   analyticsShopData,
@@ -62,6 +61,11 @@ describe("platform skeleton", () => {
     )?.[1];
 
     assert.ok(nonce);
+    assert.ok(
+      html.includes(
+        `<script data-rmx-import-map type="importmap" nonce="${nonce}">`,
+      ),
+    );
     assert.ok(
       directives.includes(`script-src 'nonce-${nonce}' 'strict-dynamic'`),
       policy,
@@ -183,28 +187,30 @@ describe("platform skeleton", () => {
     );
     assert.match(html, /href="\/en-ca\/collections\/racing"/);
     assert.match(html, /href="\/en-ca\/products\/test-catalog-product"/);
-    assert.match(html, /country.{0,20}CA/);
-    assert.match(html, /active.{0,20}CAD/);
-    assert.match(html, /root.{0,30}en-ca/);
+    let bootstrapRaw = html.match(
+      /<script id="shopify-global-bootstrap"[^>]* data-config="([^"]+)"/,
+    )?.[1];
+    assert.ok(bootstrapRaw);
+    let bootstrap = JSON.parse(bootstrapRaw.replaceAll("&quot;", '"')) as {
+      country: string;
+      currency: { active: string };
+      routes: { root: string };
+    };
+    assert.equal(bootstrap.country, "CA");
+    assert.equal(bootstrap.currency.active, "CAD");
+    assert.equal(bootstrap.routes.root, "/en-ca/");
     assert.equal(productVariables?.country, "CA");
     assert.equal(productVariables?.language, "EN");
     assert.equal(productVariables?.handle, "all");
   });
 
-  it("server-renders the active sale marquee in the shell", async () => {
-    let response = await fetchHome();
-    let html = await response.text();
-
-    assert.match(html, /data-store-wide-sale="true"/);
-    assert.match(html, /Summer Sale\. 20% off everything\. Ends Jun\.2\./);
-    assert.match(html, /Now thru Jun\.2/);
-  });
-
-  it("preloads the mono font only while the sale banner shows", async () => {
+  it("server-renders the active sale marquee and preloads its mono font only while active", async () => {
     let preloadedFonts = (html: string) =>
       [...html.matchAll(/<link\b[^>]*as="font"[^>]*>/g)].map(
         ([tag]) => tag.match(/href="([^"]+)"/)?.[1],
       );
+    let withSale = await fetchHome();
+    let withSaleHtml = await withSale.text();
     let withoutSale = await createTestApp(
       createStorefrontFetch({
         RemixAnalyticsShop: analyticsShopData,
@@ -216,13 +222,24 @@ describe("platform skeleton", () => {
         },
       }),
     ).fetch(new Request("https://example.com/"));
+    let withoutSaleHtml = await withoutSale.text();
 
-    assert.deepEqual(preloadedFonts(await (await fetchHome()).text()), [
+    assert.equal(withSale.status, 200);
+    assert.match(withSaleHtml, /data-store-wide-sale="true"/);
+    assert.match(
+      withSaleHtml,
+      /Summer Sale\. 20% off everything\. Ends Jun\.2\./,
+    );
+    assert.match(withSaleHtml, /Now thru Jun\.2/);
+    assert.deepEqual(preloadedFonts(withSaleHtml), [
       "/assets/inter-roman.woff2",
       "/assets/lexend-zetta.woff2",
       "/assets/jet-brains-mono.woff2",
     ]);
-    assert.deepEqual(preloadedFonts(await withoutSale.text()), [
+
+    assert.equal(withoutSale.status, 200);
+    assert.doesNotMatch(withoutSaleHtml, /data-store-wide-sale/);
+    assert.deepEqual(preloadedFonts(withoutSaleHtml), [
       "/assets/inter-roman.woff2",
       "/assets/lexend-zetta.woff2",
     ]);
@@ -232,6 +249,7 @@ describe("platform skeleton", () => {
     let response = await fetchHome();
     let html = await response.text();
 
+    assert.equal(response.status, 200);
     assert.match(html, /Remix 3 Racing Team Collection/);
     assert.match(html, /Shop New Items/);
     assert.match(html, /href="\/collections\/racing"/);
@@ -247,6 +265,7 @@ describe("platform skeleton", () => {
       new Request("https://example.com" + routes.home.href()),
     );
     let decemberHtml = await decemberResponse.text();
+    assert.equal(decemberResponse.status, 200);
     assert.match(decemberHtml, /data-seasonal-snow="true"/);
     assert.match(decemberHtml, /data-snow-static="true"/);
     assert.match(decemberHtml, /<canvas aria-hidden="true"><\/canvas>/);
@@ -255,11 +274,13 @@ describe("platform skeleton", () => {
     let nonHomeResponse = await decemberApp.fetch(
       new Request("https://example.com/not-found"),
     );
+    assert.equal(nonHomeResponse.status, 404);
     assert.doesNotMatch(await nonHomeResponse.text(), /data-seasonal-snow/);
 
     let januaryResponse = await fetchHome(
       () => new Date("2027-01-01T00:00:00Z"),
     );
+    assert.equal(januaryResponse.status, 200);
     assert.doesNotMatch(await januaryResponse.text(), /data-seasonal-snow/);
   });
 
@@ -312,17 +333,14 @@ describe("platform skeleton", () => {
     let app = createTestApp(
       createStorefrontFetch({
         RemixAnalyticsShop: analyticsShopData,
+        RemixCollection: collectionData,
         RemixHomeEditorial: () => brokenHome,
         RemixNavigation: navigationData,
       }),
     );
-    // Queries the fixture doesn't answer are retried once, after a delay.
-    let timers = t.useFakeTimers();
 
-    let response = await advanceUntilSettled(
-      t,
-      timers,
-      app.fetch(new Request("https://example.com" + routes.home.href())),
+    let response = await app.fetch(
+      new Request("https://example.com" + routes.home.href()),
     );
     let html = await response.text();
 

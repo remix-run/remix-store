@@ -56,20 +56,24 @@ describe("policy routes", () => {
   });
 
   it("localizes Canadian policy canonicals and internal body links", async () => {
+    let variables: StorefrontRequestBody["variables"] | undefined;
     let app = createTestApp(
       createStorefrontFetch({
         RemixAnalyticsShop: analyticsShopData,
         RemixNavigation: navigationData,
-        RemixPolicy: () => ({
-          shop: {
-            privacyPolicy: {
-              body: '<p><a href="/collections/all">Catalog</a></p>',
-              handle: "privacy-policy",
-              id: "privacy",
-              title: "Privacy policy",
+        RemixPolicy(body) {
+          variables = body.variables;
+          return {
+            shop: {
+              privacyPolicy: {
+                body: '<p><a href="/collections/all">Catalog</a></p>',
+                handle: "privacy-policy",
+                id: "privacy",
+                title: "Privacy policy",
+              },
             },
-          },
-        }),
+          };
+        },
       }),
     );
 
@@ -78,6 +82,9 @@ describe("policy routes", () => {
     );
     let html = await response.text();
     assert.equal(response.status, 200);
+    assert.equal(variables?.country, "CA");
+    assert.equal(variables?.language, "EN");
+    assert.match(html, /<html lang="en-CA" data-market-prefix="\/en-ca"/);
     assert.match(html, /href="\/en-ca\/collections\/all"/);
     assert.match(
       html,
@@ -125,6 +132,7 @@ describe("policy routes", () => {
 
     assert.equal(usResponse.status, 200);
     assert.equal(caResponse.status, 200);
+    assert.equal(usCachedResponse.status, 200);
     assert.deepEqual(variables, [
       { country: "US", handle: "contact", language: "EN" },
       { country: "CA", handle: "contact", language: "EN" },
@@ -137,11 +145,15 @@ describe("policy routes", () => {
   });
 
   it("returns branded 404 pages for unsupported or missing content", async () => {
+    let policyQueries = 0;
     let app = createTestApp(
       createStorefrontFetch({
         RemixAnalyticsShop: analyticsShopData,
         RemixNavigation: navigationData,
-        RemixPolicy: () => ({ shop: { refundPolicy: null } }),
+        RemixPolicy() {
+          policyQueries += 1;
+          return { shop: { refundPolicy: null } };
+        },
       }),
     );
 
@@ -161,5 +173,6 @@ describe("policy routes", () => {
     assert.match(await inheritedKey.text(), /Page not found/);
     assert.equal(missing.status, 404);
     assert.match(await missing.text(), /Page not found/);
+    assert.equal(policyQueries, 1);
   });
 });
