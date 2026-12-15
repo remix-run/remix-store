@@ -90,7 +90,7 @@ describe("shared renderer runtime dispatch", () => {
       await response.text(),
       /bound-runtime\|trusted-ip\|scoped-cache/,
     );
-    assert.ok((await Promise.all(scheduled)).includes("frame-background-work"));
+    assert.deepEqual(await Promise.all(scheduled), ["frame-background-work"]);
   });
 
   it("keeps overlapping streamed requests isolated", async () => {
@@ -171,5 +171,37 @@ describe("shared renderer runtime dispatch", () => {
       () => router.fetch(request),
     );
     assert.match(await response.text(), /foreign frame without bindings/);
+  });
+
+  it("enforces private no-store on full documents and preserves explicit cache control only on frame navigations", async () => {
+    let router = frameRouter();
+    router.get("/page", (context) =>
+      context.render(<p>cached</p>, {
+        headers: { "Cache-Control": "public, max-age=60" },
+      }),
+    );
+
+    let expectedVary =
+      "Cookie, X-Remix-Frame, X-Remix-Target, X-Remix-Top-Frame-Src";
+
+    let fullDocument = await router.fetch(
+      new Request("https://store.test/page"),
+    );
+    assert.equal(
+      fullDocument.headers.get("Cache-Control"),
+      "private, no-store",
+    );
+    assert.equal(fullDocument.headers.get("Vary"), expectedVary);
+
+    let frameNavigation = await router.fetch(
+      new Request("https://store.test/page", {
+        headers: { "X-Remix-Frame": "true" },
+      }),
+    );
+    assert.equal(
+      frameNavigation.headers.get("Cache-Control"),
+      "public, max-age=60",
+    );
+    assert.equal(frameNavigation.headers.get("Vary"), expectedVary);
   });
 });

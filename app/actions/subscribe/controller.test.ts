@@ -52,11 +52,17 @@ describe("subscribe routes", () => {
 
     let invalidEmail = await post(app, { consent: "yes", email: "not-email" });
     assert.equal(invalidEmail.status, 400);
-    assert.match(await invalidEmail.text(), /valid email/);
+    assert.deepEqual(await invalidEmail.json(), {
+      error: "Please enter a valid email address.",
+      success: false,
+    });
 
     let missingConsent = await post(app, { email: "member@example.com" });
     assert.equal(missingConsent.status, 400);
-    assert.match(await missingConsent.text(), /agree to receive emails/);
+    assert.deepEqual(await missingConsent.json(), {
+      error: "Please confirm that you agree to receive emails.",
+      success: false,
+    });
 
     let wrongOrigin = await post(
       app,
@@ -76,6 +82,10 @@ describe("subscribe routes", () => {
       { "Sec-Fetch-Site": "cross-site" },
     );
     assert.equal(crossSite.status, 403);
+    assert.deepEqual(await crossSite.json(), {
+      error: "Invalid request origin.",
+      success: false,
+    });
 
     let limited = await post(app, {
       consent: "yes",
@@ -83,6 +93,10 @@ describe("subscribe routes", () => {
     });
     assert.equal(limited.status, 429);
     assert.equal(limited.headers.get("Retry-After"), "42");
+    assert.deepEqual(await limited.json(), {
+      error: "Too many attempts. Please try again later.",
+      success: false,
+    });
     assert.equal(adminCalls, 0);
   });
 
@@ -112,12 +126,13 @@ describe("subscribe routes", () => {
       consent: "yes",
       email: "member@example.com",
     });
-    let body = await response.text();
 
     assert.equal(response.status, 503);
     assert.equal(response.headers.get("Cache-Control"), "private, no-store");
-    assert.match(body, /Something went wrong/);
-    assert.doesNotMatch(body, /member@example\.com/);
+    assert.deepEqual(await response.json(), {
+      error: "Something went wrong. Please try again.",
+      success: false,
+    });
     assert.equal(storefrontCalls, 0);
     assert.equal(adminCalls, 0);
     assert.doesNotMatch(JSON.stringify(logs), /member@example\.com/);
@@ -138,7 +153,7 @@ describe("subscribe routes", () => {
     assert.equal(adminCalls, 0);
   });
 
-  it("rejects oversized and unexpected form bodies before Admin", async () => {
+  it("rejects oversized, non-form, and unexpected form bodies before Admin", async () => {
     let adminCalls = 0;
     let app = createTestApp(createStorefrontFetch(shellHandlers), {
       subscribe: {
@@ -153,6 +168,7 @@ describe("subscribe routes", () => {
       new Request("https://example.com/subscribe", {
         method: "POST",
         headers: {
+          Accept: "application/json",
           Origin: "https://example.com",
           "Content-Type": "application/x-www-form-urlencoded",
         },
@@ -160,6 +176,27 @@ describe("subscribe routes", () => {
       }),
     );
     assert.equal(oversized.status, 400);
+    assert.deepEqual(await oversized.json(), {
+      error: "Invalid form submission.",
+      success: false,
+    });
+
+    let jsonBody = await app.fetch(
+      new Request("https://example.com/subscribe", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          Origin: "https://example.com",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ consent: "yes", email: "member@example.com" }),
+      }),
+    );
+    assert.equal(jsonBody.status, 400);
+    assert.deepEqual(await jsonBody.json(), {
+      error: "Invalid form submission.",
+      success: false,
+    });
 
     let unexpected = await post(app, {
       consent: "yes",
@@ -167,6 +204,10 @@ describe("subscribe routes", () => {
       tags: "browser-controlled",
     });
     assert.equal(unexpected.status, 400);
+    assert.deepEqual(await unexpected.json(), {
+      error: "The form submission is invalid.",
+      success: false,
+    });
     assert.equal(adminCalls, 0);
   });
 
@@ -205,7 +246,10 @@ describe("subscribe routes", () => {
 
       assert.equal(response.status, 400);
       assert.equal(cancelled, true);
-      assert.match(await response.text(), /Invalid form submission/);
+      assert.deepEqual(await response.json(), {
+        error: "Invalid form submission.",
+        success: false,
+      });
     },
   );
 
@@ -258,15 +302,7 @@ describe("subscribe routes", () => {
     let storefrontFetch = createStorefrontFetch({
       ...shellHandlers,
       RemixBackInStockSubscription: () => ({
-        node: {
-          availableForSale: false,
-          id: "gid://shopify/ProductVariant/222",
-          product: {
-            handle: "test-product",
-            subscribeIfBackInStock: { value: "true" },
-          },
-          title: "Blue / Large",
-        },
+        node: verifiedVariant({ title: "Blue / Large" }),
       }),
     });
     let app = createTestApp(storefrontFetch, {
@@ -284,7 +320,10 @@ describe("subscribe routes", () => {
     });
 
     assert.equal(response.status, 200);
-    assert.match(await response.text(), /back in stock/);
+    assert.deepEqual(await response.json(), {
+      message: "Thanks! We’ll let you know when it’s back in stock.",
+      success: true,
+    });
     assert.deepEqual(adminInputTags(bodies[1]!), [
       "back-in-stock-subscriber",
       "test-product-blue-large-back-in-stock-subscriber",
@@ -345,83 +384,56 @@ describe("subscribe routes", () => {
       });
 
       assert.equal(response.status, 400, testCase.name);
-      assert.match(await response.text(), /not available for notifications/);
+      assert.deepEqual(
+        await response.json(),
+        {
+          error: "This product is not available for notifications.",
+          success: false,
+        },
+        testCase.name,
+      );
       assert.equal(adminCalls, 0, testCase.name);
     }
   });
 
-  it("redirects a successful no-JavaScript back-in-stock submission", async () => {
-    let storefrontFetch = createStorefrontFetch({
-      ...shellHandlers,
-      RemixBackInStockSubscription: () => ({
-        node: {
-          availableForSale: false,
-          id: "gid://shopify/ProductVariant/222",
-          product: {
-            handle: "test-product",
-            subscribeIfBackInStock: { value: "true" },
-          },
-          title: "Blue",
-        },
-      }),
-    });
-    let app = createTestApp(storefrontFetch, {
-      subscribe: { adminFetch: adminFetch([]), rateLimiter: allowAll() },
-    });
-    let request = formRequest({
-      consent: "yes",
-      email: "member@example.com",
-      "product-handle": "test-product",
-      "variant-id": "gid://shopify/ProductVariant/222",
-    });
-    request.headers.delete("Accept");
-    let response = await app.fetch(request);
-    assert.equal(response.status, 303);
-    assert.equal(response.headers.get("Location"), "/collections/all");
-    assert.equal(response.headers.get("Cache-Control"), "private, no-store");
-  });
-
-  it("keeps localized no-JavaScript back-in-stock redirects in Canada", async () => {
-    let variables: StorefrontRequestBody["variables"] | undefined;
+  it("redirects successful no-JavaScript back-in-stock submissions within the active market", async () => {
+    let variables: StorefrontRequestBody["variables"][] = [];
     let app = createTestApp(
       createStorefrontFetch({
         ...shellHandlers,
         RemixBackInStockSubscription(body) {
-          variables = body.variables;
-          return {
-            node: {
-              availableForSale: false,
-              id: "gid://shopify/ProductVariant/222",
-              product: {
-                handle: "test-product",
-                subscribeIfBackInStock: { value: "true" },
-              },
-              title: "Blue",
-            },
-          };
+          variables.push(body.variables);
+          return { node: verifiedVariant() };
         },
       }),
       {
         subscribe: { adminFetch: adminFetch([]), rateLimiter: allowAll() },
       },
     );
-    let request = formRequest({
-      consent: "yes",
-      email: "member@example.com",
-      "product-handle": "test-product",
-      "variant-id": "gid://shopify/ProductVariant/222",
-    });
-    request = new Request(
-      request.url.replace("/subscribe", "/en-ca/subscribe"),
-      request,
-    );
-    request.headers.delete("Accept");
+    let submit = (path: string) => {
+      let request = formRequest({
+        consent: "yes",
+        email: "member@example.com",
+        "product-handle": "test-product",
+        "variant-id": "gid://shopify/ProductVariant/222",
+      });
+      request = new Request(`https://example.com${path}`, request);
+      request.headers.delete("Accept");
+      return app.fetch(request);
+    };
 
-    let response = await app.fetch(request);
-    assert.equal(response.status, 303);
-    assert.equal(response.headers.get("Location"), "/en-ca/collections/all");
-    assert.equal(variables?.country, "CA");
-    assert.equal(variables?.language, "EN");
+    let us = await submit("/subscribe");
+    assert.equal(us.status, 303);
+    assert.equal(us.headers.get("Location"), "/collections/all");
+    assert.equal(us.headers.get("Cache-Control"), "private, no-store");
+
+    let ca = await submit("/en-ca/subscribe");
+    assert.equal(ca.status, 303);
+    assert.equal(ca.headers.get("Location"), "/en-ca/collections/all");
+    assert.equal(ca.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(variables[0]?.country, "US");
+    assert.equal(variables[1]?.country, "CA");
+    assert.equal(variables[1]?.language, "EN");
   });
 
   it("returns a generic Admin failure without logging the email or response", async (t) => {
@@ -443,11 +455,12 @@ describe("subscribe routes", () => {
       consent: "yes",
       email: "member@example.com",
     });
-    let body = await response.text();
     assert.equal(response.status, 502);
-    assert.match(body, /Something went wrong/);
-    assert.doesNotMatch(body, /member@example\.com|customer/);
-    assert.doesNotMatch(JSON.stringify(logs), /member@example\.com|customer/);
+    assert.deepEqual(await response.json(), {
+      error: "Something went wrong. Please try again.",
+      success: false,
+    });
+    assert.deepEqual(logs, [["[subscribe] Shopify Admin subscription failed"]]);
   });
 });
 

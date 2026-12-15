@@ -12,16 +12,30 @@ describe("fixed-window rate limiter", () => {
       now: () => now,
       windowMs: 10_000,
     });
-    assert.equal((await limiter.consumeMany(["ip", "email"])).allowed, true);
+    assert.deepEqual(await limiter.consumeMany(["ip", "email", "ip"]), {
+      allowed: true,
+      retryAfterSeconds: 0,
+    });
     now = 1;
-    assert.equal((await limiter.consumeMany(["ip", "email"])).allowed, true);
+    assert.deepEqual(await limiter.consumeMany(["ip", "email"]), {
+      allowed: true,
+      retryAfterSeconds: 0,
+    });
     now = 2;
     assert.deepEqual(await limiter.consumeMany(["ip", "email"]), {
       allowed: false,
       retryAfterSeconds: 10,
     });
+    now = 9_999;
+    assert.deepEqual(await limiter.consumeMany(["ip", "email"]), {
+      allowed: false,
+      retryAfterSeconds: 1,
+    });
     now = 10_000;
-    assert.equal((await limiter.consumeMany(["ip", "email"])).allowed, true);
+    assert.deepEqual(await limiter.consumeMany(["ip", "email"]), {
+      allowed: true,
+      retryAfterSeconds: 0,
+    });
   });
 
   it("rejects all keys without debiting an otherwise available key", async () => {
@@ -32,12 +46,18 @@ describe("fixed-window rate limiter", () => {
       windowMs: 10_000,
     });
 
-    assert.equal((await limiter.consumeMany(["limited"])).allowed, true);
-    assert.equal(
-      (await limiter.consumeMany(["limited", "available"])).allowed,
-      false,
-    );
-    assert.equal((await limiter.consumeMany(["available"])).allowed, true);
+    assert.deepEqual(await limiter.consumeMany(["limited"]), {
+      allowed: true,
+      retryAfterSeconds: 0,
+    });
+    assert.deepEqual(await limiter.consumeMany(["limited", "available"]), {
+      allowed: false,
+      retryAfterSeconds: 10,
+    });
+    assert.deepEqual(await limiter.consumeMany(["available"]), {
+      allowed: true,
+      retryAfterSeconds: 0,
+    });
   });
 
   it("serializes concurrent overlapping reservations atomically", async () => {
@@ -48,14 +68,16 @@ describe("fixed-window rate limiter", () => {
       windowMs: 10_000,
     });
 
-    let results = await Promise.all([
+    let [first, second] = await Promise.all([
       limiter.consumeMany(["same-ip", "first-email"]),
       limiter.consumeMany(["same-ip", "second-email"]),
     ]);
-    assert.deepEqual(results.map((result) => result.allowed).sort(), [
-      false,
-      true,
-    ]);
+    assert.deepEqual([first.allowed, second.allowed].sort(), [false, true]);
+    let rejectedEmail = first.allowed ? "second-email" : "first-email";
+    assert.deepEqual(await limiter.consumeMany([rejectedEmail]), {
+      allowed: true,
+      retryAfterSeconds: 0,
+    });
   });
 
   it("stays bounded while accepting new key batches", async () => {
@@ -68,6 +90,37 @@ describe("fixed-window rate limiter", () => {
     await limiter.consumeMany(["one"]);
     await limiter.consumeMany(["two"]);
     await limiter.consumeMany(["three"]);
-    assert.equal((await limiter.consumeMany(["one"])).allowed, true);
+    assert.deepEqual(await limiter.consumeMany(["one"]), {
+      allowed: true,
+      retryAfterSeconds: 0,
+    });
+  });
+
+  it("rejects invalid options and key batches", async () => {
+    assert.throws(
+      () =>
+        new FixedWindowRateLimiter({ limit: 0, maxEntries: 2, windowMs: 1 }),
+      TypeError,
+    );
+    assert.throws(
+      () =>
+        new FixedWindowRateLimiter({ limit: 1, maxEntries: 0, windowMs: 1 }),
+      TypeError,
+    );
+    assert.throws(
+      () =>
+        new FixedWindowRateLimiter({ limit: 1, maxEntries: 2, windowMs: 0 }),
+      TypeError,
+    );
+
+    let limiter = new FixedWindowRateLimiter({
+      limit: 1,
+      maxEntries: 2,
+      now: () => 0,
+      windowMs: 10_000,
+    });
+    await assert.rejects(limiter.consumeMany([]), TypeError);
+    await assert.rejects(limiter.consumeMany([""]), TypeError);
+    await assert.rejects(limiter.consumeMany(["a", "b", "c"]), TypeError);
   });
 });

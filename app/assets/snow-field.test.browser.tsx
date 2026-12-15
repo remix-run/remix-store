@@ -10,7 +10,7 @@ type MotionListener = (event: MediaQueryListEvent) => void;
 type CanvasHarness = ReturnType<typeof installCanvasHarness>;
 
 describe("seasonal snow browser lifecycle", () => {
-  it("keeps the static fallback and schedules no animation for reduced motion", (t) => {
+  it("keeps the static fallback for reduced motion and starts the canvas when motion is enabled", (t) => {
     let harness = installCanvasHarness(t, { reducedMotion: true });
     let view = render(<SnowField />);
     t.after(view.cleanup);
@@ -25,11 +25,47 @@ describe("seasonal snow browser lifecycle", () => {
     assert.equal(getComputedStyle(fallback).display, "block");
     assert.equal(harness.contextRequests, 0);
     assert.equal(harness.frames.size, 0);
+
+    harness.setReducedMotion(false);
+
+    assert.equal(overlay.getAttribute("data-snow-canvas-ready"), "true");
+    assert.equal(overlay.hasAttribute("data-snow-reduced-motion"), false);
+    assert.equal(harness.contextRequests, 1);
+    assert.equal(harness.frames.size, 1);
+    assert.ok(harness.arcs > 0);
   });
 
-  it("caps DPR at 2, animates, resizes, and releases browser work", (t) => {
+  it("switches from motion to the static fallback immediately", (t) => {
     let harness = installCanvasHarness(t);
     let view = render(<SnowField />);
+    t.after(view.cleanup);
+
+    let overlay = view.$("[data-seasonal-snow]");
+    let fallback = view.$("[data-snow-static]");
+    let canvas = view.$("canvas");
+    assert.ok(overlay instanceof HTMLDivElement);
+    assert.ok(fallback instanceof HTMLDivElement);
+    assert.ok(canvas instanceof HTMLCanvasElement);
+    assert.equal(overlay.getAttribute("data-snow-canvas-ready"), "true");
+    assert.equal(getComputedStyle(fallback).display, "none");
+    assert.equal(getComputedStyle(canvas).display, "block");
+    assert.equal(harness.frames.size, 1);
+
+    harness.setReducedMotion(true);
+
+    assert.equal(overlay.hasAttribute("data-snow-canvas-ready"), false);
+    assert.equal(overlay.hasAttribute("data-snow-reduced-motion"), true);
+    assert.equal(getComputedStyle(fallback).display, "block");
+    assert.equal(harness.frames.size, 0);
+    assert.equal(harness.cancelledFrames.length, 1);
+    assert.equal(harness.observerDisconnected, true);
+  });
+
+  it("caps DPR at 2, animates, and resizes the canvas", (t) => {
+    let harness = installCanvasHarness(t);
+    let view = render(<SnowField />);
+    t.after(view.cleanup);
+
     let canvas = view.$("canvas");
     let overlay = view.$("[data-seasonal-snow]");
     assert.ok(canvas instanceof HTMLCanvasElement);
@@ -53,71 +89,6 @@ describe("seasonal snow browser lifecycle", () => {
     assert.equal(canvas.width, 240);
     assert.equal(canvas.height, 120);
     assert.deepEqual(harness.transforms.at(-1), [2, 0, 0, 2, 0, 0]);
-
-    let retainedFrame = takeFrame(harness);
-    view.cleanup();
-    assert.equal(harness.observerDisconnected, true);
-    assert.equal(harness.cancelledFrames.length, 1);
-    retainedFrame(32);
-    harness.observerCallback?.();
-    assert.equal(harness.frames.size, 0);
-  });
-
-  it("switches from motion to the static fallback immediately", (t) => {
-    let harness = installCanvasHarness(t);
-    let view = render(<SnowField />);
-    t.after(view.cleanup);
-
-    let overlay = view.$("[data-seasonal-snow]");
-    let fallback = view.$("[data-snow-static]");
-    assert.ok(overlay instanceof HTMLDivElement);
-    assert.ok(fallback instanceof HTMLDivElement);
-    assert.equal(overlay.getAttribute("data-snow-canvas-ready"), "true");
-    assert.equal(getComputedStyle(fallback).display, "none");
-    let canvas = view.$("canvas");
-    assert.ok(canvas instanceof HTMLCanvasElement);
-    assert.equal(getComputedStyle(canvas).display, "block");
-    assert.equal(harness.frames.size, 1);
-
-    harness.setReducedMotion(true);
-
-    assert.equal(overlay.hasAttribute("data-snow-canvas-ready"), false);
-    assert.equal(overlay.hasAttribute("data-snow-reduced-motion"), true);
-    assert.equal(getComputedStyle(fallback).display, "block");
-    assert.equal(harness.frames.size, 0);
-    assert.equal(harness.cancelledFrames.length, 1);
-    assert.equal(harness.observerDisconnected, true);
-  });
-
-  it("restarts the canvas when reduced motion is disabled", (t) => {
-    let harness = installCanvasHarness(t, { reducedMotion: true });
-    let view = render(<SnowField />);
-    t.after(view.cleanup);
-
-    let overlay = view.$("[data-seasonal-snow]");
-    assert.ok(overlay instanceof HTMLDivElement);
-    assert.equal(overlay.hasAttribute("data-snow-canvas-ready"), false);
-    assert.equal(harness.contextRequests, 0);
-
-    harness.setReducedMotion(false);
-
-    assert.equal(overlay.getAttribute("data-snow-canvas-ready"), "true");
-    assert.equal(harness.contextRequests, 1);
-    assert.equal(harness.frames.size, 1);
-    assert.ok(harness.arcs > 0);
-  });
-
-  it("removes its motion preference listener during cleanup", (t) => {
-    let harness = installCanvasHarness(t, { reducedMotion: true });
-    let view = render(<SnowField />);
-    assert.equal(harness.motionListenerCount, 1);
-
-    view.cleanup();
-
-    assert.equal(harness.motionListenerCount, 0);
-    harness.setReducedMotion(false);
-    assert.equal(harness.contextRequests, 0);
-    assert.equal(harness.frames.size, 0);
   });
 
   it("leaves the static fallback intact when canvas setup fails", (t) => {
@@ -175,15 +146,31 @@ describe("seasonal snow browser lifecycle", () => {
     assert.equal(harness.frames.size, 0);
   });
 
-  it("does not resume animation on visibilitychange after cleanup", (t) => {
+  it("releases listeners and ignores browser events after cleanup", (t) => {
     let harness = installCanvasHarness(t);
     let view = render(<SnowField />);
+    t.after(view.cleanup);
 
-    harness.setDocumentHidden(true);
-    assert.equal(harness.frames.size, 0);
+    assert.equal(harness.motionListenerCount, 1);
+    let retainedFrame = takeFrame(harness);
+    // Schedule a fresh frame so cleanup must cancel it.
+    retainedFrame(16);
+    assert.equal(harness.frames.size, 1);
 
     view.cleanup();
+
+    assert.equal(harness.observerDisconnected, true);
+    assert.equal(harness.cancelledFrames.length, 1);
+    assert.equal(harness.motionListenerCount, 0);
+    assert.equal(harness.frames.size, 0);
+
+    retainedFrame(32);
+    harness.observerCallback?.();
+    harness.setDocumentHidden(true);
     harness.setDocumentHidden(false);
+    harness.setReducedMotion(true);
+    harness.setReducedMotion(false);
+    assert.equal(harness.contextRequests, 1);
     assert.equal(harness.frames.size, 0);
   });
 });

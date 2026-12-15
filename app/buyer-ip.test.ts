@@ -18,6 +18,22 @@ describe("trusted buyer IP adapters", () => {
 
     assert.equal(resolveOxygenBuyerIp(request), "203.0.113.1");
     assert.equal(
+      resolveOxygenBuyerIp(
+        new Request("https://storefront.example", {
+          headers: { "oxygen-buyer-ip": " 203.0.113.2 " },
+        }),
+      ),
+      "203.0.113.2",
+    );
+    assert.equal(
+      resolveOxygenBuyerIp(
+        new Request("https://storefront.example", {
+          headers: { "oxygen-buyer-ip": "   " },
+        }),
+      ),
+      undefined,
+    );
+    assert.equal(
       resolveOxygenBuyerIp(new Request("https://storefront.example")),
       undefined,
     );
@@ -59,6 +75,20 @@ describe("trusted buyer IP adapters", () => {
     assert.equal(resolveNodeBuyerIp(viaCdn("wrong"), fly), "198.51.100.1");
     assert.equal(resolveNodeBuyerIp(viaCdn("s3cre"), fly), "198.51.100.1");
     assert.equal(resolveNodeBuyerIp(viaCdn(), fly), "198.51.100.1");
+    // Trusted CDN requests with no client-IP header must not fall back to
+    // Fly's header, which only sees the CDN's own edge address.
+    assert.equal(
+      resolveNodeBuyerIp(
+        new Request("https://storefront.example", {
+          headers: {
+            "fly-client-ip": "198.51.100.1",
+            "x-cdn-origin-secret": "s3cret",
+          },
+        }),
+        fly,
+      ),
+      undefined,
+    );
     // Without a configured secret, no CDN header is trusted.
     assert.equal(
       resolveNodeBuyerIp(viaCdn("s3cret"), { FLY_APP_NAME: "remix-store" }),
@@ -95,11 +125,17 @@ describe("trusted buyer IP adapters", () => {
       resolveNodeBuyerIp(request, { NODE_ENV: "production" }),
       undefined,
     );
+    assert.equal(
+      resolveNodeBuyerIp(request, { NODE_ENV: "production" }, "   "),
+      undefined,
+    );
   });
 
-  it("ignores untrusted forwarding host headers on direct Fly requests", () => {
+  it("ignores untrusted forwarding host headers on direct Fly requests", async () => {
     let fly = { CDN_ORIGIN_SECRET: "s3cret", FLY_APP_NAME: "remix-store" };
     let direct = new Request("https://spoofed.example/discount/LAUNCH", {
+      method: "POST",
+      body: "email=member@example.com",
       headers: {
         Host: "remix-store.fly.dev",
         "X-Forwarded-Host": "spoofed.example",
@@ -111,8 +147,27 @@ describe("trusted buyer IP adapters", () => {
       normalizedDirect.url,
       "https://remix-store.fly.dev/discount/LAUNCH",
     );
+    assert.equal(normalizedDirect.method, "POST");
+    assert.equal(await normalizedDirect.text(), "email=member@example.com");
     assert.equal(normalizedDirect.headers.get("x-forwarded-host"), null);
     assert.equal(normalizedDirect.headers.get("forwarded"), null);
+
+    // Malformed Host headers still strip forwarding headers without rewriting host.
+    let malformedHost = new Request("https://spoofed.example/discount/LAUNCH", {
+      headers: {
+        Host: "user@evil.example",
+        "X-Forwarded-Host": "spoofed.example",
+      },
+    });
+    let normalizedMalformed = normalizeNodeRequest(malformedHost, fly);
+    assert.equal(
+      normalizedMalformed.url,
+      "https://spoofed.example/discount/LAUNCH",
+    );
+    assert.equal(normalizedMalformed.headers.get("x-forwarded-host"), null);
+
+    let plain = new Request("https://remix-store.fly.dev/discount/LAUNCH");
+    assert.equal(normalizeNodeRequest(plain, fly), plain);
 
     let viaCdn = new Request("https://shop.remix.example/discount/LAUNCH", {
       headers: {
@@ -122,6 +177,7 @@ describe("trusted buyer IP adapters", () => {
       },
     });
     let normalizedCdn = normalizeNodeRequest(viaCdn, fly);
+    assert.equal(normalizedCdn, viaCdn);
     assert.equal(
       normalizedCdn.url,
       "https://shop.remix.example/discount/LAUNCH",

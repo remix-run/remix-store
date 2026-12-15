@@ -12,6 +12,7 @@ import {
 import { CART_ID, createCart } from "../test/cart-fixtures.ts";
 
 const origin = "https://storefront.example";
+const cartCookie = createCartCookie(CART_ID).split(";", 1)[0] ?? "";
 
 describe("Shopify compatibility routes", () => {
   it("sends cart permalinks to Shopify with discounts intact", async () => {
@@ -40,10 +41,9 @@ describe("Shopify compatibility routes", () => {
     let cart = createCart();
     cart.checkoutUrl = "https://checkout.example.test/cart/c/test";
     let app = createTestApp(createStorefrontFetch({ Cart: () => ({ cart }) }));
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0];
     let response = await app.fetch(
       new Request(`${origin}/checkout?locale=en-US`, {
-        headers: { Cookie: cookie ?? "" },
+        headers: { Cookie: cartCookie },
       }),
     );
     let location = new URL(response.headers.get("Location")!);
@@ -70,18 +70,18 @@ describe("Shopify compatibility routes", () => {
     let cart = createCart();
     cart.checkoutUrl = "https://checkout.example.test/cart/c/ca";
     let app = createTestApp(createStorefrontFetch({ Cart: () => ({ cart }) }));
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0];
 
     let api = await app.fetch(
       new Request(`${origin}/en-ca/api/cart`, {
-        headers: { Cookie: cookie ?? "" },
+        headers: { Cookie: cartCookie },
       }),
     );
     assert.equal(api.status, 200);
+    assert.deepEqual(await api.json(), { cart });
 
     let checkout = await app.fetch(
       new Request(`${origin}/en-ca/checkout`, {
-        headers: { Cookie: cookie ?? "" },
+        headers: { Cookie: cartCookie },
       }),
     );
     assert.equal(checkout.status, 302);
@@ -93,11 +93,10 @@ describe("Shopify compatibility routes", () => {
     let permalink = await app.fetch(
       new Request(`${origin}/en-ca/cart/111:1?discount=CA`),
     );
+    let permalinkLocation = new URL(permalink.headers.get("Location")!);
     assert.equal(permalink.status, 302);
-    assert.equal(
-      new URL(permalink.headers.get("Location")!).pathname,
-      "/cart/111:1",
-    );
+    assert.equal(permalinkLocation.pathname, "/cart/111:1");
+    assert.equal(permalinkLocation.searchParams.get("discount"), "CA");
 
     let ajax = await app.fetch(
       new Request(`${origin}/en-ca/cart.js?sections=cart-drawer`),
@@ -308,17 +307,17 @@ describe("Shopify compatibility routes", () => {
     );
   });
 
-  it("returns 429 with Retry-After when Storefront API rate limits a cart request", async () => {
+  it("returns 429 with Retry-After when Storefront API rate limits a cart request", async (t) => {
+    t.mock.method(console, "error", () => {});
     let app = createTestApp(async () => {
       return new Response("Too Many Requests", {
         status: 429,
         headers: { "Retry-After": "30" },
       });
     });
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0] ?? "";
     let response = await app.fetch(
       new Request(`${origin}/api/cart`, {
-        headers: { Cookie: cookie },
+        headers: { Cookie: cartCookie },
       }),
     );
 
@@ -357,22 +356,30 @@ describe("Shopify compatibility routes", () => {
 
     for (let path of restrictedPaths) {
       for (let headers of disallowedHeaders) {
+        let label = `${path} with ${JSON.stringify(headers)}`;
         let response = await app.fetch(
           new Request(`${shopOrigin}${path}`, { headers }),
         );
-        assert.equal(
-          response.status,
-          403,
-          `${path} with ${JSON.stringify(headers)}`,
-        );
+        assert.equal(response.status, 403, label);
         assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
         assert.equal(
           response.headers.get("Access-Control-Allow-Credentials"),
           null,
         );
-        assert.match(
-          response.headers.get("Cache-Control") ?? "",
-          /\bno-store\b/,
+        assert.equal(
+          response.headers.get("Cache-Control"),
+          "private, no-store",
+          label,
+        );
+        assert.equal(
+          response.headers.get("Vary"),
+          "Origin, Sec-Fetch-Site",
+          label,
+        );
+        assert.deepEqual(
+          await response.json(),
+          { error: "Cross-origin requests are not allowed" },
+          label,
         );
       }
     }
@@ -389,6 +396,9 @@ describe("Shopify compatibility routes", () => {
       }),
     );
     assert.equal(postRejected.status, 403);
+    assert.deepEqual(await postRejected.json(), {
+      error: "Cross-origin requests are not allowed",
+    });
 
     let sameOrigin = await app.fetch(
       new Request(`${shopOrigin}/api/cart`, {
@@ -426,19 +436,24 @@ describe("Shopify compatibility routes", () => {
         "/cart.json",
         "/__shopify/cart.js",
       ]) {
-        let response = await app.fetch(
-          new Request(`${origin}${path}?${query}`),
+        let label = `${path}?${query}`;
+        let response = await app.fetch(new Request(`${origin}${label}`));
+        assert.equal(response.status, 400, label);
+        assert.equal(
+          response.headers.get("Cache-Control"),
+          "private, no-store",
+          label,
         );
-        assert.equal(response.status, 400, `${path}?${query}`);
-        assert.match(
-          response.headers.get("Cache-Control") ?? "",
-          /\bno-store\b/,
+        assert.deepEqual(
+          await response.json(),
+          { error: "JSONP requests are not supported" },
+          label,
         );
       }
     }
   });
 
-  it("strips upstream CORS headers and Domain attributes from proxied cart responses", async (t) => {
+  it("strips upstream CORS and Set-Cookie headers from proxied cart responses", async (t) => {
     let upstreamFetch: typeof globalThis.fetch = async () =>
       new Response(JSON.stringify({ token: "abc" }), {
         headers: {
@@ -467,24 +482,20 @@ describe("Shopify compatibility routes", () => {
       response.headers.get("Cross-Origin-Resource-Policy"),
       "same-origin",
     );
+    assert.deepEqual(response.headers.getSetCookie(), []);
   });
 
   it("sets host-only HttpOnly cart cookies with Secure on HTTPS", async () => {
     let app = createTestApp(
       createStorefrontFetch({
-        RemixDiscountCartCreate: () => ({
-          cartCreate: {
-            cart: { id: CART_ID },
-            userErrors: [],
-            warnings: [],
-          },
-        }),
+        RemixDiscountCartCreate: discountCartCreateData,
       }),
     );
 
     let httpsResponse = await app.fetch(
       new Request(`${origin}/discount/LAUNCH`),
     );
+    assert.equal(httpsResponse.status, 303);
     let httpsCookie = httpsResponse.headers.get("Set-Cookie") ?? "";
     assert.match(httpsCookie, /\bcart=/);
     assert.match(httpsCookie, /\bHttpOnly\b/);
@@ -495,6 +506,7 @@ describe("Shopify compatibility routes", () => {
     let httpResponse = await app.fetch(
       new Request("http://localhost:44100/discount/LAUNCH"),
     );
+    assert.equal(httpResponse.status, 303);
     let httpCookie = httpResponse.headers.get("Set-Cookie") ?? "";
     assert.match(httpCookie, /\bcart=/);
     assert.match(httpCookie, /\bHttpOnly\b/);
@@ -510,13 +522,7 @@ describe("discount compatibility links", () => {
       createStorefrontFetch({
         RemixDiscountCartCreate(body) {
           requestBody = body;
-          return {
-            cartCreate: {
-              cart: { id: CART_ID },
-              userErrors: [],
-              warnings: [],
-            },
-          };
+          return discountCartCreateData();
         },
       }),
     );
@@ -538,19 +544,14 @@ describe("discount compatibility links", () => {
       language: "EN",
     });
   });
+
   it("creates a cart for a discount query and removes the control parameter", async () => {
     let requestBody: StorefrontRequestBody | undefined;
     let app = createTestApp(
       createStorefrontFetch({
         RemixDiscountCartCreate(body) {
           requestBody = body;
-          return {
-            cartCreate: {
-              cart: { id: CART_ID },
-              userErrors: [],
-              warnings: [],
-            },
-          };
+          return discountCartCreateData();
         },
       }),
     );
@@ -572,21 +573,16 @@ describe("discount compatibility links", () => {
       discountCodes: ["LAUNCH"],
       language: "EN",
     });
-    let cacheControl = response.headers.get("Cache-Control") ?? "";
-    assert.match(cacheControl, /\bprivate\b/);
-    assert.match(cacheControl, /\bno-store\b/);
+    assert.equal(
+      response.headers.get("Cache-Control"),
+      "private, no-store, max-age=0, must-revalidate",
+    );
   });
 
   it("honors same-origin discount targets and strips control parameters", async () => {
     let app = createTestApp(
       createStorefrontFetch({
-        RemixDiscountCartCreate: () => ({
-          cartCreate: {
-            cart: { id: CART_ID },
-            userErrors: [],
-            warnings: [],
-          },
-        }),
+        RemixDiscountCartCreate: discountCartCreateData,
       }),
     );
 
@@ -595,6 +591,7 @@ describe("discount compatibility links", () => {
         `${origin}/discount/LAUNCH?redirect=${encodeURIComponent("/products/remix-cap?size=M")}&return_to=${encodeURIComponent("/collections/all")}&utm_source=shopify`,
       ),
     );
+    assert.equal(redirected.status, 303);
     assert.equal(
       redirected.headers.get("Location"),
       "/products/remix-cap?size=M&utm_source=shopify",
@@ -605,6 +602,7 @@ describe("discount compatibility links", () => {
         `${origin}/discount/LAUNCH?return_to=${encodeURIComponent("/collections/all")}`,
       ),
     );
+    assert.equal(returned.status, 303);
     assert.equal(returned.headers.get("Location"), "/collections/all");
   });
 
@@ -627,12 +625,11 @@ describe("discount compatibility links", () => {
         },
       }),
     );
-    let cookie = createCartCookie(CART_ID).split(";", 1)[0];
 
     let response = await app.fetch(
       new Request(
         `${origin}/discount/LAUNCH?redirect=${encodeURIComponent("//phishing.example")}&utm_source=shopify`,
-        { headers: { Cookie: cookie ?? "" } },
+        { headers: { Cookie: cartCookie } },
       ),
     );
 
@@ -668,13 +665,7 @@ describe("discount compatibility links", () => {
   it("rejects external, protocol-relative, backslash, and encoded redirect targets", async () => {
     let app = createTestApp(
       createStorefrontFetch({
-        RemixDiscountCartCreate: () => ({
-          cartCreate: {
-            cart: { id: CART_ID },
-            userErrors: [],
-            warnings: [],
-          },
-        }),
+        RemixDiscountCartCreate: discountCartCreateData,
       }),
     );
 
@@ -730,6 +721,16 @@ describe("discount compatibility links", () => {
     }
   });
 });
+
+function discountCartCreateData() {
+  return {
+    cartCreate: {
+      cart: { id: CART_ID },
+      userErrors: [],
+      warnings: [],
+    },
+  };
+}
 
 function unexpectedStorefrontFetch(): typeof globalThis.fetch {
   return async () => {

@@ -13,7 +13,7 @@ import {
 } from "../../testing/storefront.ts";
 
 describe("SEO resource routes", () => {
-  it("publishes crawler rules while loading only the required shop identity", async () => {
+  it("publishes crawler rules and market-prefixed cart disallows while loading only shop identity", async () => {
     let shellQueries = 0;
     let app = seoApp(undefined, () => shellQueries++);
 
@@ -21,6 +21,11 @@ describe("SEO resource routes", () => {
       new Request("https://preview.example/robots.txt"),
     );
     let body = await response.text();
+    let group = (agent: string) =>
+      body
+        .split("\n\n")
+        .find((lines) => lines.split("\n").includes(`User-agent: ${agent}`)) ??
+      "";
 
     assert.equal(response.status, 200);
     assert.equal(shellQueries, 1);
@@ -38,18 +43,6 @@ describe("SEO resource routes", () => {
     assert.match(body, /Disallow: \/\*\/\*\?\*ls=\*&ls=\*/);
     assert.match(body, /Disallow: \/test\/checkouts/);
     assert.match(body, /Sitemap: https:\/\/preview\.example\/sitemap\.xml/);
-  });
-
-  it("disallows market-prefixed cart pages for every crawler group without blocking products", async () => {
-    let body = await (
-      await seoApp().fetch(new Request("https://preview.example/robots.txt"))
-    ).text();
-    let group = (agent: string) =>
-      body
-        .split("\n\n")
-        .find((lines) => lines.split("\n").includes(`User-agent: ${agent}`)) ??
-      "";
-
     assert.match(group("*"), /^Disallow: \/en-ca\/cart$/m);
     assert.match(group("adsbot-google"), /^Disallow: \/en-ca\/cart$/m);
     // `*` matches across slashes, so `/*/cart` would also block product
@@ -88,6 +81,7 @@ describe("SEO resource routes", () => {
       new Request("https://preview.example/sitemap/static.xml"),
     );
     let staticBody = await staticResponse.text();
+    assert.equal(staticResponse.status, 200);
     assert.match(staticBody, /xmlns:xhtml=/);
     assert.match(staticBody, /<loc>https:\/\/preview\.example\/<\/loc>/);
     assert.match(staticBody, /<loc>https:\/\/preview\.example\/en-ca\/<\/loc>/);
@@ -229,6 +223,7 @@ describe("SEO resource routes", () => {
     );
     let body = await response.text();
 
+    assert.equal(response.status, 200);
     assert.deepEqual(variables, { page: 3, type: "PRODUCT" });
     assert.match(
       body,
@@ -250,7 +245,6 @@ describe("SEO resource routes", () => {
   it("emits market-only resources without false alternates", async () => {
     let app = createTestApp(
       createStorefrontFetch({
-        RemixAnalyticsShop: analyticsShopData,
         RemixCanadianSitemapResources: () => ({
           sitemap: {
             resources: {
@@ -266,7 +260,6 @@ describe("SEO resource routes", () => {
             },
           },
         }),
-        RemixNavigation: navigationData,
         RemixSitemapResources: () => ({
           sitemap: {
             resources: {
@@ -290,6 +283,7 @@ describe("SEO resource routes", () => {
     );
     let body = await response.text();
 
+    assert.equal(response.status, 200);
     assert.match(body, /https:\/\/preview\.example\/products\/us-only/);
     assert.match(
       body,
@@ -311,23 +305,41 @@ describe("SEO resource routes", () => {
   });
 
   it("returns a retryable 503 when Shopify cannot generate a sitemap", async (t) => {
-    let app = seoApp(() => {
-      throw new Error("Storefront unavailable");
-    });
+    let app = createTestApp(
+      createStorefrontFetch({
+        RemixSitemapIndex: () => {
+          throw new Error("Storefront unavailable");
+        },
+        RemixSitemapResources: () => {
+          throw new Error("Storefront unavailable");
+        },
+      }),
+    );
     t.mock.method(console, "error", () => {});
     let timers = t.useFakeTimers();
 
     // The Storefront fetch retries the failed query once, after a delay.
-    let response = await advanceUntilSettled(
-      t,
-      timers,
-      app.fetch(new Request("https://preview.example/sitemap/products/1.xml")),
-    );
+    for (let path of ["/sitemap.xml", "/sitemap/products/1.xml"]) {
+      let response = await advanceUntilSettled(
+        t,
+        timers,
+        app.fetch(new Request(`https://preview.example${path}`)),
+      );
 
-    assert.equal(response.status, 503);
-    assert.equal(response.headers.get("Cache-Control"), "no-store");
-    assert.equal(response.headers.get("Retry-After"), "60");
-    assert.equal(await response.text(), "Sitemap temporarily unavailable");
+      assert.equal(response.status, 503, path);
+      assert.equal(response.headers.get("Cache-Control"), "no-store", path);
+      assert.equal(response.headers.get("Retry-After"), "60", path);
+      assert.equal(
+        response.headers.get("Content-Type"),
+        "text/plain; charset=utf-8",
+        path,
+      );
+      assert.equal(
+        await response.text(),
+        "Sitemap temporarily unavailable",
+        path,
+      );
+    }
   });
 
   it("rejects unsupported sitemap types and invalid pages without querying Shopify", async () => {
@@ -335,13 +347,18 @@ describe("SEO resource routes", () => {
       throw new Error("resource query should not run");
     });
 
-    let [unsupported, invalidPage] = await Promise.all([
+    let responses = await Promise.all([
       app.fetch(new Request("https://preview.example/sitemap/pages/1.xml")),
       app.fetch(new Request("https://preview.example/sitemap/products/0.xml")),
+      app.fetch(new Request("https://preview.example/sitemap/products/01.xml")),
+      app.fetch(
+        new Request("https://preview.example/sitemap/products/abc.xml"),
+      ),
     ]);
 
-    assert.equal(unsupported.status, 404);
-    assert.equal(invalidPage.status, 404);
+    for (let response of responses) {
+      assert.equal(response.status, 404);
+    }
   });
 });
 

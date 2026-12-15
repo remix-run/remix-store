@@ -2,8 +2,11 @@ import { expect, test as base } from "playwright/test";
 
 export { expect };
 
-/** Fails any test whose pages report a Content Security Policy violation. */
-export const test = base.extend<{ cspViolations: string[] }>({
+/** Fails any test whose pages report a CSP violation or uncaught runtime error. */
+export const test = base.extend<{
+  cspViolations: string[];
+  pageErrors: string[];
+}>({
   cspViolations: [
     async ({ page }, use) => {
       let violations: string[] = [];
@@ -19,6 +22,15 @@ export const test = base.extend<{ cspViolations: string[] }>({
       });
       await use(violations);
       expect(violations, "Content Security Policy violations").toEqual([]);
+    },
+    { auto: true },
+  ],
+  pageErrors: [
+    async ({ page }, use) => {
+      let errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await use(errors);
+      expect(errors, "Uncaught page errors").toEqual([]);
     },
     { auto: true },
   ],

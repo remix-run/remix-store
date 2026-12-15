@@ -9,13 +9,24 @@ describe("Shopify image focal points", () => {
 
     assert.deepEqual(focalPoint, { x: 0.25, y: 0.75 });
     assert.equal(focalPointPosition(focalPoint), "25% 75%");
+    assert.deepEqual(getFocalPoint({ focalPoint: { x: 0, y: 1 } }), {
+      x: 0,
+      y: 1,
+    });
+    assert.equal(focalPointPosition({ x: 0, y: 1 }), "0% 100%");
   });
 
-  it("rejects missing and non-numeric focal points", () => {
+  it("rejects missing, blank, non-numeric, and out-of-range focal points", () => {
     assert.equal(getFocalPoint(null), undefined);
     assert.equal(getFocalPoint({ focalPoint: { x: 0.5 } }), undefined);
     assert.equal(
       getFocalPoint({ focalPoint: { x: "left", y: "top" } }),
+      undefined,
+    );
+    assert.equal(getFocalPoint({ focalPoint: { x: "", y: " " } }), undefined);
+    assert.equal(getFocalPoint({ focalPoint: { x: null, y: 0.5 } }), undefined);
+    assert.equal(
+      getFocalPoint({ focalPoint: { x: false, y: true } }),
       undefined,
     );
     assert.equal(getFocalPoint({ focalPoint: { x: -1, y: 2 } }), undefined);

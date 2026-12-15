@@ -12,11 +12,32 @@ import {
 } from "../../testing/storefront.ts";
 
 describe("collection routes", () => {
+  it("redirects /collections to the localized all-products collection", async () => {
+    let app = createTestApp(
+      createStorefrontFetch({
+        RemixAnalyticsShop: analyticsShopData,
+        RemixNavigation: navigationData,
+      }),
+    );
+
+    let us = await app.fetch(new Request("https://example.com/collections"));
+    let ca = await app.fetch(
+      new Request("https://example.com/en-ca/collections"),
+    );
+
+    assert.equal(us.status, 302);
+    assert.equal(us.headers.get("Location"), "/collections/all");
+    assert.equal(us.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(ca.status, 302);
+    assert.equal(ca.headers.get("Location"), "/en-ca/collections/all");
+    assert.equal(ca.headers.get("Cache-Control"), "private, no-store");
+  });
+
   it("renders catalog cards and keeps load more as a GET fallback", async () => {
-    let variables: StorefrontRequestBody["variables"] | undefined;
+    let calls: StorefrontRequestBody["variables"][] = [];
     let app = createTestApp(
       storefrontFetch((body) => {
-        variables = body.variables;
+        calls.push(body.variables);
         return collectionData({ hasNextPage: true, endCursor: "next-page" });
       }),
     );
@@ -30,8 +51,8 @@ describe("collection routes", () => {
     let html = await response.text();
 
     assert.equal(response.status, 200);
-    assert.equal(variables?.first, 15);
-    assert.equal(variables?.after, undefined);
+    assert.equal(calls[0]?.first, 15);
+    assert.equal(calls[0]?.after, undefined);
     assert.match(html, /<h1>Racing collection<\/h1>/);
     assert.match(html, /href="\/products\/racing-shirt"/);
     assert.match(html, /Racing shirt/);
@@ -44,6 +65,14 @@ describe("collection routes", () => {
       frameLoading(html, "/collections/racing/products?cursor=next-page"),
       "lazy",
     );
+
+    let fallbackPage = await app.fetch(
+      new Request("https://example.com/collections/racing?cursor=next-page"),
+    );
+    assert.equal(fallbackPage.status, 200);
+    await fallbackPage.text();
+    assert.equal(calls[1]?.first, 8);
+    assert.equal(calls[1]?.after, "next-page");
   });
 
   it("prioritizes the first row of product images on the first page only", async () => {
@@ -110,6 +139,8 @@ describe("collection routes", () => {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
     assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+    assert.equal(variables?.country, "CA");
+    assert.equal(variables?.language, "EN");
     assert.equal(variables?.first, 8);
     assert.equal(variables?.after, "page-2");
     assert.match(html, /href="\/en-ca\/products\/racing-shirt"/);
@@ -175,87 +206,106 @@ describe("collection routes", () => {
     assert.doesNotMatch(html, /Page not found|Something went wrong/);
   });
 
-  it("requires a cursor for the grid fragment", async () => {
-    let app = createTestApp(createStorefrontFetch({}));
-
-    let response = await app.fetch(
-      new Request("https://example.com/collections/racing/products"),
-    );
-    assert.equal(response.status, 400);
-  });
-
-  it("renders collection metadata", async () => {
-    let app = createTestApp(
+  it("renders collection metadata and prefers the SEO title over the heading", async () => {
+    let defaultApp = createTestApp(
       storefrontFetch(() =>
         collectionData({ hasNextPage: false, endCursor: null }),
       ),
     );
-
-    let response = await app.fetch(
+    let defaultResponse = await defaultApp.fetch(
       new Request("https://example.com/collections/racing"),
     );
-    let html = await response.text();
+    let defaultHtml = await defaultResponse.text();
 
+    assert.equal(defaultResponse.status, 200);
     assert.match(
-      html,
+      defaultHtml,
       /<link rel="canonical" href="https:\/\/example\.com\/collections\/racing"/,
     );
     assert.match(
-      html,
+      defaultHtml,
       /<meta property="og:image" content="https:\/\/example\.com\/social-collections\.jpg"/,
     );
-    assert.match(html, /<title>Racing collection \| The Remix Store<\/title>/);
-  });
+    assert.match(
+      defaultHtml,
+      /<title>Racing collection \| The Remix Store<\/title>/,
+    );
 
-  it("titles the document with the collection's SEO title but keeps its heading", async () => {
-    let app = createTestApp(
+    let seoApp = createTestApp(
       storefrontFetch(() => {
         let data = collectionData({ hasNextPage: false, endCursor: null });
         data.collection.seo = { title: "Shop Racing" };
         return data;
       }),
     );
-
-    let response = await app.fetch(
+    let seoResponse = await seoApp.fetch(
       new Request("https://example.com/collections/racing"),
     );
-    let html = await response.text();
+    let seoHtml = await seoResponse.text();
 
-    assert.match(html, /<title>Shop Racing \| The Remix Store<\/title>/);
-    assert.match(html, /<h1>Racing collection<\/h1>/);
+    assert.equal(seoResponse.status, 200);
+    assert.match(seoHtml, /<title>Shop Racing \| The Remix Store<\/title>/);
+    assert.match(seoHtml, /<h1>Racing collection<\/h1>/);
   });
 
-  it("renders a branded 404 when the collection is missing", async () => {
+  it("returns 404 for missing collections on both document and fragment routes", async () => {
     let app = createTestApp(storefrontFetch(() => ({ collection: null })));
 
-    let response = await app.fetch(
+    let page = await app.fetch(
       new Request(
         "https://example.com" +
           routes.collections.show.href({ handle: "not-a-collection" }),
       ),
     );
-    let html = await response.text();
+    assert.equal(page.status, 404);
+    assert.match(await page.text(), /Page not found/);
 
-    assert.equal(response.status, 404);
-    assert.match(html, /Page not found/);
+    let fragment = await app.fetch(
+      new Request(
+        "https://example.com/collections/not-a-collection/products?cursor=page-2",
+      ),
+    );
+    assert.equal(fragment.status, 404);
+    assert.equal(fragment.headers.get("X-Robots-Tag"), "noindex");
+    assert.doesNotMatch(await fragment.text(), /Page not found|<h1>/);
   });
 
-  it("rejects oversized cursors before querying the catalog", async () => {
+  it("rejects missing and oversized cursors before querying the catalog", async () => {
     let app = createTestApp(
       createStorefrontFetch({
         RemixAnalyticsShop: analyticsShopData,
         RemixNavigation: navigationData,
       }),
     );
-    let url = new URL(
-      routes.collections.show.href({ handle: "racing" }),
-      "https://example.com",
+    let oversized = "x".repeat(2_049);
+
+    let missing = await app.fetch(
+      new Request("https://example.com/collections/racing/products"),
     );
-    url.searchParams.set("cursor", "x".repeat(2_049));
+    assert.equal(missing.status, 400);
+    assert.equal(await missing.text(), "Missing cursor");
 
-    let result = await app.fetch(new Request(url));
+    let blank = await app.fetch(
+      new Request("https://example.com/collections/racing/products?cursor=%20"),
+    );
+    assert.equal(blank.status, 400);
+    assert.equal(await blank.text(), "Missing cursor");
 
-    assert.equal(result.status, 400);
+    let oversizedPage = await app.fetch(
+      new Request(
+        `https://example.com${routes.collections.show.href({ handle: "racing" })}?cursor=${oversized}`,
+      ),
+    );
+    assert.equal(oversizedPage.status, 400);
+    assert.equal(await oversizedPage.text(), "Invalid cursor");
+
+    let oversizedFragment = await app.fetch(
+      new Request(
+        `https://example.com/collections/racing/products?cursor=${oversized}`,
+      ),
+    );
+    assert.equal(oversizedFragment.status, 400);
+    assert.equal(await oversizedFragment.text(), "Invalid cursor");
   });
 });
 

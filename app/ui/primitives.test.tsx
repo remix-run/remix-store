@@ -18,13 +18,22 @@ describe("shared storefront primitives", () => {
       </PillLink>,
     );
 
-    assert.match(html, /href="\/collections\/all"/);
-    assert.match(html, /Shop/);
-    assert.match(html, /All/);
-    assert.match(html, /aria-hidden="true"/);
-    assert.match(html, /href="#fast-forward"/);
-    assert.match(html, /data-icon-always-visible/);
-    assert.match(html, /data-expanded-text="All"/);
+    let anchor = html.slice(html.indexOf("<a "));
+    assert.match(anchor, /href="\/collections\/all"/);
+    assert.match(anchor, /<span>Shop<\/span>/);
+    assert.match(anchor, /<span data-expanded="true">All<\/span>/);
+    assert.match(anchor, /aria-hidden="true"/);
+    assert.match(anchor, /href="#fast-forward"/);
+    assert.match(anchor, /data-icon-always-visible="true"/);
+    assert.match(anchor, /data-expanded-text="All"/);
+
+    let minimal = await renderToString(
+      <PillLink href="/collections/all">Shop</PillLink>,
+    );
+    let minimalAnchor = minimal.slice(minimal.indexOf("<a "));
+    assert.doesNotMatch(minimalAnchor, /<svg/);
+    assert.doesNotMatch(minimalAnchor, /data-expanded-text=/);
+    assert.doesNotMatch(minimalAnchor, /data-icon-always-visible=/);
   });
 
   it("renders a branded state with fallback art and one semantic heading", async () => {
@@ -39,10 +48,12 @@ describe("shared storefront primitives", () => {
       />,
     );
 
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
     assert.match(html, /<h1[^>]*>Your cart is empty<\/h1>/);
+    assert.match(html, /<p[^>]*>Add something soft\.<\/p>/);
     assert.doesNotMatch(html, /src="\/brand\/matrix\/empty.png"/);
     assert.match(html, /href="\/collections\/all"/);
     assert.match(html, /href="#cart"/);
-    assert.match(html, /Shop all/);
+    assert.match(html, /<span>Shop all<\/span>/);
   });
 });

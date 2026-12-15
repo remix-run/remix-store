@@ -4,12 +4,9 @@ test("serves document assets and preserves every rendered hydration export", asy
   page,
   request,
 }) => {
-  let errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  let response = await request.get("/products/test-product");
-  expect(response.ok()).toBe(true);
-  let html = await response.text();
-  await page.goto("/products/test-product");
+  let response = await page.goto("/products/test-product");
+  expect(response?.status()).toBe(200);
+  let html = await response!.text();
 
   let assets = await page.evaluate(async (html) => {
     // The browser runtime consumes/removes the live hydration record.
@@ -67,8 +64,10 @@ test("serves document assets and preserves every rendered hydration export", asy
       let response = await request.get(href, {
         headers: { Accept: contentType },
       });
-      expect(response.ok(), href).toBe(true);
-      expect(response.headers()["content-type"], href).toContain(contentType);
+      expect(response.status(), href).toBe(200);
+      expect(response.headers()["content-type"], href).toMatch(
+        new RegExp(`^${contentType}(?:;|$)`),
+      );
     }
   }
   if (process.env.E2E_RUNTIME !== "oxygen-dev") {
@@ -76,5 +75,4 @@ test("serves document assets and preserves every rendered hydration export", asy
       expect(assets.preloads).toContain(new URL(href, page.url()).href);
     }
   }
-  expect(errors).toEqual([]);
 });

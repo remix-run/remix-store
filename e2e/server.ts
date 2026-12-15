@@ -203,11 +203,6 @@ function storefrontData(
                 },
         },
       };
-    case "RemixCanadianSitemapResources":
-    case "RemixSitemapResources":
-      return {
-        sitemap: { resources: { hasNextPage: false, items: [] } },
-      };
     case "RemixProductNavigation":
       return { menu: null, shop: null };
     case "RemixProduct":
@@ -226,38 +221,36 @@ function storefrontData(
       };
     case "redirects":
       return { urlRedirects: { edges: [] } };
-    case "RemixDiscountCartCreate":
-      return {
-        cartCreate: {
-          cart: { id: "gid://shopify/Cart/discount" },
-          userErrors: [],
-          warnings: [],
-        },
-      };
     case "CartCreate":
       return {
-        cartCreate: { cart: cart(), userErrors: [], warnings: [] },
+        cartCreate: { cart: cart(country), userErrors: [], warnings: [] },
       };
     case "Cart":
-      return { cart: cart() };
+      return { cart: cart(country) };
     default:
       throw new Error(`Unexpected Storefront operation: ${operation}`);
   }
 }
 
-function cart() {
+function cart(country?: string) {
+  let currencyCode: "CAD" | "USD" = country === "CA" ? "CAD" : "USD";
   let value = createCart();
+  value.cost.checkoutChargeAmount.currencyCode = currencyCode;
+  value.cost.subtotalAmount.currencyCode = currencyCode;
+  value.cost.totalAmount = { amount: "8", currencyCode };
   let line = value.lines.nodes[0];
   if (line?.merchandise) {
+    line.cost.amountPerQuantity.currencyCode = currencyCode;
+    line.cost.subtotalAmount.currencyCode = currencyCode;
+    line.cost.totalAmount.currencyCode = currencyCode;
     line.merchandise.id = "gid://shopify/ProductVariant/111";
     line.merchandise.product.title = "Test product";
     line.discountAllocations = [
       {
         __typename: "CartAutomaticDiscountAllocation",
-        discountedAmount: { amount: "2", currencyCode: "USD" },
+        discountedAmount: { amount: "2", currencyCode },
       },
     ];
-    value.cost.totalAmount.amount = "8";
   }
   return value;
 }

@@ -66,35 +66,53 @@ const GALLERY = `
 `;
 
 describe("prefetchImages", () => {
-  it("loads each marked image the visible layout shows, at low priority", (t) => {
+  it("loads each marked image the visible layout shows, at low priority", async (t) => {
     let images = mockImages(t);
 
-    void prefetchImages(inertFragment(GALLERY), new AbortController().signal);
+    let prefetched = prefetchImages(
+      inertFragment(GALLERY),
+      new AbortController().signal,
+    );
 
     assert.equal(images.length, 1);
     let [image] = images;
     assert.equal(image!.fetchPriority, "low");
     assert.equal(image!.sizesWhenSourceSet, "60vw");
-    assert.match(image!.srcset, /a\.jpg\?width=800 800w, .* 2000w$/);
+    assert.equal(
+      image!.srcset,
+      "https://cdn.shopify.com/a.jpg?width=800 800w, https://cdn.shopify.com/a.jpg?width=2000 2000w",
+    );
     assert.equal(image!.src, "https://cdn.shopify.com/a.jpg?width=2000");
+
+    image!.dispatchEvent(new Event("load"));
+    await prefetched;
   });
 
-  it("follows the picture source that matches the viewport", (t) => {
+  it("follows the picture source that matches the viewport", async (t) => {
     let images = mockImages(t, false);
     let fragment = inertFragment(`
       <picture>
         <source media="(width < 810px)" srcset="/narrow.jpg 400w" sizes="100vw" />
-        <img data-prefetch-with-page="true" src="/wide.jpg" crossorigin="anonymous" />
+        <img
+          data-prefetch-with-page="true"
+          src="/wide.jpg"
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer"
+        />
       </picture>
     `);
 
-    void prefetchImages(fragment, new AbortController().signal);
+    let prefetched = prefetchImages(fragment, new AbortController().signal);
 
     assert.equal(images.length, 1);
     assert.equal(images[0]!.srcset, "/narrow.jpg 400w");
     assert.equal(images[0]!.sizesWhenSourceSet, "100vw");
     assert.equal(images[0]!.src, "");
     assert.equal(images[0]!.attributes.get("crossorigin"), "anonymous");
+    assert.equal(images[0]!.attributes.get("referrerpolicy"), "no-referrer");
+
+    images[0]!.dispatchEvent(new Event("load"));
+    await prefetched;
   });
 
   it("settles when images load or fail, and cancels pending images", async (t) => {
@@ -102,7 +120,7 @@ describe("prefetchImages", () => {
     let fragment = inertFragment(`
       <img data-prefetch-with-page="true" src="/one.jpg" />
       <img data-prefetch-with-page="true" src="/two.jpg" />
-      <img data-prefetch-with-page="true" src="/three.jpg" />
+      <img data-prefetch-with-page="true" src="/three.jpg" srcset="/three.jpg 800w" />
     `);
     let controller = new AbortController();
     let settled = false;
@@ -112,18 +130,28 @@ describe("prefetchImages", () => {
     });
     images[0]!.dispatchEvent(new Event("load"));
     images[1]!.dispatchEvent(new Event("error"));
-    await Promise.resolve();
+
+    // Settle an independent prefetch started afterward to prove the first is
+    // still waiting on its third image.
+    let probe = prefetchImages(
+      inertFragment('<img data-prefetch-with-page="true" src="/probe.jpg" />'),
+      new AbortController().signal,
+    );
+    images[3]!.dispatchEvent(new Event("load"));
+    await probe;
     assert.equal(settled, false);
 
     controller.abort();
     await prefetched;
+    assert.equal(settled, true);
     assert.equal(images[2]!.src, "");
+    assert.equal(images[2]!.srcset, "");
   });
 
-  it("starts nothing once the prefetch is cancelled", (t) => {
+  it("starts nothing once the prefetch is cancelled", async (t) => {
     let images = mockImages(t);
 
-    void prefetchImages(inertFragment(GALLERY), AbortSignal.abort());
+    await prefetchImages(inertFragment(GALLERY), AbortSignal.abort());
 
     assert.equal(images.length, 0);
   });

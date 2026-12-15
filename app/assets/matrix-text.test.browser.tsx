@@ -7,36 +7,51 @@ import { MatrixText } from "./public/matrix-text.tsx";
 type MotionListener = (event: MediaQueryListEvent) => void;
 
 describe("matrix text browser lifecycle", () => {
-  it("pauses its glitch interval when off-screen or in a hidden tab and resumes when visible", async (t) => {
+  it("glitches on its interval, pauses when off-screen or hidden, and resumes when visible", async (t) => {
     let harness = installMatrixHarness(t);
     let view = render(<MatrixText kind="404" />);
     t.after(view.cleanup);
 
+    assert.equal(harness.imageSrc, "/brand/matrix/error-404.png");
     await harness.loadImage();
 
     let stage = view.$("[data-matrix-ready]");
+    let blurLayer = view.$('[data-matrix-layer="blur"]');
+    let textLayer = view.$('[data-matrix-layer="text"]');
     assert.ok(stage instanceof HTMLDivElement);
-    assert.equal(harness.intervals.size, 1);
+    assert.ok(blurLayer instanceof HTMLDivElement);
+    assert.ok(textLayer instanceof HTMLDivElement);
+    assert.equal(blurLayer.textContent, "00\n00");
+    assert.equal(textLayer.textContent, "00\n00");
+
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(blurLayer.textContent, "00\n00");
+    assert.equal(textLayer.textContent, "10\n00");
 
     dispatchAutoStateChange(stage, true);
-    assert.equal(harness.intervals.size, 0);
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "10\n00");
 
     dispatchAutoStateChange(stage, false);
-    assert.equal(harness.intervals.size, 1);
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "01\n00");
 
     harness.setDocumentHidden(true);
-    assert.equal(harness.intervals.size, 0);
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "01\n00");
 
     // Stay paused until both the element and the tab are visible.
     dispatchAutoStateChange(stage, true);
     harness.setDocumentHidden(false);
-    assert.equal(harness.intervals.size, 0);
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "01\n00");
 
     dispatchAutoStateChange(stage, false);
-    assert.equal(harness.intervals.size, 1);
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "00\n10");
   });
 
-  it("does not resume glitching when reduced motion is enabled", async (t) => {
+  it("does not glitch for reduced motion and restores original text when reduced motion turns on", async (t) => {
     let harness = installMatrixHarness(t, { reducedMotion: true });
     let view = render(<MatrixText kind="empty" />);
     t.after(view.cleanup);
@@ -44,32 +59,48 @@ describe("matrix text browser lifecycle", () => {
     await harness.loadImage();
 
     let stage = view.$("[data-matrix-ready]");
+    let textLayer = view.$('[data-matrix-layer="text"]');
     assert.ok(stage instanceof HTMLDivElement);
-    assert.equal(harness.intervals.size, 0);
+    assert.ok(textLayer instanceof HTMLDivElement);
+    assert.equal(textLayer.textContent, "00\n00");
 
     dispatchAutoStateChange(stage, true);
     dispatchAutoStateChange(stage, false);
     harness.setDocumentHidden(true);
     harness.setDocumentHidden(false);
-    assert.equal(harness.intervals.size, 0);
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "00\n00");
+
+    // Enabling motion starts glitching; re-enabling reduced motion restores original text.
+    harness.setReducedMotion(false);
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "10\n00");
+
+    await view.act(() => harness.setReducedMotion(true));
+    assert.equal(textLayer.textContent, "00\n00");
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "00\n00");
   });
 
   it("clears its glitch interval and ignores visibility events after cleanup", async (t) => {
     let harness = installMatrixHarness(t);
     let view = render(<MatrixText kind="500" />);
+    t.after(view.cleanup);
 
     await harness.loadImage();
-    assert.equal(harness.intervals.size, 1);
-
     let stage = view.$("[data-matrix-ready]");
+    let textLayer = view.$('[data-matrix-layer="text"]');
     assert.ok(stage instanceof HTMLDivElement);
+    assert.ok(textLayer instanceof HTMLDivElement);
+
+    await view.act(() => harness.timers.advance(80));
+    assert.equal(textLayer.textContent, "10\n00");
 
     view.cleanup();
-    assert.equal(harness.intervals.size, 0);
-
     dispatchAutoStateChange(stage, false);
     harness.setDocumentHidden(false);
-    assert.equal(harness.intervals.size, 0);
+    harness.timers.advance(80);
+    assert.equal(textLayer.textContent, "10\n00");
   });
 });
 
@@ -83,18 +114,27 @@ function installMatrixHarness(
   t: TestContext,
   options: { hidden?: boolean; reducedMotion?: boolean } = {},
 ) {
+  let timers = t.useFakeTimers();
   let hidden = options.hidden ?? false;
   let reducedMotion = options.reducedMotion ?? false;
   let motionListeners = new Set<MotionListener>();
-  let intervals = new Map<number, () => void>();
-  let nextIntervalId = 1;
   let triggerImageLoad: (() => Promise<void> | void) | null = null;
+  let imageSrc = "";
+  let randomStep = 0;
+  let randomSequence = [0, 0.25, 0.5, 0.75];
 
   class FakeImage {
     naturalHeight = 2;
     naturalWidth = 2;
     onerror: (() => void) | null = null;
-    src = "";
+
+    get src() {
+      return imageSrc;
+    }
+
+    set src(value: string) {
+      imageSrc = value;
+    }
 
     get onload() {
       return triggerImageLoad;
@@ -121,6 +161,11 @@ function installMatrixHarness(
   // SAFETY: MatrixText only calls drawImage and getImageData on the 2D context.
   let context = contextDouble as CanvasRenderingContext2D;
 
+  t.mock.method(Math, "random", () => {
+    let value = randomSequence[randomStep % randomSequence.length]!;
+    randomStep++;
+    return value;
+  });
   // SAFETY: MatrixText only constructs Image() and sets src/onload/onerror.
   t.mock.property(globalThis, "Image", FakeImage as unknown as typeof Image);
   t.mock.method(HTMLCanvasElement.prototype, "getContext", () => context);
@@ -131,16 +176,6 @@ function installMatrixHarness(
   );
   t.mock.getter(HTMLElement.prototype, "clientWidth", () => 120);
   t.mock.getter(document, "hidden", () => hidden);
-  t.mock.method(window, "setInterval", (callback: TimerHandler) => {
-    let id = nextIntervalId++;
-    if (typeof callback === "function") {
-      intervals.set(id, () => callback());
-    }
-    return id;
-  });
-  t.mock.method(window, "clearInterval", (id?: number) => {
-    if (id !== undefined) intervals.delete(id);
-  });
   t.mock.method(window, "matchMedia", () => {
     let mediaQueryListDouble = {
       get matches() {
@@ -172,7 +207,10 @@ function installMatrixHarness(
   });
 
   return {
-    intervals,
+    get imageSrc() {
+      return imageSrc;
+    },
+    timers,
     async loadImage() {
       assert.ok(triggerImageLoad);
       await triggerImageLoad();
@@ -180,6 +218,14 @@ function installMatrixHarness(
     setDocumentHidden(value: boolean) {
       hidden = value;
       document.dispatchEvent(new Event("visibilitychange"));
+    },
+    setReducedMotion(value: boolean) {
+      reducedMotion = value;
+      let event = new MediaQueryListEvent("change", {
+        matches: reducedMotion,
+        media: "(prefers-reduced-motion: reduce)",
+      });
+      for (let listener of motionListeners) listener(event);
     },
   };
 }
