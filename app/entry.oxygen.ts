@@ -9,10 +9,11 @@ const app = createApp({
   csp: { development: import.meta.env.DEV },
   renderer: render({
     assets,
-    documentAssets: await getDocumentAssets(
-      assets,
-      await assets.getStylesheets("app/entry.oxygen.ts"),
-    ),
+    documentAssets: async () =>
+      getDocumentAssets(
+        assets,
+        await assets.getStylesheets("app/entry.oxygen.ts"),
+      ),
   }),
 });
 
