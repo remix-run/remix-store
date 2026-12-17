@@ -84,6 +84,7 @@ test("keeps the Canadian market through navigation, cart, money, and metadata", 
   await productLink.click();
 
   await expect(page).toHaveURL(/\/en-ca\/products\/test-product$/);
+  await expect(page.getByRole("button", { name: "Add to cart" })).toBeVisible();
   await expect(
     page.locator("main").getByText("$20.00", { exact: true }),
   ).toBeVisible();
