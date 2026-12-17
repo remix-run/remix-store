@@ -5,7 +5,11 @@ import {
   type RenderFunction,
 } from "remix/middleware/render";
 import { getCspNonce } from "remix/middleware/csp";
-import { createMiddleware, type RequestContext } from "remix/router";
+import {
+  createMiddleware,
+  type ContextKey,
+  type RequestContext,
+} from "remix/router";
 import type { RemixNode } from "remix/component";
 import { SuperHeaders } from "remix/headers";
 
@@ -27,17 +31,15 @@ import {
 import { ShellDataProvider } from "../ui/shell-data.tsx";
 
 export interface RenderOptions {
-  documentAssets: DocumentAssets;
+  documentAssets:
+    | DocumentAssets
+    | (() => DocumentAssets | Promise<DocumentAssets>);
   assets: Pick<Assets, "getScriptEntry">;
-}
-
-interface ContextValueKey<Value> {
-  defaultValue?: Value;
 }
 
 function getContextValue<Value>(
   context: RequestContext,
-  key: ContextValueKey<Value>,
+  key: ContextKey<Value>,
 ): Value | undefined {
   return context.get(key);
 }
@@ -53,9 +55,13 @@ export function render(options: RenderOptions) {
       return async function renderPage(node: RemixNode, init?: ResponseInit) {
         // Routes rendered before the storefront middleware, such as unsupported
         // market paths, have no shell data and render the fallback shell.
-        let shellData =
-          (await getContextValue(context, ShellDataConfig)) ??
-          FALLBACK_SHELL_DATA;
+        let [resolvedShellData, documentAssets] = await Promise.all([
+          getContextValue(context, ShellDataConfig),
+          typeof options.documentAssets === "function"
+            ? options.documentAssets()
+            : options.documentAssets,
+        ]);
+        let shellData = resolvedShellData ?? FALLBACK_SHELL_DATA;
         let market = getContextValue(context, MarketConfig) ?? US_MARKET;
         let headers = new SuperHeaders(init?.headers);
         // Handlers opt into caching when their response can tolerate staleness.
@@ -78,7 +84,7 @@ export function render(options: RenderOptions) {
         });
         return renderNode(
           <DocumentAssetsProvider
-            {...options.documentAssets}
+            {...documentAssets}
             nonce={getCspNonce(context)}
           >
             <ShellDataProvider

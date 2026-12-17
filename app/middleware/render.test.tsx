@@ -1,9 +1,10 @@
 import * as assert from "remix/assert";
-import { Frame } from "remix/component";
+import { Frame, type Handle } from "remix/component";
 import { createRouter } from "remix/router";
 import { describe, it } from "remix/test";
 
 import { fetchWithRuntime, getRuntime, type Runtime } from "../runtime.ts";
+import { DocumentAssetsProvider } from "../ui/document-assets.tsx";
 import { render } from "./render.tsx";
 
 function frameRouter() {
@@ -203,5 +204,55 @@ describe("shared renderer runtime dispatch", () => {
       "public, max-age=60",
     );
     assert.equal(frameNavigation.headers.get("Vary"), expectedVary);
+  });
+
+  it("resolves document assets per request when provided as a loader", async () => {
+    let version = 0;
+    let router = createRouter({
+      middleware: [
+        ...render({
+          assets: {
+            async getScriptEntry() {
+              return {
+                href: `/entry-v${version}.js`,
+                preloads: [],
+                importMap: { imports: {} },
+              };
+            },
+          },
+          documentAssets: async () => {
+            version += 1;
+            return {
+              scriptEntry: {
+                href: `/entry-v${version}.js`,
+                preloads: [],
+                importMap: { imports: {} },
+              },
+              stylesheets: [`/site-v${version}.css`],
+              fonts: {
+                interRoman: "/font",
+                jetBrainsMono: "/font",
+                lexendZetta: "/font",
+              },
+            };
+          },
+        }),
+      ],
+    });
+    function ScriptHref(handle: Handle) {
+      let assets = handle.context.get(DocumentAssetsProvider);
+      return () => (
+        <p>
+          {assets?.scriptEntry.href}|{assets?.stylesheets[0]}
+        </p>
+      );
+    }
+    router.get("/page", (context) => context.render(<ScriptHref />));
+
+    let first = await router.fetch(new Request("https://store.test/page"));
+    let second = await router.fetch(new Request("https://store.test/page"));
+
+    assert.match(await first.text(), /\/entry-v1\.js\|\/site-v1\.css/);
+    assert.match(await second.text(), /\/entry-v2\.js\|\/site-v2\.css/);
   });
 });

@@ -5,14 +5,20 @@ import { render } from "./middleware/render.tsx";
 import { createApp } from "./router.ts";
 import { type Env, type ExecutionContext } from "./runtime.ts";
 
+import type { DocumentAssets } from "./ui/document-assets.tsx";
+
+const loadDocumentAssets = async () =>
+  getDocumentAssets(assets, await assets.getStylesheets("app/entry.oxygen.ts"));
+let cachedDocumentAssets: Promise<DocumentAssets> | undefined;
+
 const app = createApp({
   csp: { development: import.meta.env.DEV },
   renderer: render({
     assets,
-    documentAssets: await getDocumentAssets(
-      assets,
-      await assets.getStylesheets("app/entry.oxygen.ts"),
-    ),
+    documentAssets: () =>
+      import.meta.env.DEV
+        ? loadDocumentAssets()
+        : (cachedDocumentAssets ??= loadDocumentAssets()),
   }),
 });
 

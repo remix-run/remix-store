@@ -17,6 +17,17 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  body {
+    background: var(--color-black);
+    color: var(--color-white);
+    color-scheme: dark;
+    overflow-x: hidden;
+  }
+
+  body:has(dialog#cart-drawer[open]) {
+    overflow: hidden;
+  }
+
   h1,
   h2,
   h3,
@@ -30,6 +41,18 @@
   a {
     color: inherit;
     text-decoration: inherit;
+    transition: color 180ms ease;
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--color-blue-brand);
+    }
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-yellow-brand);
+    outline-offset: 4px;
   }
 
   ol,
@@ -74,6 +97,10 @@
   input:where([type="button"], [type="reset"], [type="submit"]),
   ::file-selector-button {
     appearance: button;
+  }
+
+  button {
+    cursor: pointer;
   }
 
   [hidden]:where(:not([hidden="until-found"])) {
