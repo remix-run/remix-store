@@ -44,10 +44,6 @@ export const Footer = clientEntry(
             overflow: "hidden",
             position: "relative",
             "& p": { margin: 0 },
-            "& a": { color: "inherit", textDecoration: "none" },
-            "@media (hover: hover)": {
-              "& a:hover": { color: "var(--color-blue-brand)" },
-            },
             "&:not([data-visible]) [data-footer-content]": { opacity: 0.3 },
             "&:not([data-visible]) [data-gradient-strip]": {
               animationName: "none",

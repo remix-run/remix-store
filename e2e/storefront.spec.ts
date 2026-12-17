@@ -24,9 +24,16 @@ test("renders the storefront shell, active sale, and navigates to a product", as
   await expect(
     page.getByRole("heading", { name: "Remix 3 Racing Team Collection" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Shop New Items" }),
-  ).toBeVisible();
+  let heroCta = page.getByRole("link", { name: "Shop New Items" });
+  await expect(heroCta).toBeVisible();
+  await expect(heroCta).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(heroCta).toHaveCSS("color", "rgb(0, 0, 0)");
+  await heroCta.hover();
+  await expect(heroCta).toHaveCSS("color", "rgb(0, 0, 0)");
+
+  let shopTrigger = page.locator("header").getByRole("link", { name: "Shop" });
+  await expect(shopTrigger).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(shopTrigger).toHaveCSS("color", "rgb(0, 0, 0)");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     /\/$/,

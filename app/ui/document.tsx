@@ -3,7 +3,7 @@ import {
   type ShopifyScriptTagDescriptor,
   type ShopifyScriptTagDescriptors,
 } from "@shopify/hydrogen";
-import { css, unsafeHTML, type Handle, type RemixNode } from "remix/component";
+import { unsafeHTML, type Handle, type RemixNode } from "remix/component";
 import { ImportMap } from "remix/component/server";
 
 import { Footer } from "../assets/public/footer.tsx";
@@ -145,24 +145,7 @@ export function Document(handle: Handle<DocumentProps>) {
           ))}
           <title>{documentTitle}</title>
         </head>
-        <body
-          mix={css({
-            background: "var(--color-black)",
-            color: "var(--color-white)",
-            colorScheme: "dark",
-            overflowX: "hidden",
-            "&:has(dialog#cart-drawer[open])": { overflow: "hidden" },
-            "& a": { color: "inherit", transition: "color 180ms ease" },
-            "@media (hover: hover)": {
-              "& a:hover": { color: "var(--color-blue-brand)" },
-            },
-            "& :focus-visible": {
-              outline: "3px solid var(--color-yellow-brand)",
-              outlineOffset: "4px",
-            },
-            "& button": { cursor: "pointer" },
-          })}
-        >
+        <body>
           {/* Inline once so every `<use href="#name">` resolves without a request. */}
           <div hidden innerHTML={unsafeHTML(spritesSvg)} />
           <Navbar
