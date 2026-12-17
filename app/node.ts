@@ -16,6 +16,7 @@ import { cacheControl } from "./lib/cache-control.ts";
 import { render } from "./middleware/render.tsx";
 import { createApp } from "./router.ts";
 
+const isDevelopment = process.env.NODE_ENV === "development";
 const documentAssets = await getDocumentAssets(assets);
 export const browserEntryHref = documentAssets.scriptEntry.href;
 export const fonts = documentAssets.fonts;
@@ -27,11 +28,13 @@ export const snowFieldEntryHref = await assets.getHref(
 );
 
 export const app = createApp({
-  csp: { development: process.env.NODE_ENV === "development" },
+  csp: { development: isDevelopment },
   platform: nodePlatform(),
   renderer: render({
     assets,
-    documentAssets: () => getDocumentAssets(assets),
+    documentAssets: isDevelopment
+      ? () => getDocumentAssets(assets)
+      : documentAssets,
   }),
 });
 
