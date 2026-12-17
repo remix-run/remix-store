@@ -35,20 +35,3 @@ Whenever you touch dependencies (especially when bumping
    local Worker.
 4. Delete the `overrides` block (and its comment) from `pnpm-workspace.yaml`
    and delete this section once no overrides remain.
-
-### Drop the `@remix-run/component` patch when upstream fixes `workerd` global-scope `AbortSignal.abort()`
-
-`patches/@remix-run__component@1.5.0.patch` (registered in
-`pnpm-workspace.yaml`) lazily initializes `sharedAbortedSignal` in
-`dist/runtime/vdom.js`. In `@remix-run/component@1.5.0` (shipped with
-`remix@3.5.0`), calling `AbortSignal.abort()` at module top-level causes
-Cloudflare Workers / Shopify Oxygen (`workerd`) to fail Worker startup with
-`Disallowed operation called within global scope`.
-
-On the next `remix` / `@remix-run/component` upgrade:
-
-1. Remove `patchedDependencies` from `pnpm-workspace.yaml` and delete
-   `patches/@remix-run__component@1.5.0.patch`.
-2. Run `pnpm install` and `pnpm test:e2e:oxygen` to verify `workerd` starts
-   cleanly without the patch.
-3. Delete this section once the patch is no longer needed.

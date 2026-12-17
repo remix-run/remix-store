@@ -18,8 +18,3 @@ trustPolicy: no-downgrade
 # `pnpm audit` does not work through Shopify's package proxy).
 overrides:
   undici: 7.30.2
-# Lazily initialize sharedAbortedSignal in @remix-run/component so Cloudflare
-# Workers / Oxygen (workerd) does not fail startup with "Disallowed operation
-# called within global scope" on top-level AbortSignal.abort().
-patchedDependencies:
-  "@remix-run/component@1.5.0": patches/@remix-run__component@1.5.0.patch
